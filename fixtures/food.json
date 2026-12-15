@@ -1,0 +1,770 @@
+{
+  "_meta": {
+    "description": "Hand-crafted mock data for the Swiggy Food MCP. No personal data. All money is integer paise.",
+    "fixtureVersion": 1,
+    "cartCapPaise": 100000,
+    "envelope": "Every tool result is { success, data } (or { success:false, error:{code,message} })."
+  },
+  "get_addresses": {
+    "addresses": [
+      {
+        "address_id": "addr_main_gate",
+        "label": "Main Gate",
+        "gate": "Main Gate",
+        "hostelBlock": null,
+        "line1": "Main Gate, Demo Institute Campus",
+        "latitude": 13.0004,
+        "longitude": 80.2002,
+        "isDefault": true
+      },
+      {
+        "address_id": "addr_north_gate",
+        "label": "North Hostel Gate",
+        "gate": "North Hostel Gate",
+        "hostelBlock": "North Hostels",
+        "line1": "North Hostel Gate, Demo Institute Campus",
+        "latitude": 13.0031,
+        "longitude": 80.2011
+      },
+      {
+        "address_id": "addr_south_gate",
+        "label": "South Hostel Gate",
+        "gate": "South Hostel Gate",
+        "hostelBlock": "South Hostels",
+        "line1": "South Hostel Gate, Demo Institute Campus",
+        "latitude": 12.9972,
+        "longitude": 80.1998
+      },
+      {
+        "address_id": "addr_library_gate",
+        "label": "Library Gate",
+        "gate": "Library Gate",
+        "hostelBlock": null,
+        "line1": "Library Gate, Demo Institute Campus",
+        "latitude": 13.0012,
+        "longitude": 80.1981
+      }
+    ]
+  },
+  "search_restaurants": {
+    "restaurants": [
+      {
+        "restaurantId": "rst_gate1_tiffins",
+        "name": "Gate 1 Tiffins",
+        "cuisines": [
+          "South Indian",
+          "Breakfast"
+        ],
+        "availabilityStatus": "OPEN",
+        "rating": 4.3,
+        "slaMinutes": 18,
+        "vegOnly": true,
+        "area": "Main Gate Road",
+        "fees": {
+          "deliveryFeePaise": 2500,
+          "platformFeePaise": 600
+        }
+      },
+      {
+        "restaurantId": "rst_biryani_blvd",
+        "name": "Biryani Boulevard",
+        "cuisines": [
+          "Biryani",
+          "Mughlai"
+        ],
+        "availabilityStatus": "OPEN",
+        "rating": 4.1,
+        "slaMinutes": 28,
+        "vegOnly": false,
+        "area": "North Hostel Road",
+        "fees": {
+          "deliveryFeePaise": 3500,
+          "platformFeePaise": 600
+        }
+      },
+      {
+        "restaurantId": "rst_night_owl_rolls",
+        "name": "Night Owl Rolls",
+        "cuisines": [
+          "Rolls",
+          "Wraps"
+        ],
+        "availabilityStatus": "OPEN",
+        "rating": 4.0,
+        "slaMinutes": 22,
+        "vegOnly": false,
+        "area": "Library Lane",
+        "fees": {
+          "deliveryFeePaise": 3000,
+          "platformFeePaise": 600
+        }
+      },
+      {
+        "restaurantId": "rst_campus_wok",
+        "name": "Campus Wok",
+        "cuisines": [
+          "Chinese",
+          "Noodles"
+        ],
+        "availabilityStatus": "OPEN",
+        "rating": 3.9,
+        "slaMinutes": 25,
+        "vegOnly": false,
+        "area": "South Hostel Road",
+        "fees": {
+          "deliveryFeePaise": 3000,
+          "platformFeePaise": 600
+        }
+      },
+      {
+        "restaurantId": "rst_healthy_bowl",
+        "name": "The Healthy Bowl",
+        "cuisines": [
+          "Healthy",
+          "Salads",
+          "Bowls"
+        ],
+        "availabilityStatus": "OPEN",
+        "rating": 4.4,
+        "slaMinutes": 20,
+        "vegOnly": false,
+        "area": "Sports Complex Road",
+        "fees": {
+          "deliveryFeePaise": 2800,
+          "platformFeePaise": 600
+        }
+      },
+      {
+        "restaurantId": "rst_midnight_dosa",
+        "name": "Midnight Dosa",
+        "cuisines": [
+          "South Indian"
+        ],
+        "availabilityStatus": "CLOSED",
+        "rating": 4.2,
+        "slaMinutes": 0,
+        "vegOnly": true,
+        "area": "Main Gate Road",
+        "fees": {
+          "deliveryFeePaise": 2500,
+          "platformFeePaise": 600
+        },
+        "closedReason": "Opens at 6:00 PM"
+      }
+    ]
+  },
+  "get_restaurant_menu": {
+    "defaultPageSize": 5,
+    "menus": {
+      "rst_gate1_tiffins": [
+        {
+          "menu_item_id": "itm_g1_001",
+          "name": "Idli (2 pcs)",
+          "category": "Breakfast",
+          "pricePaise": 4500,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_g1_002",
+          "name": "Plain Dosa",
+          "category": "Dosa",
+          "pricePaise": 6000,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": [
+            {
+              "addon_id": "ao_g1_chutney",
+              "name": "Extra chutney",
+              "pricePaise": 1000
+            }
+          ]
+        },
+        {
+          "menu_item_id": "itm_g1_003",
+          "name": "Masala Dosa",
+          "category": "Dosa",
+          "pricePaise": 7500,
+          "veg": true,
+          "inStock": true,
+          "variants": [
+            {
+              "variant_id": "v_g1_reg",
+              "name": "Regular",
+              "priceDeltaPaise": 0
+            },
+            {
+              "variant_id": "v_g1_lrg",
+              "name": "Large",
+              "priceDeltaPaise": 2000
+            }
+          ],
+          "addOns": [
+            {
+              "addon_id": "ao_g1_ghee",
+              "name": "Ghee roast",
+              "pricePaise": 1500
+            }
+          ]
+        },
+        {
+          "menu_item_id": "itm_g1_004",
+          "name": "Pongal",
+          "category": "Breakfast",
+          "pricePaise": 6500,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_g1_005",
+          "name": "Filter Coffee",
+          "category": "Beverages",
+          "pricePaise": 3000,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_g1_006",
+          "name": "Mini Meals Combo",
+          "category": "Combos",
+          "pricePaise": 12000,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_g1_007",
+          "name": "Family Tiffin Pack (serves 6)",
+          "category": "Combos",
+          "pricePaise": 99900,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_g1_008",
+          "name": "Medu Vada (2 pcs)",
+          "category": "Breakfast",
+          "pricePaise": 5500,
+          "veg": true,
+          "inStock": false,
+          "variants": [],
+          "addOns": []
+        }
+      ],
+      "rst_biryani_blvd": [
+        {
+          "menu_item_id": "itm_bb_001",
+          "name": "Chicken Biryani",
+          "category": "Mains",
+          "pricePaise": 18000,
+          "veg": false,
+          "inStock": true,
+          "variants": [
+            {
+              "variant_id": "v_bb_half",
+              "name": "Half",
+              "priceDeltaPaise": -4000
+            },
+            {
+              "variant_id": "v_bb_full",
+              "name": "Full",
+              "priceDeltaPaise": 0
+            }
+          ],
+          "addOns": [
+            {
+              "addon_id": "ao_bb_egg",
+              "name": "Boiled egg",
+              "pricePaise": 1500
+            }
+          ]
+        },
+        {
+          "menu_item_id": "itm_bb_002",
+          "name": "Veg Biryani",
+          "category": "Mains",
+          "pricePaise": 14000,
+          "veg": true,
+          "inStock": true,
+          "variants": [
+            {
+              "variant_id": "v_bb_vhalf",
+              "name": "Half",
+              "priceDeltaPaise": -3500
+            },
+            {
+              "variant_id": "v_bb_vfull",
+              "name": "Full",
+              "priceDeltaPaise": 0
+            }
+          ],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_bb_003",
+          "name": "Egg Biryani",
+          "category": "Mains",
+          "pricePaise": 13000,
+          "veg": false,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_bb_004",
+          "name": "Onion Raita",
+          "category": "Sides",
+          "pricePaise": 3000,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_bb_005",
+          "name": "Mirchi Ka Salan",
+          "category": "Sides",
+          "pricePaise": 4500,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_bb_006",
+          "name": "Party Biryani Bucket (serves 8)",
+          "category": "Combos",
+          "pricePaise": 89900,
+          "veg": false,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_bb_007",
+          "name": "Gulab Jamun (2 pcs)",
+          "category": "Desserts",
+          "pricePaise": 4000,
+          "veg": true,
+          "inStock": false,
+          "variants": [],
+          "addOns": []
+        }
+      ],
+      "rst_night_owl_rolls": [
+        {
+          "menu_item_id": "itm_no_001",
+          "name": "Egg Roll",
+          "category": "Rolls",
+          "pricePaise": 7000,
+          "veg": false,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_no_002",
+          "name": "Paneer Roll",
+          "category": "Rolls",
+          "pricePaise": 8000,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": [
+            {
+              "addon_id": "ao_no_cheese",
+              "name": "Extra cheese",
+              "pricePaise": 1500
+            }
+          ]
+        },
+        {
+          "menu_item_id": "itm_no_003",
+          "name": "Chicken Roll",
+          "category": "Rolls",
+          "pricePaise": 9000,
+          "veg": false,
+          "inStock": true,
+          "variants": [],
+          "addOns": [
+            {
+              "addon_id": "ao_no_cheese2",
+              "name": "Extra cheese",
+              "pricePaise": 1500
+            }
+          ]
+        },
+        {
+          "menu_item_id": "itm_no_004",
+          "name": "Veg Wrap",
+          "category": "Wraps",
+          "pricePaise": 6500,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_no_005",
+          "name": "Cold Coffee",
+          "category": "Beverages",
+          "pricePaise": 5500,
+          "veg": true,
+          "inStock": true,
+          "variants": [
+            {
+              "variant_id": "v_no_reg",
+              "name": "Regular",
+              "priceDeltaPaise": 0
+            },
+            {
+              "variant_id": "v_no_lrg",
+              "name": "Large",
+              "priceDeltaPaise": 1500
+            }
+          ],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_no_006",
+          "name": "Roll Party Box (10 rolls)",
+          "category": "Combos",
+          "pricePaise": 45000,
+          "veg": false,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        }
+      ],
+      "rst_campus_wok": [
+        {
+          "menu_item_id": "itm_cw_001",
+          "name": "Veg Hakka Noodles",
+          "category": "Noodles",
+          "pricePaise": 9000,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_cw_002",
+          "name": "Chicken Fried Rice",
+          "category": "Rice",
+          "pricePaise": 12000,
+          "veg": false,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_cw_003",
+          "name": "Veg Manchurian",
+          "category": "Starters",
+          "pricePaise": 11000,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_cw_004",
+          "name": "Spring Rolls (4 pcs)",
+          "category": "Starters",
+          "pricePaise": 7000,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_cw_005",
+          "name": "Schezwan Combo",
+          "category": "Combos",
+          "pricePaise": 15900,
+          "veg": false,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_cw_006",
+          "name": "Wok Feast Platter (serves 10)",
+          "category": "Combos",
+          "pricePaise": 129900,
+          "veg": false,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        }
+      ],
+      "rst_healthy_bowl": [
+        {
+          "menu_item_id": "itm_hb_001",
+          "name": "Sprout Salad",
+          "category": "Salads",
+          "pricePaise": 8500,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_hb_002",
+          "name": "Grilled Paneer Bowl",
+          "category": "Bowls",
+          "pricePaise": 15000,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": [
+            {
+              "addon_id": "ao_hb_avocado",
+              "name": "Avocado",
+              "pricePaise": 4000
+            }
+          ]
+        },
+        {
+          "menu_item_id": "itm_hb_003",
+          "name": "Oats Banana Smoothie",
+          "category": "Beverages",
+          "pricePaise": 6000,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_hb_004",
+          "name": "Seasonal Fruit Cup",
+          "category": "Snacks",
+          "pricePaise": 4500,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_hb_005",
+          "name": "Protein Box",
+          "category": "Bowls",
+          "pricePaise": 24900,
+          "veg": false,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_hb_006",
+          "name": "Chicken Quinoa Bowl",
+          "category": "Bowls",
+          "pricePaise": 19900,
+          "veg": false,
+          "inStock": false,
+          "variants": [],
+          "addOns": []
+        }
+      ],
+      "rst_midnight_dosa": [
+        {
+          "menu_item_id": "itm_md_001",
+          "name": "Ghee Podi Dosa",
+          "category": "Dosa",
+          "pricePaise": 7000,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_md_002",
+          "name": "Rava Onion Dosa",
+          "category": "Dosa",
+          "pricePaise": 7500,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        },
+        {
+          "menu_item_id": "itm_md_003",
+          "name": "Kaapi",
+          "category": "Beverages",
+          "pricePaise": 2800,
+          "veg": true,
+          "inStock": true,
+          "variants": [],
+          "addOns": []
+        }
+      ]
+    }
+  },
+  "update_food_cart": {
+    "rules": {
+      "singleRestaurantPerCart": true,
+      "cartCapPaise": 100000,
+      "taxRatePercent": 5,
+      "semantics": "Replaces the whole cart for the given restaurantId. quantity 0 removes a line. Pass clearExisting:true to switch restaurants."
+    },
+    "errors": {
+      "CART_RESTAURANT_MISMATCH": "Your cart has items from another restaurant. Clear it first.",
+      "CART_CAP_EXCEEDED": "Cart total is above the Builders Club cap of Rs 1,000.",
+      "RESTAURANT_CLOSED": "This restaurant is closed right now.",
+      "ITEM_OUT_OF_STOCK": "One or more items are out of stock.",
+      "ITEM_NOT_FOUND": "One or more items do not exist on this menu."
+    }
+  },
+  "get_food_cart": {
+    "emptyCart": {
+      "restaurantId": null,
+      "items": [],
+      "couponCode": null,
+      "pricing": {
+        "item_total": 0,
+        "delivery_fee": 0,
+        "platform_fee": 0,
+        "taxes": 0,
+        "discount": 0,
+        "to_pay": 0
+      }
+    }
+  },
+  "fetch_food_coupons": {
+    "coupons": [
+      {
+        "code": "CAMPUS50",
+        "title": "Rs 50 off on orders above Rs 199",
+        "type": "FLAT",
+        "valuePaise": 5000,
+        "minItemTotalPaise": 19900
+      },
+      {
+        "code": "FREEDEL",
+        "title": "Free delivery above Rs 149",
+        "type": "FREE_DELIVERY",
+        "valuePaise": 0,
+        "minItemTotalPaise": 14900
+      },
+      {
+        "code": "TREAT10",
+        "title": "10% off up to Rs 60 above Rs 249",
+        "type": "PERCENT",
+        "percent": 10,
+        "maxDiscountPaise": 6000,
+        "minItemTotalPaise": 24900
+      }
+    ]
+  },
+  "apply_food_coupon": {
+    "errors": {
+      "COUPON_NOT_FOUND": "This coupon does not exist.",
+      "COUPON_NOT_ELIGIBLE": "Your cart does not meet this coupon's minimum.",
+      "CART_EMPTY": "Add items to your cart before applying a coupon."
+    }
+  },
+  "get_payment_options": {
+    "options": [
+      {
+        "id": "upi",
+        "label": "UPI",
+        "enabled": true
+      },
+      {
+        "id": "card",
+        "label": "Credit / Debit card",
+        "enabled": true
+      },
+      {
+        "id": "swiggy_money",
+        "label": "Swiggy Money",
+        "enabled": true
+      },
+      {
+        "id": "cod",
+        "label": "Cash on delivery",
+        "enabled": false,
+        "reason": "Not available for Builders Club orders"
+      }
+    ]
+  },
+  "get_food_orders": {
+    "orders": [
+      {
+        "order_id": "ORD-DEMO-1001",
+        "restaurantId": "rst_gate1_tiffins",
+        "restaurantName": "Gate 1 Tiffins",
+        "status": "DELIVERED",
+        "total_paise": 10475,
+        "placedAt": "2026-12-01T13:05:00.000Z"
+      },
+      {
+        "order_id": "ORD-DEMO-1002",
+        "restaurantId": "rst_night_owl_rolls",
+        "restaurantName": "Night Owl Rolls",
+        "status": "OUT_FOR_DELIVERY",
+        "total_paise": 14200,
+        "placedAt": "2026-12-13T15:20:00.000Z"
+      }
+    ]
+  },
+  "track_food_order": {
+    "tracking": {
+      "ORD-DEMO-1001": {
+        "order_id": "ORD-DEMO-1001",
+        "status": "DELIVERED",
+        "etaMinutes": 0,
+        "timeline": [
+          "PLACED",
+          "PREPARING",
+          "OUT_FOR_DELIVERY",
+          "DELIVERED"
+        ]
+      },
+      "ORD-DEMO-1002": {
+        "order_id": "ORD-DEMO-1002",
+        "status": "OUT_FOR_DELIVERY",
+        "etaMinutes": 9,
+        "timeline": [
+          "PLACED",
+          "PREPARING",
+          "OUT_FOR_DELIVERY"
+        ]
+      }
+    },
+    "unknown": {
+      "code": "ORDER_NOT_FOUND",
+      "message": "No such order."
+    }
+  },
+  "place_food_order": {
+    "gated_by": "ALLOW_REAL_ORDERS",
+    "gatedMessage": "place_food_order is disabled. Set ALLOW_REAL_ORDERS=true to enable (simulated in mock mode).",
+    "simulatedSuccess": {
+      "order_id_prefix": "SIM-ORD-",
+      "status": "PLACED_SIMULATED",
+      "paymentStatus": "PENDING",
+      "simulated": true
+    }
+  },
+  "check_payment_status": {
+    "gated_by": "ALLOW_REAL_ORDERS",
+    "simulatedStatuses": {
+      "default": "PAID"
+    },
+    "unknown": {
+      "code": "ORDER_NOT_FOUND",
+      "message": "No such order."
+    }
+  }
+}

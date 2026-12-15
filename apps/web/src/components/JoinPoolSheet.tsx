@@ -1,0 +1,176 @@
+'use client';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { MIN_ORDERS, WINDOW_MIN, type FallbackOption } from '@pocketloop/shared';
+import { ApiClientError, apiFetch, errorMessage, formatInr, newIdempotencyKey } from '@/lib/api';
+import { rememberPool } from '@/lib/poolMemory';
+import type { AgentOption, JoinPoolResult } from '@/lib/types';
+import { AttributionBadge } from './AttributionBadge';
+import { ConsentBanner } from './ConsentBanner';
+import { DishThumbnail } from './DishThumbnail';
+import { SimulatedBadge } from './SimulatedBadge';
+
+const FALLBACKS: ReadonlyArray<readonly [FallbackOption, string, string, string]> = [
+  ['SOLO', '🛵', 'Auto-Order Solo if Unfilled', 'Never miss dinner: we order it for you at the solo price.'],
+  ['CANCEL', '🆓', 'Free Cancel if Unfilled', `₹0 charged if fewer than ${MIN_ORDERS} join.`],
+];
+
+const DEFAULT_DELIVERY_PAISE = 3000;
+const DEFAULT_PLATFORM_PAISE = 600;
+
+/** Bottom-sheet cart: pre-commit a fallback, then POST /pools/join. Mount only while open. */
+export function JoinPoolSheet({ option, needsConsent, onClose }: { option: AgentOption; needsConsent: boolean; onClose: () => void }) {
+  const router = useRouter();
+  const [fallback, setFallback] = useState<FallbackOption | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<{ code: string; message: string } | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const [key] = useState(newIdempotencyKey); // one key per sheet, so a retry is replay-safe
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const blocked = needsConsent || error?.code === 'CONSENT_OR_VERIFICATION_REQUIRED' || error?.code === 'GATE_REQUIRED';
+  const closed = error?.code === 'SOLO_CUTOFF_PASSED';
+
+  // Itemized bill. Item total comes from the priced cart when present, otherwise it is derived from the solo total.
+  const p = option.pricing;
+  const delivery = p.delivery_fee ?? (option.freeDeliveryMember ? 0 : DEFAULT_DELIVERY_PAISE);
+  const platform = p.platform_fee ?? DEFAULT_PLATFORM_PAISE;
+  const taxes = p.taxes ?? 0;
+  const poolDiscount = !option.freeDeliveryMember ? Math.max(0, option.soloTotalPaise - option.pooledTotalPaise) : 0;
+  const itemTotal = p.item_total ?? Math.max(0, option.soloTotalPaise - delivery - platform - taxes);
+
+  async function join() {
+    if (!fallback || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await apiFetch<JoinPoolResult>('/pools/join', {
+        method: 'POST',
+        idempotencyKey: key,
+        body: {
+          restaurantId: option.restaurantId,
+          // The server re-prices the cart; this price is only there to satisfy the request shape.
+          items: [{ itemId: option.menuItemId, name: option.name, quantity: 1, pricePaise: p.item_total ?? option.soloTotalPaise }],
+          fallback,
+        },
+      });
+      rememberPool({ poolId: res.poolId, restaurantName: option.restaurantName, itemName: option.name });
+      router.push('/pool');
+    } catch (e) {
+      setError({ code: e instanceof ApiClientError ? e.code : 'UNKNOWN', message: errorMessage(e) });
+      setBusy(false);
+    }
+  }
+
+  const disabled = !fallback || busy || blocked || closed;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={`Join a pool for ${option.name}`}>
+      <button type="button" aria-label="Close" className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={onClose} tabIndex={-1} />
+      <div className="animate-sheet-up relative flex max-h-[92vh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-sw-float">
+        <div className="space-y-4 overflow-y-auto p-4 pb-2">
+          <div aria-hidden="true" className="mx-auto h-1.5 w-12 rounded-full bg-black/15" />
+
+          {/* Dish & restaurant header */}
+          <div className="flex items-start gap-3">
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex items-center gap-2">
+                <span role="img" aria-label={option.veg ? 'Vegetarian' : 'Non-vegetarian'} className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border-[1.5px] ${option.veg ? 'border-[#0F8A65] text-[#0F8A65]' : 'border-[#E43B4F] text-[#E43B4F]'}`}>
+                  <span className="h-2 w-2 rounded-full bg-current" />
+                </span>
+                <button ref={closeRef} type="button" onClick={onClose} className="sw-tap ml-auto rounded-full bg-swiggy-canvas px-3 py-1 text-xs font-bold text-swiggy-muted">Close</button>
+              </div>
+              <h2 className="text-lg font-extrabold leading-snug text-swiggy-ink">{option.name}</h2>
+              <p className="text-sm text-swiggy-muted">{option.restaurantName}</p>
+              <AttributionBadge provider="swiggy" className="mt-1" />
+            </div>
+            <DishThumbnail id={option.menuItemId || option.restaurantId} name={option.name} size={80} />
+          </div>
+
+          {/* Itemized bill */}
+          <dl className="space-y-2 rounded-2xl bg-[#F0F0F5]/70 p-3.5 text-sm">
+            <p className="text-xs font-extrabold uppercase tracking-wide text-swiggy-muted">Bill Details</p>
+            <div className="flex justify-between text-swiggy-ink"><dt>Item Total</dt><dd>{formatInr(itemTotal)}</dd></div>
+            <div className="flex justify-between text-swiggy-ink">
+              <dt>Delivery Fee</dt>
+              {option.freeDeliveryMember
+                ? <dd className="font-semibold text-[#1BA672]">₹0 Free Delivery</dd>
+                : <dd>{formatInr(delivery)}</dd>}
+            </div>
+            {poolDiscount > 0 && (
+              <div className="flex justify-between font-semibold text-[#1BA672]"><dt>Campus Pool Discount</dt><dd>-{formatInr(poolDiscount)}</dd></div>
+            )}
+            <div className="flex justify-between text-swiggy-ink"><dt>Platform Fee</dt><dd>{formatInr(platform)}</dd></div>
+            {taxes > 0 && <div className="flex justify-between text-swiggy-ink"><dt>Taxes</dt><dd>{formatInr(taxes)}</dd></div>}
+            <div className="flex items-center justify-between border-t border-dashed border-black/15 pt-2.5 text-base font-extrabold text-swiggy-ink">
+              <dt className="flex items-center gap-2">To Pay <SimulatedBadge /></dt>
+              <dd>{formatInr(option.pooledTotalPaise)}</dd>
+            </div>
+          </dl>
+
+          <p className="text-xs text-swiggy-muted">
+            A drop stays open for {WINDOW_MIN} minutes, then locks. It needs at least {MIN_ORDERS} orders. Choose now what happens if it falls short.
+          </p>
+
+          {/* Fallback preference cards */}
+          <fieldset className="space-y-2">
+            <legend className="mb-2 text-sm font-extrabold text-swiggy-ink">If fewer than {MIN_ORDERS} join <span className="font-medium text-swiggy-muted">(required)</span></legend>
+            {FALLBACKS.map(([value, icon, title, text]) => {
+              const on = fallback === value;
+              return (
+                <label key={value} className={`sw-tap flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-3 ${on ? 'border-[#1BA672] bg-[#F2FBF7]' : 'border-black/[0.08] bg-white'}`}>
+                  <input type="radio" name="fallback" value={value} checked={on} onChange={() => setFallback(value)} className="sr-only" />
+                  <span aria-hidden="true" className="text-xl">{icon}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold text-swiggy-ink">{title}</span>
+                    <span className="block text-xs text-swiggy-muted">{text}</span>
+                  </span>
+                  <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? 'border-[#1BA672]' : 'border-black/20'}`}>
+                    {on && <span className="animate-pop-in h-2.5 w-2.5 rounded-full bg-[#1BA672]" />}
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
+
+          {blocked && <ConsentBanner />}
+          {closed && (
+            <div role="alert" className="animate-pop-in rounded-2xl bg-[#FFF8E6] p-3 text-sm text-[#8A5A00]">
+              <p className="font-extrabold">Closed for pooling</p>
+              <p>{error?.message} Nothing was charged. <Link href="/ask" onClick={onClose} className="font-bold underline">Pick another restaurant</Link></p>
+            </div>
+          )}
+          {error && !blocked && !closed && (
+            <div role="alert" className="rounded-2xl bg-red-50 p-3 text-sm text-[#E43B4F]">
+              <p>{error.message}</p>
+              {error.code === 'ALREADY_IN_POOL' && <Link href="/pool" className="font-bold underline">Go to my pool</Link>}
+            </div>
+          )}
+        </div>
+
+        {/* Sticky split checkout bar */}
+        <div className="flex items-stretch gap-3 border-t border-black/[0.06] bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <div className="flex flex-col justify-center">
+            <span className="text-lg font-extrabold leading-none text-swiggy-ink">{formatInr(option.pooledTotalPaise)}</span>
+            <span className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-swiggy-muted">To Pay · Pooled</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void join()}
+            disabled={disabled}
+            className={`sw-tap flex-1 rounded-xl px-4 py-3.5 text-sm font-extrabold text-white disabled:opacity-50 ${closed ? 'bg-swiggy-muted' : 'bg-[#1BA672]'}`}
+          >
+            {closed ? 'Closed for pooling' : busy ? 'Joining…' : !fallback ? 'Pick a fallback' : 'Join Campus Drop →'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

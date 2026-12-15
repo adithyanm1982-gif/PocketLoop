@@ -1,0 +1,327 @@
+'use client';
+import Link from 'next/link';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  COINS_TIER_LARGE, COINS_TIER_SMALL, COIN_EXPIRY_DAYS, LATE_AFTER_MIN, LATE_BONUS, MIN_BILL_PAISE, TABLE_CAP,
+  formatIST, type CoinEntryKind,
+} from '@pocketloop/shared';
+import { SimulatedBadge } from '@/components/SimulatedBadge';
+import { apiFetch, errorMessage, formatInr, rupeesToPaise } from '@/lib/api';
+import type { BudgetDto, WalletDto, WalletEntry } from '@/lib/types';
+
+type View = 'all' | 'budget' | 'coins';
+const VIEWS: { id: View; label: string }[] = [
+  { id: 'all', label: 'All Overview' },
+  { id: 'budget', label: 'Weekly Budget' },
+  { id: 'coins', label: 'Weekend Coins' },
+];
+
+const PRESETS = [750, 1000, 1500] as const;
+const MAX_PAISE = 10_000_000; // ₹1,00,000
+
+const dayFmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+/** IST Monday "YYYY-MM-DD" -> "14 Dec – 20 Dec". Pure calendar arithmetic, no timezone drift. */
+function weekLabel(weekStart: string): string {
+  const start = new Date(`${weekStart}T00:00:00Z`);
+  if (Number.isNaN(start.getTime())) return weekStart;
+  return `${dayFmt.format(start)} – ${dayFmt.format(new Date(start.getTime() + 6 * 86_400_000))}`;
+}
+
+/** The API sends no reference key, so each entry is described by its kind. */
+const KINDS: Record<CoinEntryKind, { label: string; chip: string; dot: string }> = {
+  DROP: { label: 'Pool drop reward', chip: 'bg-swiggy-green-soft text-swiggy-green', dot: 'bg-swiggy-green' },
+  LATE: { label: 'Late delivery bonus', chip: 'bg-swiggy-orange-soft text-swiggy-orange-dark', dot: 'bg-swiggy-orange' },
+  RESERVED: { label: 'Held for a Drop Crew booking', chip: 'bg-dineout-gold/20 text-dineout-plum', dot: 'bg-dineout-gold' },
+  USED: { label: 'Spent at Dineout', chip: 'bg-dineout-plum text-dineout-gold', dot: 'bg-dineout-plum' },
+  RELEASED: { label: 'Booking hold returned', chip: 'bg-swiggy-canvas text-swiggy-ink', dot: 'bg-swiggy-muted' },
+  REVERSAL: { label: 'Reversed after an order refund', chip: 'bg-red-50 text-red-700', dot: 'bg-red-500' },
+};
+
+const RULES = [
+  `3–4 delivered orders in a pool: ${COINS_TIER_SMALL} coins`,
+  `5 or more delivered orders: ${COINS_TIER_LARGE} coins`,
+  `More than ${LATE_AFTER_MIN} min late: ${LATE_BONUS} bonus coins`,
+  `Coins expire after ${COIN_EXPIRY_DAYS} days, and the earliest expiry is spent first`,
+  `Up to ${TABLE_CAP} coins per Dineout table, on bills of ${formatInr(MIN_BILL_PAISE)} or more`,
+  'No cash-out',
+];
+
+const card = 'rounded-2xl bg-white p-5 shadow-sw-card';
+const alertBox = 'rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800';
+
+/** Loads one endpoint with its own loading/error state, so one failing card never blanks the other. */
+function useResource<T>(path: string) {
+  const [data, setData] = useState<T | null>(null);
+  const [busy, setBusy] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      setData(await apiFetch<T>(path));
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }, [path]);
+  useEffect(() => { void load(); }, [load]);
+  return { data, setData, busy, error, load };
+}
+
+function LoadState({ error, label, retry }: { error: string | null; label: string; retry: () => void }) {
+  if (error) {
+    return (
+      <div role="alert" className={`mt-3 ${alertBox}`}>
+        <p>{error}</p>
+        <button type="button" onClick={retry} className="sw-tap mt-1 font-bold underline">Try again</button>
+      </div>
+    );
+  }
+  return (
+    <div role="status" className="mt-3 space-y-2">
+      <span className="sr-only">{label}</span>
+      <div className="animate-shimmer h-9 w-32 rounded-lg" />
+      <div className="animate-shimmer h-3 rounded-full" />
+      <div className="animate-shimmer h-14 rounded-xl" />
+    </div>
+  );
+}
+
+function BudgetSection({ budget, error, retry, onSaved }: {
+  budget: BudgetDto | null; error: string | null; retry: () => void; onSaved: (b: BudgetDto) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [amount, setAmount] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const paise = rupeesToPaise(amount);
+  const valid = paise !== null && paise >= 100 && paise <= MAX_PAISE;
+  const invalid = amount.trim() !== '' && !valid;
+  const open = !!budget && (editing || !budget.hasBudget);
+
+  const has = !!budget?.hasBudget;
+  const pct = budget && budget.amountPaise > 0 ? Math.min(100, Math.round((budget.spentPaise / budget.amountPaise) * 100)) : 0;
+  const over = has && budget!.spentPaise >= budget!.amountPaise;
+  const warm = pct >= 80;
+
+  function toggle() {
+    if (!editing && budget?.hasBudget) setAmount(String(budget.amountPaise / 100));
+    setSaved(false);
+    setSaveError(null);
+    setEditing(!editing);
+  }
+
+  async function save() {
+    if (!valid || saving) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      onSaved(await apiFetch<BudgetDto>('/budget', { method: 'PUT', body: { amountPaise: paise } }));
+      setSaved(true);
+      setEditing(false);
+    } catch (e) {
+      setSaveError(errorMessage(e));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section aria-labelledby="budget-h" className={`animate-fade-slide ${card}`}>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h2 id="budget-h" className="text-base font-extrabold">Weekly Food Budget</h2>
+          {budget && <p className="text-xs text-swiggy-muted">{weekLabel(budget.weekStart)}, Monday to Sunday (IST)</p>}
+        </div>
+        {has && (
+          <button type="button" onClick={toggle} aria-expanded={open} aria-controls="budget-form" className="sw-tap shrink-0 text-xs font-bold text-swiggy-orange-dark">
+            {editing ? 'Close' : 'Edit Weekly Cap'}
+          </button>
+        )}
+      </div>
+
+      {!budget ? <LoadState error={error} label="Loading your budget…" retry={retry} /> : (
+        <>
+          {error && <p role="alert" className={`mt-3 ${alertBox}`}>{error} Showing the last loaded figures.</p>}
+          {has ? (
+            <>
+              <p className="mt-4 text-xs font-semibold text-swiggy-muted">Remaining</p>
+              <p className="text-4xl font-extrabold tabular-nums tracking-tight">{formatInr(budget.remainingPaise)}</p>
+              <div className="mt-3 h-3 overflow-hidden rounded-full bg-swiggy-canvas" role="progressbar" aria-label="Weekly budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+                <div className={`h-full rounded-full transition-[width] duration-700 motion-reduce:transition-none ${warm ? 'bg-swiggy-orange' : 'bg-swiggy-green'}`} style={{ width: `${pct}%` }} />
+              </div>
+              <div className="mt-2 flex justify-between text-xs tabular-nums">
+                <span className="text-swiggy-muted">Spent <b className="text-swiggy-ink">{formatInr(budget.spentPaise)}</b></span>
+                <span className="text-swiggy-muted">Weekly Cap <b className="text-swiggy-ink">{formatInr(budget.amountPaise)}</b></span>
+              </div>
+              {over && <p role="status" className="mt-2 text-xs font-bold text-swiggy-orange-dark">You have used up this week’s cap.</p>}
+              <p className="mt-3 inline-flex rounded-full bg-swiggy-orange-soft px-3 py-1.5 text-xs font-bold text-swiggy-orange-dark">
+                Suggested Per-Meal Cap: {formatInr(budget.suggestedMealCapPaise)}
+              </p>
+              <p className="mt-1.5 text-xs text-swiggy-muted">Your remaining budget split over the dinners left this week. Ask uses it when you don’t type a price.</p>
+            </>
+          ) : (
+            <p className="mt-3 text-sm text-swiggy-muted">No cap set for this week. Set one to get a suggested per-meal cap.</p>
+          )}
+
+          {open && (
+            <form id="budget-form" className="animate-pop-in mt-4 rounded-xl bg-swiggy-canvas p-3" onSubmit={(e) => { e.preventDefault(); void save(); }}>
+              <label htmlFor="cap" className="block text-xs font-bold">Weekly cap in rupees</label>
+              <div className="mt-2 flex gap-2">
+                <input id="cap" inputMode="decimal" autoComplete="off" placeholder="1000" value={amount}
+                  onChange={(e) => setAmount(e.target.value)} aria-invalid={invalid} aria-describedby={invalid ? 'cap-err' : undefined}
+                  className="min-w-0 flex-1 rounded-xl border border-stone-300 bg-white px-3 py-2 text-base tabular-nums" />
+                <button type="submit" disabled={!valid || saving} className="sw-btn sw-tap">{saving ? 'Saving…' : 'Save cap'}</button>
+              </div>
+              <div className="mt-2 flex gap-2">
+                {PRESETS.map((p) => (
+                  <button key={p} type="button" aria-pressed={paise === p * 100} onClick={() => setAmount(String(p))}
+                    className={`sw-tap rounded-full border px-3 py-1 text-xs font-bold ${paise === p * 100 ? 'border-swiggy-orange bg-swiggy-orange-soft text-swiggy-orange-dark' : 'border-stone-300 bg-white'}`}>
+                    {formatInr(p * 100)}
+                  </button>
+                ))}
+              </div>
+              {invalid && <p id="cap-err" role="alert" className="mt-2 text-xs text-red-700">Enter an amount from ₹1 to ₹1,00,000, with up to 2 decimals.</p>}
+              {saveError && <p role="alert" className="mt-2 text-xs text-red-700">{saveError}</p>}
+            </form>
+          )}
+          {saved && <p role="status" className="mt-2 text-xs font-bold text-swiggy-green">Weekly cap saved.</p>}
+          <p className="mt-3 border-t border-black/[0.06] pt-3 text-xs text-swiggy-muted">
+            Spent counts this week’s orders. Cancelled and refunded orders are excluded.
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
+function LedgerRow({ e }: { e: WalletEntry }) {
+  const kind = KINDS[e.kind];
+  const credit = e.amount > 0;
+  const expired = credit && e.expiresAt !== null && Date.parse(e.expiresAt) <= Date.now();
+  return (
+    <li className="relative pb-4 pl-5 last:pb-0">
+      <span aria-hidden="true" className={`absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full ring-2 ring-white ${kind.dot}`} />
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-bold">{kind.label}</p>
+          <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-swiggy-muted">
+            <span className={`rounded px-1.5 py-0.5 text-[10px] font-extrabold ${kind.chip}`}>{e.kind}</span>
+            {formatIST(e.createdAt)}
+          </p>
+          {e.expiresAt && (
+            <p className={`text-xs ${expired ? 'font-bold text-red-700' : 'text-swiggy-muted'}`}>{expired ? 'Expired' : 'Expires'} {formatIST(e.expiresAt)}</p>
+          )}
+        </div>
+        <p className={`text-lg font-extrabold tabular-nums ${credit ? 'text-swiggy-green' : 'text-swiggy-ink'}`}>{credit ? '+' : ''}{e.amount}</p>
+      </div>
+    </li>
+  );
+}
+
+function CoinsSection({ wallet, error, retry }: { wallet: WalletDto | null; error: string | null; retry: () => void }) {
+  return (
+    <section aria-labelledby="coins-h" className={`animate-fade-slide ${card}`}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="coins-h" className="text-base font-extrabold">Weekend Dineout Coins</h2>
+        <SimulatedBadge />
+      </div>
+
+      {!wallet ? <LoadState error={error} label="Loading your coins…" retry={retry} /> : (
+        <>
+          {error && <p role="alert" className={`mt-3 ${alertBox}`}>{error} Showing the last loaded coins.</p>}
+          <dl className="mt-3 grid grid-cols-3 gap-2">
+            {[
+              { label: 'Available Coins', value: wallet.availableCoins, sub: 'ready to use', tone: 'bg-dineout-plum text-white', num: wallet.availableCoins < 0 ? 'text-red-300' : 'text-dineout-gold' },
+              { label: 'Reserved', value: wallet.reservedCoins, sub: 'held for booking', tone: 'bg-swiggy-canvas', num: '' },
+              { label: 'Expiring Soon', value: wallet.expiringSoonCoins, sub: 'within 7 days', tone: 'bg-swiggy-orange-soft', num: wallet.expiringSoonCoins > 0 ? 'text-swiggy-orange-dark' : '' },
+            ].map((s) => (
+              <div key={s.label} className={`animate-pop-in rounded-xl p-2.5 ${s.tone}`}>
+                <dt className="text-[11px] font-bold leading-tight">{s.label}</dt>
+                <dd className={`text-3xl font-extrabold tabular-nums ${s.num}`}>{s.value}</dd>
+                <dd className="text-[10px] leading-tight opacity-70">{s.sub}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {wallet.availableCoins < 0 && (
+            <p role="alert" className={`mt-3 ${alertBox}`}>
+              Redemptions are suspended. An order was refunded after its coins were spent, so your balance is negative until new coins cover it.
+            </p>
+          )}
+
+          <Link href="/crew" className="sw-tap mt-3 block rounded-xl bg-dineout-plum px-4 py-3 text-center text-sm font-extrabold text-dineout-gold ring-1 ring-inset ring-dineout-gold/50">
+            Redeem with Drop Crew at Dineout →
+          </Link>
+
+          <div className="mt-5 flex items-baseline justify-between gap-2">
+            <h3 className="text-sm font-extrabold">Append-Only FIFO Coin Ledger</h3>
+            <span className="shrink-0 text-[11px] text-swiggy-muted">Newest first</span>
+          </div>
+
+          {wallet.entries.length === 0 ? (
+            <div className="mt-3 rounded-xl border border-dashed border-stone-300 p-5 text-center">
+              <p className="font-bold">No coins yet</p>
+              <p className="mt-1 text-sm text-swiggy-muted">Pool a weekday hostel dinner. Coins arrive after it is delivered.</p>
+              <Link href="/ask" className="sw-btn sw-tap mt-3">Find a dinner to pool</Link>
+            </div>
+          ) : (
+            <ol className="ml-1.5 mt-3 border-l-2 border-swiggy-canvas">
+              {wallet.entries.map((e) => <LedgerRow key={e.id} e={e} />)}
+            </ol>
+          )}
+
+          <details className="mt-4 border-t border-black/[0.06] pt-3">
+            <summary className="cursor-pointer text-sm font-bold">How weekend coins work</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-swiggy-muted">
+              {RULES.map((r) => <li key={r}>{r}</li>)}
+            </ul>
+          </details>
+        </>
+      )}
+    </section>
+  );
+}
+
+export default function WalletPage() {
+  const [view, setView] = useState<View>('all');
+  const budget = useResource<BudgetDto>('/budget');
+  const wallet = useResource<WalletDto>('/wallet');
+  const busy = budget.busy || wallet.busy;
+
+  return (
+    <div className="space-y-3 pt-4">
+      <header className="rounded-2xl bg-gradient-to-br from-[#02060C] via-[#181C26] to-[#262B38] p-5 text-white shadow-sw-float">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-sm font-extrabold tracking-[0.12em]">SWIGGY POCKET · CAMPUS</h1>
+          <SimulatedBadge />
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <p className="rounded-full bg-dineout-gold/15 px-3 py-1 text-xs font-bold text-dineout-gold">1 Coin = ₹1 at Dineout</p>
+          <button type="button" disabled={busy} onClick={() => { void budget.load(); void wallet.load(); }} className="sw-tap text-xs font-bold text-white/70 disabled:opacity-50">
+            {busy ? 'Refreshing…' : 'Refresh'}
+          </button>
+        </div>
+        <div role="group" aria-label="Show" className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-white/10 p-1">
+          {VIEWS.map((v) => (
+            <button key={v.id} type="button" aria-pressed={view === v.id} onClick={() => setView(v.id)}
+              className={`sw-tap rounded-lg px-1 py-2 text-[11px] font-bold ${view === v.id ? 'bg-white text-swiggy-ink' : 'text-white/70'}`}>
+              {v.label}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {/* Hidden rather than unmounted, so a half-typed cap survives switching tabs. */}
+      <div hidden={view === 'coins'}>
+        <BudgetSection budget={budget.data} error={budget.error} retry={() => void budget.load()} onSaved={budget.setData} />
+      </div>
+      <div hidden={view === 'budget'}>
+        <CoinsSection wallet={wallet.data} error={wallet.error} retry={() => void wallet.load()} />
+      </div>
+    </div>
+  );
+}
