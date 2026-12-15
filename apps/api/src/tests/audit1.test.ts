@@ -120,12 +120,12 @@ test('ring buffer: limit 0 returns nothing', () => {
   assert.deepEqual(r.list(), [4, 3, 2]);
 });
 
-test('schema has all 12 tables and the one-open-pool partial unique index', async () => {
+test('schema has all 13 tables and the one-open-pool partial unique index', async () => {
   const db = await createDb('sqlite::memory:');
   await migrate(db);
   const names = (await db.query<{ name: string }>("SELECT name FROM sqlite_master WHERE type='table'")).map((r) => r.name);
   for (const t of TABLE_NAMES) assert.ok(names.includes(t), t);
-  assert.equal(TABLE_NAMES.length, 12);
+  assert.equal(TABLE_NAMES.length, 13);
   await db.run("INSERT INTO pools (id,key,restaurant_id,state,opened_at,deadline) VALUES ('p1','k','r','OPEN','a','b')");
   await assert.rejects(db.run("INSERT INTO pools (id,key,restaurant_id,state,opened_at,deadline) VALUES ('p2','k','r','OPEN','a','b')"));
   await db.run("INSERT INTO pools (id,key,restaurant_id,state,opened_at,deadline) VALUES ('p3','k','r','CLOSED','a','b')"); // partial: non-OPEN allowed
@@ -139,6 +139,10 @@ test('deleteUserAccount erases every user-linked row, orphan crews, and nothing 
     await db.run('INSERT INTO users (id, swiggy_ref_hash) VALUES (?, ?)', [u, `h${u}`]);
     await db.run("INSERT INTO tokens VALUES (?, 'swiggy', 'c', 'x')", [u]);
     await db.run('INSERT INTO budgets VALUES (?, ?, 1)', [u, '2026-12-14']);
+    await db.run(
+      'INSERT INTO pending_agent_actions (token_hash, user_id, action_type, parameters_json, interpretation_json, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      [`hash${u}`, u, 'BUDGET_UPDATE', '{"amountPaise":1}', '{}', '2026-12-15T00:00:00.000Z', '2026-12-15T00:05:00.000Z'],
+    );
     await db.run("INSERT INTO members (id,pool_id,user_id,items_json,quoted_paise,fallback,state) VALUES (?, 'p', ?, '[]', 1, 'SOLO', 'JOINED')", [`m${u}`, u]);
     await db.run("INSERT INTO orders VALUES (?, ?, NULL, 1, 'POOL', 'PAID', 'x')", [`o${u}`, u]);
     await db.run("INSERT INTO coin_entries VALUES (?, ?, 5, 'DROP', ?, NULL, 'x')", [`c${u}`, u, `r${u}`]);
@@ -155,7 +159,7 @@ test('deleteUserAccount erases every user-linked row, orphan crews, and nothing 
 
   await deleteUserAccount('a', db);
 
-  for (const t of ['users', 'tokens', 'budgets', 'members', 'orders', 'coin_entries', 'redemptions']) {
+  for (const t of ['users', 'tokens', 'budgets', 'pending_agent_actions', 'members', 'orders', 'coin_entries', 'redemptions']) {
     const col = t === 'users' ? 'id' : 'user_id';
     assert.equal((await db.query(`SELECT 1 FROM ${t} WHERE ${col} = 'a'`)).length, 0, `${t} erased`);
     assert.equal((await db.query(`SELECT 1 FROM ${t} WHERE ${col} = 'b'`)).length, 1, `${t} of other user kept`);

@@ -24,6 +24,17 @@ export const DDL: string[] = [
     amount_paise INTEGER NOT NULL,
     PRIMARY KEY (user_id, week_start)
   )`,
+  `CREATE TABLE IF NOT EXISTS pending_agent_actions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    action_type TEXT NOT NULL,
+    parameters_json TEXT NOT NULL,
+    interpretation_json TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    consumed_at TEXT
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_pending_agent_actions_user_expiry ON pending_agent_actions(user_id, expires_at)`,
   `CREATE TABLE IF NOT EXISTS pools (
     id TEXT PRIMARY KEY,
     key TEXT NOT NULL,
@@ -101,7 +112,7 @@ export const DDL: string[] = [
 ];
 
 export const TABLE_NAMES = [
-  'users', 'tokens', 'budgets', 'pools', 'members', 'orders',
+  'users', 'tokens', 'budgets', 'pending_agent_actions', 'pools', 'members', 'orders',
   'coin_entries', 'crews', 'crew_members', 'bookings', 'redemptions', 'tool_log',
 ] as const;
 

@@ -189,7 +189,7 @@ async function main() {
   check('all personal rows erased', left === 0, left);
   check('other users untouched', (await db.query('SELECT 1 FROM orders WHERE user_id = ?', [bob.body.user.id])).length === 1);
   check('old session no longer authenticates', (await app.inject({ method: 'GET', url: '/me', headers: H })).statusCode === 401);
-  check('schema tables still present', TABLE_NAMES.length === 12);
+  check('schema tables still present', TABLE_NAMES.length === 13);
 
   await app.close();
   await db.close();

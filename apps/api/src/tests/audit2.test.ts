@@ -1,10 +1,11 @@
 import { world, rows, type J } from './helpers';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { computeBudget, PutBudgetSchema } from '../auth/budget';
 import { consumeState, expirePending, peekPending, s256, startAuth } from '../auth/oauth';
 import { parseCookies } from '../auth/session';
-import { AgentInterpretBodySchema, AgentSearchBodySchema } from '../agent/routes';
+import { AgentExecuteBodySchema, AgentInterpretBodySchema, AgentSearchBodySchema } from '../agent/routes';
 import { agentSearch, type SearchDeps } from '../agent/search';
 import { createMealLLM, geminiRoute, GeminiMealLLM, getLlmStatus, HttpJsonMealLLM, RuleBasedMealLLM, sanitizeLlmError, setActiveLlm } from '../agent/llm';
 import { ConversationalIntentResponseSchema } from '@pocketloop/shared';
@@ -373,6 +374,297 @@ test('POST /agent/interpret: authenticated classification only, with no budget m
   const after = await w.http('GET', '/budget', 'u1');
   assert.deepEqual(after.body, before.body);
   await w.close();
+});
+
+test('POST /agent/execute: FOOD_SEARCH delegates to agentSearch with typed entities', async () => {
+  const w = await world(1);
+  const calls: { tool: string; args: Record<string, unknown> }[] = [];
+  let cartItem: string | undefined;
+  w.gw.callAsLlm = async (_userId, _server, tool, args) => {
+    calls.push({ tool, args });
+    switch (tool) {
+      case 'get_addresses': return { addresses: [{ address_id: 'a1', gate: 'Main Gate', isDefault: true }] };
+      case 'search_restaurants': return { restaurants: [{ restaurantId: 'r1', name: 'Cafe', cuisines: ['Indian'], availabilityStatus: 'OPEN' }] };
+      case 'get_restaurant_menu': return {
+        restaurantId: 'r1', availabilityStatus: 'OPEN', hasMore: false,
+        items: [{ menu_item_id: 'm1', name: 'Veg Thali', pricePaise: 9000, veg: true, inStock: true, category: 'Main' }],
+      };
+      case 'update_food_cart': {
+        const items = args.items as J[];
+        cartItem = items[0]?.menu_item_id;
+        return {};
+      }
+      case 'get_food_cart': return {
+        restaurantId: 'r1',
+        items: [{ menu_item_id: cartItem }],
+        pricing: { item_total: 9000, delivery_fee: 1000, platform_fee: 600, taxes: 450, discount: 0, to_pay: 11050 },
+      };
+      default: throw new Error(`unexpected tool ${tool}`);
+    }
+  };
+  try {
+    const response = await w.http('POST', '/agent/execute', 'u1', { prompt: 'Veg dinner under Rs 200' });
+    assert.equal(response.status, 200);
+    assert.equal(response.body.interpretation.intent, 'FOOD_SEARCH');
+    assert.equal(response.body.actionStatus, 'COMPLETED');
+    assert.equal(response.body.result.status, 'OK');
+    assert.equal(response.body.result.effectiveCapPaise, 20000);
+    assert.ok(calls.some((call) => call.tool === 'get_restaurant_menu' && call.args.veg === true));
+    assert.ok(!calls.some((call) => call.tool === 'place_food_order'));
+  } finally {
+    await w.close();
+  }
+});
+
+test('POST /agent/execute: reads budget and wallet for the authenticated student', async () => {
+  const w = await world(2);
+  try {
+    await w.http('PUT', '/budget', 'u1', { amountPaise: 300000 });
+    const budget = await w.http('POST', '/agent/execute', 'u1', { prompt: 'How much budget do I have left?' });
+    assert.equal(budget.body.interpretation.intent, 'BUDGET_QUERY');
+    assert.equal(budget.body.actionStatus, 'COMPLETED');
+    assert.equal(budget.body.result.amountPaise, 300000);
+
+    await w.db.run(
+      'INSERT INTO coin_entries (id, user_id, amount, kind, ref_key, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      ['entry-u1', 'u1', 7, 'DROP', 'execute-test-u1', '2099-12-31T00:00:00.000Z', new Date().toISOString()],
+    );
+    const coins = await w.http('POST', '/agent/execute', 'u1', { prompt: 'How many coins do I have?' });
+    assert.equal(coins.body.interpretation.intent, 'COIN_BALANCE');
+    assert.equal(coins.body.actionStatus, 'COMPLETED');
+    assert.equal(coins.body.result.availableCoins, 7);
+    assert.equal(coins.body.result.entries[0].amount, 7);
+  } finally {
+    await w.close();
+  }
+});
+
+test('POST /agent/execute: POOL_STATUS returns only the caller snapshot or a safe empty result', async () => {
+  const w = await world(2);
+  try {
+    const joined = await w.http('POST', '/pools/join', 'u1', {
+      restaurantId: 'rst_gate1_tiffins',
+      items: [{ itemId: 'itm_g1_002', name: 'Plain Dosa', quantity: 1, pricePaise: 6000 }],
+      fallback: 'SOLO',
+    });
+    assert.equal(joined.status, 200);
+    const active = await w.http('POST', '/agent/execute', 'u1', { prompt: 'What is the status of my pool?' });
+    assert.equal(active.body.actionStatus, 'COMPLETED');
+    assert.equal(active.body.result.poolId, joined.body.poolId);
+    assert.ok('myMemberId' in active.body.result);
+    assert.ok(!('members' in active.body.result), 'no other students’ membership rows are returned');
+
+    const none = await w.http('POST', '/agent/execute', 'u2', { prompt: 'What is the status of my pool?' });
+    assert.equal(none.body.actionStatus, 'NO_ACTIVE_POOL');
+    assert.deepEqual(none.body.result, { status: 'NO_ACTIVE_POOL', message: 'You do not have an active pool.' });
+  } finally {
+    await w.close();
+  }
+});
+
+test('POST /agent/execute: clarification and unsupported intents do not execute actions', async () => {
+  const w = await world(1);
+  let calls = 0;
+  w.gw.callAsLlm = async () => {
+    calls += 1;
+    throw new Error('unexpected MCP call');
+  };
+  try {
+    const clarification = await w.http('POST', '/agent/execute', 'u1', { prompt: 'Find food' });
+    assert.equal(clarification.body.actionStatus, 'CLARIFICATION_REQUIRED');
+    assert.ok(clarification.body.interpretation.clarificationQuestion);
+    assert.equal(clarification.body.result, null);
+    assert.equal(calls, 0);
+
+    const before = await w.http('GET', '/budget', 'u1');
+    const unsupported = await w.http('POST', '/agent/execute', 'u1', { prompt: 'Find Dineout restaurants near campus' });
+    assert.equal(unsupported.body.interpretation.intent, 'DINEOUT_SEARCH');
+    assert.equal(unsupported.body.actionStatus, 'UNSUPPORTED_ACTION');
+    assert.equal(unsupported.body.result.code, 'UNSUPPORTED_ACTION');
+    assert.equal(calls, 0);
+    const after = await w.http('GET', '/budget', 'u1');
+    assert.deepEqual(after.body, before.body);
+  } finally {
+    await w.close();
+  }
+});
+
+test('POST /agent/execute: requires authentication and rejects invalid or extra body fields', async () => {
+  const w = await world(1);
+  try {
+    const anonymous = await w.app.inject({ method: 'POST', url: '/agent/execute', payload: { prompt: 'How many coins do I have?' } });
+    assert.equal(anonymous.statusCode, 401);
+    assert.ok(!AgentExecuteBodySchema.safeParse({ prompt: ' ' }).success);
+    assert.ok(!AgentExecuteBodySchema.safeParse({ prompt: 'x'.repeat(301) }).success);
+    assert.ok(!AgentExecuteBodySchema.safeParse({ prompt: 'How many coins do I have?', userId: 'u2' }).success);
+    const invalid = await w.app.inject({
+      method: 'POST', url: '/agent/execute',
+      headers: { 'x-test-user-id': 'u1' },
+      payload: { prompt: 'How many coins do I have?', userId: 'u2' },
+    });
+    assert.equal(invalid.statusCode, 400);
+  } finally {
+    await w.close();
+  }
+});
+
+test('POST /agent/execute: BUDGET_UPDATE requires confirmation, binds parameters, and rejects replay', async () => {
+  const w = await world(1);
+  try {
+    const first = await w.http('POST', '/agent/execute', 'u1', { prompt: 'Set my weekly budget to Rs 2500' });
+    assert.equal(first.body.actionStatus, 'CONFIRMATION_REQUIRED');
+    assert.equal(first.body.confirmation.action, 'BUDGET_UPDATE');
+    assert.equal(first.body.confirmation.parameters.amountPaise, 250000);
+    assert.equal((await rows(w.db, 'SELECT * FROM budgets WHERE user_id = ?', ['u1'])).length, 0);
+
+    const token = first.body.confirmation.token as string;
+    const stored = (await rows(w.db, 'SELECT token_hash, consumed_at FROM pending_agent_actions WHERE user_id = ?', ['u1']))[0]!;
+    assert.equal(stored.token_hash, createHash('sha256').update(token).digest('hex'));
+    assert.ok(stored.token_hash !== token, 'only a hash of the raw confirmation token is stored');
+    assert.equal(stored.consumed_at, null);
+
+    const confirmation = { confirmationToken: token, action: 'BUDGET_UPDATE', parameters: first.body.confirmation.parameters };
+    const concurrent = await Promise.all([
+      w.http('POST', '/agent/execute', 'u1', confirmation),
+      w.http('POST', '/agent/execute', 'u1', confirmation),
+    ]);
+    assert.equal(concurrent.filter((r) => r.status === 200).length, 1);
+    assert.equal(concurrent.filter((r) => r.status === 409).length, 1);
+    assert.equal(concurrent.find((r) => r.status === 200)!.body.result.amountPaise, 250000);
+    assert.equal((await rows(w.db, 'SELECT * FROM budgets WHERE user_id = ?', ['u1'])).length, 1);
+    assert.equal((await w.http('POST', '/agent/execute', 'u1', confirmation)).body.error, 'CONFIRMATION_ALREADY_USED');
+  } finally {
+    await w.close();
+  }
+});
+
+test('POST /agent/execute: altered confirmation parameters consume and invalidate the token', async () => {
+  const w = await world(1);
+  try {
+    const first = await w.http('POST', '/agent/execute', 'u1', { prompt: 'Set my weekly budget to Rs 2500' });
+    const token = first.body.confirmation.token as string;
+    const altered = await w.http('POST', '/agent/execute', 'u1', {
+      confirmationToken: token,
+      action: 'BUDGET_UPDATE',
+      parameters: { amountPaise: 250001 },
+    });
+    assert.equal(altered.status, 409);
+    assert.equal(altered.body.error, 'CONFIRMATION_MISMATCHED');
+    assert.equal((await rows(w.db, 'SELECT * FROM budgets WHERE user_id = ?', ['u1'])).length, 0);
+    const replay = await w.http('POST', '/agent/execute', 'u1', {
+      confirmationToken: token,
+      action: 'BUDGET_UPDATE',
+      parameters: first.body.confirmation.parameters,
+    });
+    assert.equal(replay.status, 409);
+    assert.equal(replay.body.error, 'CONFIRMATION_ALREADY_USED');
+  } finally {
+    await w.close();
+  }
+});
+
+test('POST /agent/execute: expired and wrong-user confirmations are rejected safely', async () => {
+  const w = await world(2);
+  try {
+    const expired = await w.http('POST', '/agent/execute', 'u1', { prompt: 'Set my weekly budget to Rs 2000' });
+    await w.db.run(
+      'UPDATE pending_agent_actions SET expires_at = ? WHERE token_hash = ?',
+      ['2000-01-01T00:00:00.000Z', createHash('sha256').update(expired.body.confirmation.token).digest('hex')],
+    );
+    const expiredUse = await w.http('POST', '/agent/execute', 'u1', {
+      confirmationToken: expired.body.confirmation.token,
+      action: 'BUDGET_UPDATE',
+      parameters: expired.body.confirmation.parameters,
+    });
+    assert.equal(expiredUse.status, 410);
+    assert.equal(expiredUse.body.error, 'CONFIRMATION_EXPIRED');
+
+    const userBound = await w.http('POST', '/agent/execute', 'u1', { prompt: 'Set my weekly budget to Rs 3000' });
+    const wrongUser = await w.http('POST', '/agent/execute', 'u2', {
+      confirmationToken: userBound.body.confirmation.token,
+      action: 'BUDGET_UPDATE',
+      parameters: userBound.body.confirmation.parameters,
+    });
+    assert.equal(wrongUser.status, 404);
+    assert.equal(wrongUser.body.error, 'CONFIRMATION_INVALID');
+    const rightfulUser = await w.http('POST', '/agent/execute', 'u1', {
+      confirmationToken: userBound.body.confirmation.token,
+      action: 'BUDGET_UPDATE',
+      parameters: userBound.body.confirmation.parameters,
+    });
+    assert.equal(rightfulUser.status, 200);
+    assert.equal(rightfulUser.body.result.amountPaise, 300000);
+    assert.equal((await rows(w.db, 'SELECT * FROM budgets WHERE user_id = ?', ['u2'])).length, 0);
+  } finally {
+    await w.close();
+  }
+});
+
+test('POST /agent/execute: POOL_CREATE and POOL_CANCEL both require and execute exact confirmations', async () => {
+  const w = await world(1);
+  try {
+    const create = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Create a pool for veg dinner with solo fallback',
+      poolCreate: {
+        restaurantId: 'rst_gate1_tiffins',
+        items: [{ itemId: 'itm_g1_002', name: 'Plain Dosa', quantity: 1, pricePaise: 6000 }],
+        fallback: 'SOLO',
+      },
+    });
+    assert.equal(create.body.actionStatus, 'CONFIRMATION_REQUIRED');
+    assert.equal(create.body.confirmation.action, 'POOL_CREATE');
+    assert.equal(await rows(w.db, "SELECT id FROM pools WHERE state = 'OPEN'").then((r) => r.length), 0);
+
+    const createConfirmation = await w.http('POST', '/agent/execute', 'u1', {
+      confirmationToken: create.body.confirmation.token,
+      action: 'POOL_CREATE',
+      parameters: create.body.confirmation.parameters,
+    });
+    assert.equal(createConfirmation.status, 200);
+    assert.equal(createConfirmation.body.actionStatus, 'COMPLETED');
+    const poolId = createConfirmation.body.result.poolId;
+    assert.ok(poolId);
+
+    const cancel = await w.http('POST', '/agent/execute', 'u1', { prompt: 'Cancel my pool' });
+    assert.equal(cancel.body.actionStatus, 'CONFIRMATION_REQUIRED');
+    assert.equal(cancel.body.confirmation.action, 'POOL_CANCEL');
+    assert.equal(cancel.body.confirmation.parameters.poolId, poolId);
+    assert.equal((await rows(w.db, "SELECT state FROM members WHERE user_id = 'u1'"))[0]!.state, 'JOINED');
+
+    const cancelConfirmation = await w.http('POST', '/agent/execute', 'u1', {
+      confirmationToken: cancel.body.confirmation.token,
+      action: 'POOL_CANCEL',
+      parameters: cancel.body.confirmation.parameters,
+    });
+    assert.equal(cancelConfirmation.status, 200);
+    assert.deepEqual(cancelConfirmation.body.result, { poolId, memberState: 'CANCELLED' });
+    assert.equal((await rows(w.db, "SELECT state FROM members WHERE user_id = 'u1'"))[0]!.state, 'CANCELLED');
+  } finally {
+    await w.close();
+  }
+});
+
+test('POST /agent/execute: write confirmations reject generic confirmation flags and missing pool details', async () => {
+  const w = await world(1);
+  try {
+    assert.ok(!AgentExecuteBodySchema.safeParse({
+      prompt: 'Set my weekly budget to Rs 2500', confirmed: true,
+    }).success);
+    assert.ok(!AgentExecuteBodySchema.safeParse({
+      confirmationToken: 'x'.repeat(43),
+      action: 'BUDGET_UPDATE',
+      parameters: { amountPaise: 250000 },
+      confirmed: true,
+    }).success);
+    const create = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Create a pool for veg dinner with solo fallback',
+    });
+    assert.equal(create.body.actionStatus, 'CLARIFICATION_REQUIRED');
+    assert.equal(create.body.result.code, 'POOL_DETAILS_REQUIRED');
+    assert.equal((await rows(w.db, 'SELECT * FROM pending_agent_actions WHERE user_id = ?', ['u1'])).length, 0);
+  } finally {
+    await w.close();
+  }
 });
 
 test('LLM: sees only the typed prompt / minimal fields; clarification stays deterministic', async () => {

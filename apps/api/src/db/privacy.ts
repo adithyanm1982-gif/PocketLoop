@@ -10,7 +10,7 @@ import { getDb, type Db } from './client';
  */
 export async function deleteUserAccount(userId: string, dbOverride?: Db): Promise<Record<string, number>> {
   const db = dbOverride ?? (await getDb());
-  const tables = ['tokens', 'budgets', 'redemptions', 'coin_entries', 'orders', 'members', 'crew_members'] as const;
+  const tables = ['tokens', 'budgets', 'pending_agent_actions', 'redemptions', 'coin_entries', 'orders', 'members', 'crew_members'] as const;
   return db.transaction(async (tx) => {
     const counts: Record<string, number> = {};
     const crewIds = (await tx.query<{ crew_id: string }>('SELECT crew_id FROM crew_members WHERE user_id = ?', [userId])).map((r) => r.crew_id);
