@@ -4,15 +4,31 @@ import { test } from 'node:test';
 import { computeBudget, PutBudgetSchema } from '../auth/budget';
 import { consumeState, expirePending, peekPending, s256, startAuth } from '../auth/oauth';
 import { parseCookies } from '../auth/session';
-import { AgentSearchBodySchema } from '../agent/routes';
+import { AgentInterpretBodySchema, AgentSearchBodySchema } from '../agent/routes';
 import { agentSearch, type SearchDeps } from '../agent/search';
 import { createMealLLM, geminiRoute, GeminiMealLLM, getLlmStatus, HttpJsonMealLLM, RuleBasedMealLLM, sanitizeLlmError, setActiveLlm } from '../agent/llm';
+import { ConversationalIntentResponseSchema } from '@pocketloop/shared';
 import { loadEnv, mcpFoodUrl, safeEndpoint } from '../config';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const json = { accept: 'application/json' };
+
+function conversationOutput(intent = 'BUDGET_UPDATE') {
+  return {
+    intent,
+    entities: {
+      foodQuery: null, diet: null, maxPricePaise: null, budgetAmountPaise: 250000,
+      restaurantQuery: null, restaurantId: null, poolId: null, fallback: null,
+      coinAmount: null, bookingId: null, crewId: null, date: null, time: null, guestCount: null,
+    },
+    missingInformation: [],
+    clarificationQuestion: null,
+    response: 'I understood your request.',
+    confidence: 0.82,
+  };
+}
 
 test('OAuth: PKCE S256 + random single-use state; error callbacks and expiry end the attempt', async () => {
   const w = await world(0);
@@ -232,6 +248,131 @@ test('agent routes: deliverBy must be HH:mm and a zero price is rejected', () =>
   assert.ok(AgentSearchBodySchema.safeParse({ prompt: 'x', deliverBy: '20:30' }).success);
   assert.ok(!AgentSearchBodySchema.safeParse({ prompt: 'x', deliverBy: 'whenever' }).success);
   assert.ok(!AgentSearchBodySchema.safeParse({ prompt: 'x', maxPricePaise: 0 }).success);
+  assert.ok(AgentInterpretBodySchema.safeParse({ prompt: 'set my budget' }).success);
+  assert.ok(!AgentInterpretBodySchema.safeParse({ prompt: ' ' }).success);
+  assert.ok(!AgentInterpretBodySchema.safeParse({ prompt: 'set my budget', userId: 'u1' }).success);
+});
+
+test('conversation intent: rule-based provider recognizes all supported intent types and requests missing details', async () => {
+  const llm = new RuleBasedMealLLM();
+  const cases = [
+    ['Veg dinner under Rs 150', 'FOOD_SEARCH'],
+    ['How much budget do I have left?', 'BUDGET_QUERY'],
+    ['Set my weekly budget to Rs 2000', 'BUDGET_UPDATE'],
+    ['Start a pool for veg dinner', 'POOL_CREATE'],
+    ['What is the status of my pool?', 'POOL_STATUS'],
+    ['Cancel my pool', 'POOL_CANCEL'],
+    ['How many coins do I have?', 'COIN_BALANCE'],
+    ['Redeem 10 coins for booking BOOK-1', 'COIN_REDEEM'],
+    ['Find Dineout restaurants near campus', 'DINEOUT_SEARCH'],
+    ['Book a table at Cafe Alpha on 2026-09-10 for 2 guests', 'DINEOUT_BOOKING'],
+    ['Hi, thanks!', 'GENERAL_CHAT'],
+    ['Make it happen', 'CLARIFICATION'],
+  ] as const;
+  for (const [prompt, expectedIntent] of cases) {
+    const response = await llm.interpretConversation(prompt);
+    assert.equal(response.intent, expectedIntent, prompt);
+    assert.ok(ConversationalIntentResponseSchema.safeParse(response).success);
+  }
+
+  const missingBudgetAmount = {
+    ...conversationOutput(),
+    entities: { ...conversationOutput().entities, budgetAmountPaise: null },
+    requiresConfirmation: true,
+  };
+  assert.ok(!ConversationalIntentResponseSchema.safeParse(missingBudgetAmount).success);
+  assert.ok(ConversationalIntentResponseSchema.safeParse({
+    ...missingBudgetAmount,
+    missingInformation: ['budgetAmountPaise'],
+    clarificationQuestion: 'What weekly budget would you like to set?',
+  }).success);
+  assert.ok(!ConversationalIntentResponseSchema.safeParse({
+    ...conversationOutput('DINEOUT_BOOKING'),
+    requiresConfirmation: true,
+  }).success);
+
+  const pool = await llm.interpretConversation('Start a pool for veg dinner');
+  assert.deepEqual(pool.missingInformation, ['fallback']);
+  assert.ok(pool.clarificationQuestion);
+  assert.equal(pool.requiresConfirmation, true);
+  assert.equal((await llm.interpretConversation('Cancel my pool')).requiresConfirmation, true);
+  assert.equal((await llm.interpretConversation('How many coins do I have?')).requiresConfirmation, false);
+
+  const spentCoins = await llm.interpretConversation('Spend 10 coins');
+  assert.equal(spentCoins.intent, 'COIN_REDEEM');
+  assert.ok(spentCoins.missingInformation.includes('crewId'));
+  assert.ok(!spentCoins.missingInformation.includes('bookingId'));
+
+  for (const prompt of ['Redeem 0 coins', 'Redeem 1000001 coins']) {
+    const invalidCoins = await llm.interpretConversation(prompt);
+    assert.equal(invalidCoins.entities.coinAmount, null);
+    assert.ok(invalidCoins.missingInformation.includes('coinAmount'));
+    assert.ok(invalidCoins.clarificationQuestion);
+  }
+
+  for (const guestCount of [0, 21]) {
+    const invalidGuests = await llm.interpretConversation(
+      `Book a table at Cafe Alpha on 2026-12-19 at 7:30 pm for ${guestCount} guests`,
+    );
+    assert.equal(invalidGuests.entities.guestCount, null);
+    assert.ok(invalidGuests.missingInformation.includes('guestCount'));
+    assert.ok(invalidGuests.clarificationQuestion);
+  }
+
+  const paneer = await llm.interpretConversation('Paneer tikka under Rs 150');
+  assert.equal(paneer.entities.foodQuery, 'Paneer tikka');
+});
+
+test('conversation intent: both configured LLM providers validate structured output and fall back safely', async () => {
+  const output = conversationOutput();
+  const openAiBodies: string[] = [];
+  const openAi = new HttpJsonMealLLM({
+    apiKey: 'k',
+    fetchImpl: (async (_url: unknown, init: RequestInit) => {
+      openAiBodies.push(String(init.body));
+      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(output) } }] }), { status: 200 });
+    }) as typeof fetch,
+  });
+  const openAiResult = await openAi.interpretConversation('Set my budget to Rs 2500');
+  assert.equal(openAiResult.intent, 'BUDGET_UPDATE');
+  assert.equal(openAiResult.requiresConfirmation, true);
+  assert.equal(openAi.status().lastLlmStatus, 'live');
+  assert.ok(!openAiBodies.join('').includes('userId'));
+
+  const gemini = new GeminiMealLLM({
+    apiKey: 'gk',
+    fetchImpl: (async () => new Response(JSON.stringify({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(output) }] } }],
+    }), { status: 200 })) as typeof fetch,
+  });
+  const geminiResult = await gemini.interpretConversation('Set my budget to Rs 2500');
+  assert.equal(geminiResult.intent, 'BUDGET_UPDATE');
+  assert.equal(geminiResult.requiresConfirmation, true);
+  assert.equal(gemini.status().lastLlmStatus, 'live');
+
+  const invalid = new HttpJsonMealLLM({
+    apiKey: 'k',
+    fetchImpl: (async () => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify({ ...output, intent: 'DELETE_ACCOUNT' }) } }],
+    }), { status: 200 })) as typeof fetch,
+  });
+  assert.equal((await invalid.interpretConversation('Set my budget to Rs 2500')).intent, 'BUDGET_UPDATE');
+  assert.equal(invalid.status().lastLlmStatus, 'fallback');
+});
+
+test('POST /agent/interpret: authenticated classification only, with no budget mutation', async () => {
+  const w = await world(1);
+  const anonymous = await w.app.inject({ method: 'POST', url: '/agent/interpret', payload: { prompt: 'Set my weekly budget to Rs 2500' } });
+  assert.equal(anonymous.statusCode, 401);
+
+  const before = await w.http('GET', '/budget', 'u1');
+  const interpreted = await w.http('POST', '/agent/interpret', 'u1', { prompt: 'Set my weekly budget to Rs 2500' });
+  assert.equal(interpreted.status, 200);
+  assert.equal(interpreted.body.intent, 'BUDGET_UPDATE');
+  assert.equal(interpreted.body.requiresConfirmation, true);
+  const after = await w.http('GET', '/budget', 'u1');
+  assert.deepEqual(after.body, before.body);
+  await w.close();
 });
 
 test('LLM: sees only the typed prompt / minimal fields; clarification stays deterministic', async () => {
