@@ -10,6 +10,7 @@ import { simNow } from '../pools/clock';
 import { PoolError } from '../pools/errors';
 import { joinPool, leavePool } from '../pools/service';
 import { activeMembership, poolSnapshot } from '../pools/snapshot';
+import { BookSchema, bookDineoutTable, getDineoutSlots, searchDineout } from '../dineout/service';
 import { createMealAssistantLLM, RuleBasedMealLLM, setActiveLlm, type MealAssistantLLM } from './llm';
 import { agentSearch } from './search';
 
@@ -34,8 +35,21 @@ const PoolCancelParametersSchema = z.object({
   poolId: z.string().min(1).max(64),
 }).strict();
 
+const DEFAULT_CAMPUS_LAT = 12.9716;
+const DEFAULT_CAMPUS_LNG = 77.5946;
+
+const DineoutSlotsInputSchema = z.object({
+  restaurantId: z.string().min(1).max(64),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  guestCount: z.number().int().min(1).max(20).optional(),
+}).strict();
+
 const AgentExecutePromptBodySchema = AgentInterpretBodySchema.extend({
   poolCreate: AgentPoolCreateParametersSchema.optional(),
+  latitude: z.number().min(-90).max(90).optional(),
+  longitude: z.number().min(-180).max(180).optional(),
+  dineoutSlots: DineoutSlotsInputSchema.optional(),
+  dineoutBooking: BookSchema.optional(),
 });
 const AgentExecuteConfirmationBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -53,13 +67,24 @@ const AgentExecuteConfirmationBodySchema = z.discriminatedUnion('action', [
     action: z.literal('POOL_CANCEL'),
     parameters: PoolCancelParametersSchema,
   }).strict(),
+  z.object({
+    confirmationToken: z.string().min(43).max(64),
+    action: z.literal('DINEOUT_BOOKING'),
+    parameters: BookSchema,
+  }).strict(),
+  z.object({
+    confirmationToken: z.string().min(43).max(64),
+    action: z.literal('COIN_REDEEM'),
+    parameters: BookSchema,
+  }).strict(),
 ]);
 export const AgentExecuteBodySchema = z.union([AgentExecutePromptBodySchema, AgentExecuteConfirmationBodySchema]);
 
-type AgentWriteAction = 'BUDGET_UPDATE' | 'POOL_CREATE' | 'POOL_CANCEL';
+type AgentWriteAction = 'BUDGET_UPDATE' | 'POOL_CREATE' | 'POOL_CANCEL' | 'DINEOUT_BOOKING' | 'COIN_REDEEM';
 type AgentWriteParameters = z.infer<typeof BudgetUpdateParametersSchema>
   | z.infer<typeof AgentPoolCreateParametersSchema>
-  | z.infer<typeof PoolCancelParametersSchema>;
+  | z.infer<typeof PoolCancelParametersSchema>
+  | z.infer<typeof BookSchema>;
 type PendingAgentAction = {
   action_type: string;
   parameters_json: string;
@@ -117,7 +142,7 @@ async function consumePendingAgentAction(db: FastifyInstance['db'], userId: stri
 
 export function registerAgentRoutes(
   app: FastifyInstance,
-  gateway: Pick<ManagedSwiggyGateway, 'callAsLlm'>,
+  gateway: Pick<ManagedSwiggyGateway, 'call' | 'callAsLlm'>,
   llm: MealAssistantLLM = createMealAssistantLLM(),
 ): void {
   setActiveLlm(llm); // lets GET /tools/status report which engine is serving the agent routes
@@ -160,6 +185,9 @@ export function registerAgentRoutes(
               });
             case 'POOL_CANCEL':
               return leavePool(app.db, req.userId!, body.parameters.poolId);
+            case 'DINEOUT_BOOKING':
+            case 'COIN_REDEEM':
+              return bookDineoutTable(app.db, gateway, req.userId!, body.parameters, simNow().toISOString());
           }
         });
         return { interpretation, result, actionStatus: 'COMPLETED' as const };
@@ -173,7 +201,9 @@ export function registerAgentRoutes(
       ? await llm.interpretConversation(body.prompt)
       : await new RuleBasedMealLLM().interpretConversation(body.prompt);
     const interpretation = ConversationalIntentResponseSchema.parse(interpreted);
-    if (interpretation.missingInformation.length > 0) {
+    const hasExplicitDineoutBooking =
+      Boolean(body.dineoutBooking) && (interpretation.intent === 'DINEOUT_BOOKING' || interpretation.intent === 'COIN_REDEEM');
+    if (interpretation.missingInformation.length > 0 && !hasExplicitDineoutBooking) {
       return { interpretation, result: null, actionStatus: 'CLARIFICATION_REQUIRED' as const };
     }
 
@@ -274,6 +304,62 @@ export function registerAgentRoutes(
           result: null,
           actionStatus: 'CONFIRMATION_REQUIRED' as const,
           confirmation,
+        };
+      }
+      case 'DINEOUT_SEARCH': {
+        const latitude = body.latitude ?? DEFAULT_CAMPUS_LAT;
+        const longitude = body.longitude ?? DEFAULT_CAMPUS_LNG;
+        if (body.dineoutSlots) {
+          const result = await getDineoutSlots(gateway, req.userId!, {
+            ...body.dineoutSlots,
+            latitude,
+            longitude,
+          });
+          return { interpretation, result, actionStatus: 'COMPLETED' as const };
+        }
+        const query = interpretation.entities.foodQuery ?? undefined;
+        const result = await searchDineout(gateway, req.userId!, {
+          latitude,
+          longitude,
+          ...(query ? { query } : {}),
+        });
+        return { interpretation, result, actionStatus: 'COMPLETED' as const };
+      }
+      case 'DINEOUT_BOOKING':
+      case 'COIN_REDEEM': {
+        if (!body.dineoutBooking) {
+          return {
+            interpretation,
+            result: {
+              code: 'DINEOUT_BOOKING_DETAILS_REQUIRED',
+              message: 'Select a crew, restaurant, time slot, and optional coin allocation before confirming your Dineout booking.',
+            },
+            actionStatus: 'CLARIFICATION_REQUIRED' as const,
+          };
+        }
+        if (interpretation.entities.restaurantId && interpretation.entities.restaurantId !== body.dineoutBooking.restaurantId) {
+          return {
+            interpretation,
+            result: { code: 'ACTION_PARAMETERS_MISMATCHED', message: 'Booking restaurant does not match the interpreted request.' },
+            actionStatus: 'ACTION_PARAMETERS_MISMATCHED' as const,
+          };
+        }
+        const parameters = BookSchema.parse(body.dineoutBooking);
+        const confirmation = await createPendingAgentAction(app.db, req.userId!, interpretation.intent, parameters, interpretation);
+        return {
+          interpretation,
+          result: null,
+          actionStatus: 'CONFIRMATION_REQUIRED' as const,
+          confirmation,
+        };
+      }
+      case 'GENERAL_CHAT': {
+        return {
+          interpretation,
+          result: {
+            reply: 'I can help you search food within your weekly budget, check or update your budget, check your coin balance, manage your order pool, or search and book Dineout tables. What would you like to do?',
+          },
+          actionStatus: 'COMPLETED' as const,
         };
       }
       default:

@@ -44,7 +44,10 @@ async function main() {
   await gw.init();
 
   const toolsUsed: string[] = [];
-  const spy = { callAsLlm: (u: string, s: 'food' | 'dineout', t: string, a: Record<string, unknown>, c?: string) => { toolsUsed.push(t); return gw.callAsLlm(u, s, t, a, c); } };
+  const spy = {
+    call: gw.call.bind(gw),
+    callAsLlm: (u: string, s: 'food' | 'dineout', t: string, a: Record<string, unknown>, c?: string) => { toolsUsed.push(t); return gw.callAsLlm(u, s, t, a, c); },
+  };
 
   const app = Fastify();
   app.decorate('db', db);

@@ -477,10 +477,10 @@ test('POST /agent/execute: clarification and unsupported intents do not execute 
     assert.equal(calls, 0);
 
     const before = await w.http('GET', '/budget', 'u1');
-    const unsupported = await w.http('POST', '/agent/execute', 'u1', { prompt: 'Find Dineout restaurants near campus' });
-    assert.equal(unsupported.body.interpretation.intent, 'DINEOUT_SEARCH');
-    assert.equal(unsupported.body.actionStatus, 'UNSUPPORTED_ACTION');
-    assert.equal(unsupported.body.result.code, 'UNSUPPORTED_ACTION');
+    const chat = await w.http('POST', '/agent/execute', 'u1', { prompt: 'Hello there' });
+    assert.equal(chat.body.interpretation.intent, 'GENERAL_CHAT');
+    assert.equal(chat.body.actionStatus, 'COMPLETED');
+    assert.ok(typeof chat.body.result.reply === 'string' && chat.body.result.reply.length > 0);
     assert.equal(calls, 0);
     const after = await w.http('GET', '/budget', 'u1');
     assert.deepEqual(after.body, before.body);
@@ -896,4 +896,65 @@ test('MCP endpoint config: new SWIGGY_MCP_* names win, legacy names still work, 
   assert.equal(mcpFoodUrl({ SWIGGY_FOOD_URL: 'https://b.test/food' } as NodeJS.ProcessEnv), 'https://b.test/food');
   assert.equal(mcpFoodUrl({} as NodeJS.ProcessEnv), 'https://mcp.swiggy.com/food');
   assert.equal(safeEndpoint('https://user:pw@mcp.swiggy.com/food/?token=abc#x'), 'https://mcp.swiggy.com/food');
+});
+
+test('POST /agent/execute: DINEOUT_SEARCH, slot retrieval, DINEOUT_BOOKING, and COIN_REDEEM use existing Dineout flow', async () => {
+  const w = await world(2);
+  try {
+    const searchRes = await w.http('POST', '/agent/execute', 'u1', { prompt: 'Find Dineout restaurants near campus' });
+    assert.equal(searchRes.status, 200);
+    assert.equal(searchRes.body.actionStatus, 'COMPLETED');
+    assert.equal(searchRes.body.interpretation.intent, 'DINEOUT_SEARCH');
+    assert.ok(Array.isArray(searchRes.body.result.restaurants));
+    assert.ok(searchRes.body.result.restaurants.length > 0);
+
+    const firstRestaurant = searchRes.body.result.restaurants[0];
+    const slotsRes = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Find Dineout restaurants near campus',
+      dineoutSlots: { restaurantId: firstRestaurant.restaurantId, date: '2026-12-16', guestCount: 2 },
+    });
+    assert.equal(slotsRes.status, 200);
+    assert.equal(slotsRes.body.actionStatus, 'COMPLETED');
+    assert.ok(Array.isArray(slotsRes.body.result.slots));
+
+    const missingDetails = await w.http('POST', '/agent/execute', 'u1', { prompt: 'Book a Dineout table for 2' });
+    assert.equal(missingDetails.status, 200);
+    assert.equal(missingDetails.body.actionStatus, 'CLARIFICATION_REQUIRED');
+    assert.equal(missingDetails.body.result, null);
+    assert.ok(missingDetails.body.interpretation.clarificationQuestion);
+
+    const crewRes = await w.http('POST', '/crews', 'u1', { name: 'Dinner Crew' });
+    assert.equal(crewRes.status, 200);
+    const crewId = crewRes.body.crew?.id ?? crewRes.body.crewId ?? crewRes.body.id;
+    const slotId = slotsRes.body.result.slots[0]?.slotId ?? 'slot_1';
+    const bookingParams = {
+      crewId,
+      restaurantId: firstRestaurant.restaurantId,
+      restaurantName: firstRestaurant.name ?? 'Campus Bistro',
+      slotId,
+      reservationTime: '2026-12-16T19:30:00+05:30',
+      guestCount: 2,
+      latitude: 12.9716,
+      longitude: 77.5946,
+    };
+
+    const redeemPrompt = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Redeem my coins for a Dineout booking',
+      dineoutBooking: bookingParams,
+    });
+    assert.equal(redeemPrompt.status, 200, JSON.stringify(redeemPrompt.body));
+    assert.equal(redeemPrompt.body.actionStatus, 'CONFIRMATION_REQUIRED');
+    assert.equal(redeemPrompt.body.confirmation.action, 'COIN_REDEEM');
+
+    const confirmed = await w.http('POST', '/agent/execute', 'u1', {
+      confirmationToken: redeemPrompt.body.confirmation.token,
+      action: 'COIN_REDEEM',
+      parameters: redeemPrompt.body.confirmation.parameters,
+    });
+    assert.equal(confirmed.status, 200, JSON.stringify(confirmed.body));
+    assert.equal(confirmed.body.actionStatus, 'COMPLETED');
+    assert.ok(confirmed.body.result.booking?.id ?? confirmed.body.result.bookingId);
+  } finally {
+    await w.close();
+  }
 });

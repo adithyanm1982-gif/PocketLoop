@@ -8,6 +8,7 @@ import { DishThumbnail } from '@/components/DishThumbnail';
 import { JoinPoolSheet } from '@/components/JoinPoolSheet';
 import { useMe } from '@/components/MeProvider';
 import { SimulatedBadge } from '@/components/SimulatedBadge';
+import { StudentAssistant } from '@/components/StudentAssistant';
 import { ApiClientError, apiFetch, errorMessage, formatInr, rupeesToPaise } from '@/lib/api';
 import { getVisual } from '@/lib/dishVisuals';
 import type { AgentOption, AgentSearchRequest, AgentSearchResponse, BudgetDto, Diet } from '@/lib/types';
@@ -169,6 +170,8 @@ export default function AskPage() {
         </div>
         <AttributionBadge provider="swiggy" />
       </div>
+
+      <StudentAssistant />
 
       {/* Search bar */}
       <form onSubmit={submit} role="search" className="space-y-2.5">
