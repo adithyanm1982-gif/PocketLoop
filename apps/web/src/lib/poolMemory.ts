@@ -9,6 +9,7 @@ export interface RememberedPool {
 }
 
 const KEY = 'pocketloop:lastPool';
+export const POOL_CHANGED_EVENT = 'pocketloop:pool-changed';
 
 export function rememberPool(p: RememberedPool): void {
   try { window.sessionStorage.setItem(KEY, JSON.stringify(p)); } catch { /* storage unavailable */ }

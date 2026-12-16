@@ -1,4 +1,5 @@
 'use client';
+import { useScreenContext } from '@/components/AssistantPageContext';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -291,6 +292,16 @@ export default function WalletPage() {
   const budget = useResource<BudgetDto>('/budget');
   const wallet = useResource<WalletDto>('/wallet');
   const busy = budget.busy || wallet.busy;
+
+  const b = budget.data;
+  const w = wallet.data;
+  useScreenContext('wallet', [
+    'Pocket',
+    b?.hasBudget ? `weekly budget Rs ${b.amountPaise / 100}, spent Rs ${b.spentPaise / 100}, remaining Rs ${b.remainingPaise / 100}` : '',
+    w ? `coins available ${w.availableCoins}, reserved ${w.reservedCoins}, expiring soon ${w.expiringSoonCoins}` : '',
+  ].filter(Boolean).join(', '), b?.hasBudget
+    ? { id: 'budget', label: `Rs ${b.remainingPaise / 100} left this week. Review budget?`, prompt: 'What is my budget?' }
+    : w ? { id: 'coins', label: `You have ${w.availableCoins} coins`, prompt: 'Check my coin balance' } : undefined);
 
   return (
     <div className="space-y-3 pt-4">

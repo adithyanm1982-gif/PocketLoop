@@ -14,7 +14,7 @@ const config: Config = {
           'green-soft': '#F2FBF7',
           ink: '#02060C',
           muted: '#686B78',
-          canvas: '#F0F0F5',
+          canvas: '#F0F0F5', bg: '#F0F0F5', line: '#E4E4EA',
           charcoal: '#02060C', // legacy alias of ink
           veg: '#0F8A65',
           nonveg: '#E43B4F',
@@ -24,7 +24,7 @@ const config: Config = {
         ink: '#02060C',
         paper: '#F0F0F5',
       },
-      fontFamily: { sans: ['var(--font-jakarta)', '"Plus Jakarta Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'] },
+      fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', '"Segoe UI"', 'Roboto', 'sans-serif'] },
       boxShadow: {
         card: '0 1px 2px rgba(2,6,12,.06), 0 4px 14px rgba(2,6,12,.06)', // legacy
         nav: '0 -2px 12px rgba(2,6,12,.06)', // legacy

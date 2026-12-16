@@ -361,6 +361,66 @@ test('conversation intent: both configured LLM providers validate structured out
   assert.equal(invalid.status().lastLlmStatus, 'fallback');
 });
 
+test('Gemini conversation schema is supplied and valid structured output survives strict validation', async () => {
+  const output = { ...conversationOutput('GENERAL_CHAT'), response: 'Gemini says hello.' };
+  let requestBody: Record<string, any> | undefined;
+  const llm = new GeminiMealLLM({
+    apiKey: 'gk',
+    fetchImpl: (async (_url: unknown, init: RequestInit) => {
+      requestBody = JSON.parse(String(init.body));
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(output) }] } }] }), { status: 200 });
+    }) as typeof fetch,
+  });
+
+  const result = await llm.interpretConversation('Hi');
+  assert.equal(result.response, 'Gemini says hello.');
+  assert.equal(result.intent, 'GENERAL_CHAT');
+  assert.equal(llm.status().interpretationStatus, 'live');
+  assert.equal(requestBody?.generationConfig.responseMimeType, 'application/json');
+  assert.equal(requestBody?.generationConfig.responseJsonSchema.type, 'object');
+  assert.ok(requestBody?.generationConfig.responseJsonSchema.required.includes('entities'));
+  assert.ok(requestBody?.generationConfig.responseJsonSchema.properties.entities.required.includes('foodQuery'));
+});
+
+test('Gemini conversational invalid JSON and schema mismatch remain strict fallbacks', async () => {
+  const responseFor = (text: string) => (async () => new Response(JSON.stringify({
+    candidates: [{ content: { parts: [{ text }] } }],
+  }), { status: 200 })) as typeof fetch;
+
+  const invalidJson = new GeminiMealLLM({ apiKey: 'gk', fetchImpl: responseFor('{not json') });
+  await invalidJson.interpretConversation('Hi');
+  assert.equal(invalidJson.status().interpretationStatus, 'fallback');
+  assert.match(invalidJson.status().interpretationError ?? '', /JSON|position/i);
+
+  const schemaMismatch = new GeminiMealLLM({ apiKey: 'gk', fetchImpl: responseFor(JSON.stringify({
+    ...conversationOutput('GENERAL_CHAT'), entities: { foodQuery: null },
+  })) });
+  const result = await schemaMismatch.interpretConversation('Hi');
+  assert.notEqual(result.response, 'Gemini says hello.');
+  assert.equal(schemaMismatch.status().interpretationStatus, 'fallback');
+  assert.ok(schemaMismatch.status().interpretationError);
+});
+
+test('Gemini planner success does not overwrite a failed interpretation status', async () => {
+  let call = 0;
+  const llm = new GeminiMealLLM({
+    apiKey: 'gk',
+    fetchImpl: (async () => {
+      call += 1;
+      const text = call === 1 ? '{bad json' : JSON.stringify({ steps: [], clarificationQuestion: null });
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text }] } }] }), { status: 200 });
+    }) as typeof fetch,
+  });
+
+  await llm.interpretConversation('Hi');
+  assert.equal(llm.status().lastLlmStatus, 'fallback');
+  assert.equal(llm.status().interpretationStatus, 'fallback');
+  assert.deepEqual(await llm.planReadOnlyTools('Hi'), { steps: [], clarificationQuestion: null });
+  assert.equal(llm.status().planningStatus, 'live');
+  assert.equal(llm.status().interpretationStatus, 'fallback');
+  assert.equal(llm.status().lastLlmStatus, 'fallback');
+});
+
 test('POST /agent/interpret: authenticated classification only, with no budget mutation', async () => {
   const w = await world(1);
   const anonymous = await w.app.inject({ method: 'POST', url: '/agent/interpret', payload: { prompt: 'Set my weekly budget to Rs 2500' } });
@@ -644,6 +704,57 @@ test('POST /agent/execute: POOL_CREATE and POOL_CANCEL both require and execute 
   }
 });
 
+test('POST /agent/execute: pool clarification reuses selected item and resumes confirmation-gated creation', async () => {
+  const w = await world(1);
+  try {
+    const context = {
+      previousIntent: 'FOOD_SEARCH' as const,
+      restaurantId: 'rst_gate1_tiffins',
+      selectedRestaurantName: 'Gate 1 Tiffins',
+      selectedOptionId: 'itm_g1_002',
+      previousOptions: [{
+        menuItemId: 'itm_g1_002', name: 'Plain Dosa', restaurantId: 'rst_gate1_tiffins',
+        restaurantName: 'Gate 1 Tiffins', pooledTotalPaise: 5200, veg: true,
+      }],
+    };
+    const clarify = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Can I join a pool for this order?', context,
+    });
+    assert.equal(clarify.status, 200);
+    assert.equal(clarify.body.interpretation.intent, 'POOL_CREATE');
+    assert.equal(clarify.body.interpretation.entities.foodQuery, 'Plain Dosa');
+    assert.equal(clarify.body.interpretation.entities.restaurantId, 'rst_gate1_tiffins');
+    assert.deepEqual(clarify.body.interpretation.missingInformation, ['fallback']);
+    assert.equal(clarify.body.actionStatus, 'CLARIFICATION_REQUIRED');
+    assert.equal((await rows(w.db, 'SELECT token_hash FROM pending_agent_actions WHERE user_id = ?', ['u1'])).length, 0);
+
+    const resumed = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Create a pool for Plain Dosa at Gate 1 Tiffins with solo fallback',
+      context: { ...context, previousIntent: 'POOL_CREATE' },
+      poolCreate: {
+        restaurantId: 'rst_gate1_tiffins',
+        items: [{ itemId: 'itm_g1_002', name: 'Plain Dosa', quantity: 1, pricePaise: 5200 }],
+        fallback: 'SOLO',
+      },
+    });
+    assert.equal(resumed.status, 200, JSON.stringify(resumed.body));
+    assert.equal(resumed.body.interpretation.intent, 'POOL_CREATE');
+    assert.equal(resumed.body.actionStatus, 'CONFIRMATION_REQUIRED');
+    assert.equal(resumed.body.confirmation.action, 'POOL_CREATE');
+    assert.equal((await rows(w.db, "SELECT id FROM pools WHERE state = 'OPEN'")).length, 0);
+
+    const confirmed = await w.http('POST', '/agent/execute', 'u1', {
+      confirmationToken: resumed.body.confirmation.token,
+      action: 'POOL_CREATE',
+      parameters: resumed.body.confirmation.parameters,
+    });
+    assert.equal(confirmed.status, 200);
+    assert.equal(confirmed.body.actionStatus, 'COMPLETED');
+  } finally {
+    await w.close();
+  }
+});
+
 test('POST /agent/execute: write confirmations reject generic confirmation flags and missing pool details', async () => {
   const w = await world(1);
   try {
@@ -747,7 +858,7 @@ test('LLM factory: Gemini only outside test env and with a key', () => {
 const AI_STUDIO_KEY = 'AIzaSyDUMMY-studio-key_1234567890abcdef';
 const VERTEX_KEY = 'AQ.Ab8RN6DUMMY-vertex_express.key1234567890';
 
-test('Gemini routing: AIzaSy keys use AI Studio (header), AQ. keys use Vertex AI Express (?key=); same zero-PII contract', async () => {
+test('Gemini routing: explicit Developer API ignores key prefix; Vertex remains explicitly selectable', async () => {
   const seen: { url: string; headers: Record<string, string>; body: string }[] = [];
   const ok = (async (url: unknown, init: RequestInit) => {
     seen.push({ url: String(url), headers: init.headers as Record<string, string>, body: String(init.body) });
@@ -761,7 +872,7 @@ test('Gemini routing: AIzaSy keys use AI Studio (header), AQ. keys use Vertex AI
 
   // pure routing
   const studio = geminiRoute(AI_STUDIO_KEY);
-  assert.equal(studio.endpoint, 'ai-studio');
+  assert.equal(studio.endpoint, 'developer-api');
   assert.equal(studio.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent');
   assert.equal(studio.headers['x-goog-api-key'], AI_STUDIO_KEY);
   assert.ok(!studio.url.includes(AI_STUDIO_KEY), 'AI Studio key never goes in the URL');
@@ -769,6 +880,16 @@ test('Gemini routing: AIzaSy keys use AI Studio (header), AQ. keys use Vertex AI
   assert.equal(vertex.endpoint, 'vertex-express');
   assert.equal(vertex.url, `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-x:generateContent?key=${encodeURIComponent(VERTEX_KEY)}`);
   assert.equal(vertex.headers['x-goog-api-key'], undefined, 'Vertex Express key is not sent as a header');
+
+  const explicitDeveloper = geminiRoute(VERTEX_KEY, 'gemini-3.5-flash-lite', 'developer-api');
+  assert.equal(explicitDeveloper.endpoint, 'developer-api');
+  assert.equal(explicitDeveloper.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
+  assert.equal(explicitDeveloper.headers['x-goog-api-key'], VERTEX_KEY);
+  assert.ok(!explicitDeveloper.url.includes(VERTEX_KEY));
+
+  const explicitVertex = geminiRoute(AI_STUDIO_KEY, 'gemini-x', 'vertex-express');
+  assert.equal(explicitVertex.endpoint, 'vertex-express');
+  assert.equal(explicitVertex.url, `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-x:generateContent?key=${encodeURIComponent(AI_STUDIO_KEY)}`);
 
   // end to end through the class: identical body contract on both routes
   for (const key of [AI_STUDIO_KEY, VERTEX_KEY]) {
@@ -782,13 +903,57 @@ test('Gemini routing: AIzaSy keys use AI Studio (header), AQ. keys use Vertex AI
     const b = JSON.parse(call.body);
     assert.deepEqual(Object.keys(JSON.parse(b.contents[0].parts[0].text)).sort(), ['candidates', 'intent']);
     assert.deepEqual(b.generationConfig, { responseMimeType: 'application/json', temperature: 0.1 });
-    assert.equal(llm.status().llmEndpoint, key === VERTEX_KEY ? 'vertex-express' : 'ai-studio');
+    assert.equal(llm.status().llmEndpoint, key === VERTEX_KEY ? 'vertex-express' : 'developer-api');
     assert.equal(llm.status().lastLlmStatus, 'live');
   }
 
   // factory selects Gemini for both key styles
   assert.ok(createMealLLM({ NODE_ENV: 'development', GEMINI_API_KEY: VERTEX_KEY }) instanceof GeminiMealLLM);
   assert.ok(createMealLLM({ NODE_ENV: 'development', GEMINI_API_KEY: AI_STUDIO_KEY }) instanceof GeminiMealLLM);
+
+  const forcedDeveloper = createMealLLM({ NODE_ENV: 'development', GEMINI_API_KEY: VERTEX_KEY, GEMINI_API_MODE: 'developer-api' }, ok);
+  assert.ok(forcedDeveloper instanceof GeminiMealLLM);
+  assert.equal(forcedDeveloper.status().llmEndpoint, 'developer-api');
+});
+
+test('Gemini Developer API parses responses, uses the API-key header, and falls back safely', async () => {
+  const key = VERTEX_KEY;
+  const intentResponse = {
+    maxPricePaise: null,
+    diet: 'VEG',
+    craving: 'dosa',
+    deliverBy: null,
+    needsClarification: false,
+    clarificationQuestion: null,
+  };
+  const calls: { url: string; headers: Record<string, string> }[] = [];
+  const llm = new GeminiMealLLM({
+    apiKey: key,
+    model: 'gemini-3.5-flash-lite',
+    apiMode: 'developer-api',
+    fetchImpl: (async (url: unknown, init: RequestInit) => {
+      calls.push({ url: String(url), headers: init.headers as Record<string, string> });
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(intentResponse) }] } }] }), { status: 200 });
+    }) as typeof fetch,
+  });
+  const parsed = await llm.parseIntent('vegetarian dosa', { hasBudget: true });
+  assert.equal(parsed.craving, 'dosa');
+  assert.equal(parsed.diet, 'VEG');
+  assert.equal(llm.status().llmEndpoint, 'developer-api');
+  assert.equal(llm.status().lastLlmStatus, 'live');
+  assert.equal(calls[0]?.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
+  assert.equal(calls[0]?.headers['x-goog-api-key'], key);
+
+  const fallback = new GeminiMealLLM({
+    apiKey: key,
+    model: 'gemini-3.5-flash-lite',
+    apiMode: 'developer-api',
+    fetchImpl: (async () => new Response(JSON.stringify({ error: { status: 'PERMISSION_DENIED', message: 'temporarily unavailable' } }), { status: 403 })) as typeof fetch,
+  });
+  const expected = await new RuleBasedMealLLM().parseIntent('vegetarian dosa');
+  assert.deepEqual(await fallback.parseIntent('vegetarian dosa'), expected);
+  assert.equal(fallback.status().lastLlmStatus, 'fallback');
+  assert.match(fallback.status().lastLlmError ?? '', /HTTP 403.*PERMISSION_DENIED/);
 });
 
 test('LLM status: live vs fallback, sanitized HTTP/network reasons, never leaks the key', async () => {
@@ -954,6 +1119,257 @@ test('POST /agent/execute: DINEOUT_SEARCH, slot retrieval, DINEOUT_BOOKING, and 
     assert.equal(confirmed.status, 200, JSON.stringify(confirmed.body));
     assert.equal(confirmed.body.actionStatus, 'COMPLETED');
     assert.ok(confirmed.body.result.booking?.id ?? confirmed.body.result.bookingId);
+  } finally {
+    await w.close();
+  }
+});
+
+test('POST /agent/execute: multi-turn context resolves follow-ups without fabricating IDs', async () => {
+  const w = await world(2);
+  try {
+    // A. "Find vegetarian dinner under ₹150." -> "Show cheaper options."
+    const vegSearch = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Find vegetarian dinner under ₹150.',
+    });
+    assert.equal(vegSearch.status, 200);
+    assert.equal(vegSearch.body.interpretation.intent, 'FOOD_SEARCH');
+    assert.equal(vegSearch.body.interpretation.entities.diet, 'VEG');
+    assert.equal(vegSearch.body.interpretation.entities.maxPricePaise, 15000);
+
+    const cheaper = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Show cheaper options.',
+      context: {
+        previousIntent: 'FOOD_SEARCH',
+        diet: 'VEG',
+        maxPricePaise: 15000,
+        optionCount: vegSearch.body.result.options.length,
+      },
+    });
+    assert.equal(cheaper.status, 200);
+    assert.equal(cheaper.body.interpretation.intent, 'FOOD_SEARCH');
+    assert.equal(cheaper.body.interpretation.entities.diet, 'VEG');
+    assert.equal(cheaper.body.interpretation.entities.maxPricePaise, 12000);
+    assert.match(cheaper.body.assistantMessage, /Lowered your price cap from ₹150 to ₹120/);
+
+    const tooCheap = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Show cheaper options.',
+      context: {
+        previousIntent: 'FOOD_SEARCH',
+        diet: 'VEG',
+        maxPricePaise: 5000,
+      },
+    });
+    assert.equal(tooCheap.status, 200);
+    assert.equal(tooCheap.body.result.options.length, 0);
+    assert.match(tooCheap.body.assistantMessage, /No matching options were found under ₹50/);
+
+    // B. "Find vegetarian dinner under ₹150." -> "Show non-veg options."
+    const nonVeg = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Show non-veg options.',
+      context: {
+        previousIntent: 'FOOD_SEARCH',
+        diet: 'VEG',
+        maxPricePaise: 15000,
+      },
+    });
+    assert.equal(nonVeg.status, 200);
+    assert.equal(nonVeg.body.interpretation.intent, 'FOOD_SEARCH');
+    assert.equal(nonVeg.body.interpretation.entities.diet, 'NON_VEG');
+    assert.equal(nonVeg.body.interpretation.entities.maxPricePaise, 15000);
+
+    // C. "Find restaurants near my location." -> "Show the second one." (no fabricated IDs)
+    const secondOne = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Show the second one.',
+      context: { previousIntent: 'DINEOUT_SEARCH', optionCount: 3 },
+    });
+    assert.equal(secondOne.status, 200);
+    assert.equal(secondOne.body.interpretation.entities.restaurantId, null);
+
+    // D. Food search -> "Can we pool this with friends?"
+    const poolFollowup = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Can we pool this with friends?',
+      context: { previousIntent: 'FOOD_SEARCH', optionCount: 2 },
+    });
+    assert.equal(poolFollowup.status, 200, JSON.stringify(poolFollowup.body));
+    assert.equal(poolFollowup.body.interpretation.intent, 'POOL_CREATE');
+    assert.equal(poolFollowup.body.actionStatus, 'CLARIFICATION_REQUIRED');
+
+    // E. Budget query -> "How much will I have left if I spend ₹100?"
+    await w.http('PUT', '/budget', 'u1', { amountPaise: 50000 });
+    const budgetFollowup = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'How much will I have left if I spend ₹100?',
+      context: { previousIntent: 'BUDGET_QUERY' },
+    });
+    assert.equal(budgetFollowup.status, 200, JSON.stringify(budgetFollowup.body));
+    assert.equal(budgetFollowup.body.interpretation.intent, 'BUDGET_QUERY');
+    assert.match(budgetFollowup.body.assistantMessage, /400/);
+
+    // F. "What about the same restaurant?" with multiple, one, and zero previous restaurants
+    const multiRest = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'What about the same restaurant?',
+      context: {
+        previousIntent: 'FOOD_SEARCH',
+        diet: 'VEG',
+        maxPricePaise: 12000,
+        previousRestaurants: [
+          { restaurantId: 'r_g1', restaurantName: 'Gate 1 Tiffins' },
+          { restaurantId: 'r_hb', restaurantName: 'The Healthy Bowl' },
+        ],
+      },
+    });
+    assert.equal(multiRest.status, 200);
+    assert.equal(multiRest.body.actionStatus, 'CLARIFICATION_REQUIRED');
+    assert.match(multiRest.body.interpretation.clarificationQuestion, /Gate 1 Tiffins/);
+    assert.match(multiRest.body.interpretation.clarificationQuestion, /The Healthy Bowl/);
+
+    const singleRest = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'What about the same restaurant?',
+      context: {
+        previousIntent: 'FOOD_SEARCH',
+        diet: 'VEG',
+        maxPricePaise: 15000,
+        previousRestaurants: [{ restaurantId: 'r_g1', restaurantName: 'Gate 1 Tiffins' }],
+      },
+    });
+    assert.equal(singleRest.status, 200);
+    assert.equal(singleRest.body.interpretation.intent, 'FOOD_SEARCH');
+    assert.equal(singleRest.body.interpretation.entities.restaurantId, 'r_g1');
+    assert.equal(singleRest.body.interpretation.entities.diet, 'VEG');
+
+    const emptyRest = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'What about the same restaurant?',
+      context: { previousIntent: 'FOOD_SEARCH', previousRestaurants: [] },
+    });
+    assert.equal(emptyRest.status, 200);
+    assert.equal(emptyRest.body.actionStatus, 'CLARIFICATION_REQUIRED');
+    assert.match(emptyRest.body.interpretation.clarificationQuestion, /didn't return any restaurants/i);
+
+    // G. Select Gate 1 Tiffins -> "What else can I order from there?"
+    const selectGate1 = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'Select Gate 1 Tiffins',
+      context: {
+        previousIntent: 'FOOD_SEARCH',
+        diet: 'VEG',
+        maxPricePaise: 15000,
+        previousRestaurants: [
+          { restaurantId: 'rest_g1', restaurantName: 'Gate 1 Tiffins' },
+          { restaurantId: 'rest_hb', restaurantName: 'The Healthy Bowl' },
+        ],
+      },
+    });
+    assert.equal(selectGate1.status, 200);
+    assert.equal(selectGate1.body.interpretation.intent, 'FOOD_SEARCH');
+    assert.equal(selectGate1.body.interpretation.entities.restaurantId, 'rest_g1');
+
+    const whatElse = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'What else can I order from there?',
+      context: {
+        previousIntent: 'FOOD_SEARCH',
+        diet: 'VEG',
+        maxPricePaise: 15000,
+        restaurantId: 'rest_g1',
+        selectedRestaurantName: 'Gate 1 Tiffins',
+      },
+    });
+    assert.equal(whatElse.status, 200);
+    assert.equal(whatElse.body.interpretation.intent, 'FOOD_SEARCH');
+    assert.equal(whatElse.body.interpretation.entities.restaurantId, 'rest_g1');
+    for (const opt of whatElse.body.result.options) {
+      assert.equal(opt.restaurantId, 'rest_g1');
+    }
+
+    const whatElseMissing = await w.http('POST', '/agent/execute', 'u1', {
+      prompt: 'What else can I order from there?',
+      context: { previousIntent: 'FOOD_SEARCH', previousRestaurants: [] },
+    });
+    assert.equal(whatElseMissing.status, 200);
+    assert.equal(whatElseMissing.body.actionStatus, 'CLARIFICATION_REQUIRED');
+
+    // H. COMPARE_RESULTS, SELECT_ITEM, and OPEN_POOL_PANEL natural language variations
+    const prevOptions = [
+      { menuItemId: 'itm_1', name: 'Masala Dosa', restaurantId: 'rest_g1', restaurantName: 'Gate 1 Tiffins', pooledTotalPaise: 9000, veg: true },
+      { menuItemId: 'itm_2', name: 'Paneer Bowl', restaurantId: 'rest_hb', restaurantName: 'The Healthy Bowl', pooledTotalPaise: 14000, veg: true },
+    ];
+    for (const p of ['Show me the cheapest item.', 'Which one costs the least?', "What's the most affordable option here?"]) {
+      const cmp = await w.http('POST', '/agent/execute', 'u2', {
+        prompt: p,
+        context: { previousIntent: 'FOOD_SEARCH', previousOptions: prevOptions },
+      });
+      assert.equal(cmp.status, 200);
+      assert.equal(cmp.body.interpretation.intent, 'COMPARE_RESULTS');
+      assert.equal(cmp.body.uiAction.type, 'SELECT_OPTION');
+      assert.equal(cmp.body.uiAction.optionId, 'itm_1');
+    }
+
+    const pickOrd = await w.http('POST', '/agent/execute', 'u2', {
+      prompt: 'Pick the second item.',
+      context: { previousIntent: 'FOOD_SEARCH', previousOptions: prevOptions },
+    });
+    assert.equal(pickOrd.status, 200);
+    assert.equal(pickOrd.body.interpretation.intent, 'SELECT_ITEM');
+    assert.equal(pickOrd.body.uiAction.optionId, 'itm_2');
+
+    const pickName = await w.http('POST', '/agent/execute', 'u2', {
+      prompt: "Let's go with the dosa.",
+      context: { previousIntent: 'FOOD_SEARCH', previousOptions: prevOptions },
+    });
+    assert.equal(pickName.status, 200);
+    assert.equal(pickName.body.interpretation.intent, 'SELECT_ITEM');
+    assert.equal(pickName.body.uiAction.optionId, 'itm_1');
+
+    for (const p of ['Open the pool option for this.', 'I want to order this with friends.', 'Can you show my cart?', 'Create a pool for this item.', "Let's order together."]) {
+      const openPanel = await w.http('POST', '/agent/execute', 'u2', {
+        prompt: p,
+        context: { previousIntent: 'SELECT_ITEM', selectedOptionId: 'itm_1', previousOptions: prevOptions },
+      });
+      assert.equal(openPanel.status, 200);
+      assert.equal(openPanel.body.interpretation.intent, 'OPEN_POOL_PANEL');
+      assert.equal(openPanel.body.uiAction.type, 'OPEN_JOIN_SHEET');
+      assert.equal(openPanel.body.uiAction.optionId, 'itm_1');
+    }
+
+    for (const p of ['How many people have joined?', 'How much time is left?', 'Has the pool reached its minimum?']) {
+      const statusRes = await w.http('POST', '/agent/execute', 'u2', {
+        prompt: p,
+        context: { previousIntent: 'OPEN_POOL_PANEL', selectedOptionId: 'itm_1', previousOptions: prevOptions },
+      });
+      assert.equal(statusRes.status, 200);
+      assert.equal(statusRes.body.interpretation.intent, 'POOL_STATUS');
+    }
+
+    await w.http('PUT', '/budget', 'u2', { amountPaise: 50000 });
+    const affordOk = await w.http('POST', '/agent/execute', 'u2', { prompt: 'Can I afford a ₹120 dinner?' });
+    assert.equal(affordOk.status, 200);
+    assert.equal(affordOk.body.interpretation.intent, 'BUDGET_QUERY');
+    assert.match(affordOk.body.assistantMessage, /^Yes, ₹120 fits/);
+
+    const affordNo = await w.http('POST', '/agent/execute', 'u2', { prompt: 'Can I afford a ₹900 dinner?' });
+    assert.equal(affordNo.status, 200);
+    assert.equal(affordNo.body.interpretation.intent, 'BUDGET_QUERY');
+    assert.match(affordNo.body.assistantMessage, /^No, ₹900 exceeds/);
+
+    // I. Pooling savings intent ("Will pooling help me save money?")
+    const poolSave = await w.http('POST', '/agent/execute', 'u2', { prompt: 'Will pooling help me save money?' });
+    assert.equal(poolSave.status, 200);
+    assert.equal(poolSave.body.interpretation.intent, 'POOL_STATUS');
+    assert.match(poolSave.body.assistantMessage, /split the delivery fee/i);
+
+    // J. "What else can I order from there?" when selectedOptionId is the only item -> honest empty explanation
+    const onlyItemRes = await w.http('POST', '/agent/execute', 'u2', {
+      prompt: 'What else can I order from there?',
+      context: {
+        previousIntent: 'FOOD_SEARCH',
+        diet: 'VEG',
+        maxPricePaise: 15000,
+        restaurantId: 'rest_g1',
+        selectedRestaurantName: 'Gate 1 Tiffins',
+        selectedOptionId: 'itm_g1_001',
+      },
+    });
+    assert.equal(onlyItemRes.status, 200);
+    for (const opt of onlyItemRes.body.result.options) {
+      assert.notEqual(opt.menuItemId, 'itm_g1_001');
+    }
   } finally {
     await w.close();
   }

@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import { nowIso } from '@pocketloop/shared';
 import { registerAgentRoutes } from '../agent/routes';
+import type { MealAssistantLLM } from '../agent/llm';
 import { resetIdempotency, resetRateLimits } from '../auth/middleware';
 import { registerAuthRoutes } from '../auth/routes';
 import { registerWalletRoutes } from '../coins/routes';
@@ -20,7 +21,7 @@ export type J = Record<string, any>;
 export const RID = 'rst_gate1_tiffins';
 export const DOSA = [{ itemId: 'itm_g1_002', name: 'Plain Dosa', quantity: 1, pricePaise: 6000 }];
 
-export async function world(users = 0) {
+export async function world(users = 0, llm?: MealAssistantLLM) {
   resetClock(); resetRateLimits(); resetIdempotency();
   const db = await createDb('sqlite::memory:');
   await migrate(db);
@@ -29,7 +30,7 @@ export async function world(users = 0) {
   const app = Fastify();
   app.decorate('db', db);
   registerAuthRoutes(app);
-  registerAgentRoutes(app, gw);
+  registerAgentRoutes(app, gw, llm);
   registerToolRoutes(app, gw);
   registerPoolRoutes(app, gw);
   registerWalletRoutes(app);

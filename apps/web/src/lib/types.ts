@@ -26,10 +26,16 @@ export interface ToolsStatus {
   /** AI engine diagnostics (sanitized server-side; never contains an API key). */
   llmProvider?: 'gemini' | 'openai-compatible' | 'rule-based';
   llmModel?: string | null;
-  llmEndpoint?: 'ai-studio' | 'vertex-express' | null;
+  llmEndpoint?: 'developer-api' | 'vertex-express' | null;
   lastLlmStatus?: 'none' | 'live' | 'fallback' | 'disabled';
   lastLlmError?: string | null;
   lastLlmAt?: string | null;
+  interpretationStatus?: 'none' | 'live' | 'fallback' | 'disabled';
+  interpretationError?: string | null;
+  interpretationAt?: string | null;
+  planningStatus?: 'none' | 'live' | 'fallback' | 'disabled';
+  planningError?: string | null;
+  planningAt?: string | null;
   /** Swiggy MCP diagnostics. */
   swiggyMode?: 'mock' | 'staging' | 'live';
   mcpConnected?: boolean;

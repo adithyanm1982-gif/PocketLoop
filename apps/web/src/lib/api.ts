@@ -49,13 +49,17 @@ export async function apiFetch<T>(path: string, init: ApiInit = {}): Promise<T> 
   if (idempotencyKey) h.set('Idempotency-Key', idempotencyKey === true ? newIdempotencyKey() : idempotencyKey);
 
   let res: Response;
+  let text: string;
+  // No request may hang forever: a stuck call would leave its button spinning.
+  const signal = rest.signal ?? AbortSignal.timeout(path.startsWith('/agent/') ? 45_000 : 20_000);
   try {
-    res = await fetch(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, { ...rest, headers: h, body: payload, credentials: 'include' });
-  } catch (e) {
-    throw new ApiClientError(0, 'NETWORK_ERROR', null, 'Cannot reach the PocketLoop server. Is the API running?');
+    res = await fetch(`${API_URL}${path.startsWith('/') ? path : `/${path}`}`, { ...rest, signal, headers: h, body: payload, credentials: 'include' });
+    text = await res.text();
+  } catch {
+    const code = signal.aborted ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR';
+    throw new ApiClientError(0, code, null, friendlyError(code));
   }
 
-  const text = await res.text();
   let data: unknown = null;
   if (text) {
     try { data = JSON.parse(text); } catch { data = text; }
@@ -74,6 +78,7 @@ const FRIENDLY: Record<string, string> = {
   AUTH_REQUIRED: 'Please sign in with Swiggy first.',
   CONSENT_OR_VERIFICATION_REQUIRED: 'Verify your student account and turn on the matching consent in Onboarding first.',
   VALIDATION_ERROR: 'Some of the details look invalid. Please check and try again.',
+  REQUEST_TIMEOUT: 'The server took too long. Check whether it went through before trying again.',
   RATE_LIMITED: 'Too many requests. Wait a moment and try again.',
   NETWORK_ERROR: 'Cannot reach the PocketLoop server. Is the API running?',
   SOLO_CUTOFF_PASSED: 'This restaurant’s solo-fallback cutoff window has closed, so a pool cannot be started now.',

@@ -1,4 +1,5 @@
 'use client';
+import { useScreenContext } from '@/components/AssistantPageContext';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { MIN_BILL_PAISE, TABLE_CAP } from '@pocketloop/shared';
 import { AttributionBadge } from '@/components/AttributionBadge';
@@ -145,6 +146,8 @@ function Dineout({ summary, onBooked }: { summary: CrewSummary; onBooked: () => 
   const act = useAction();
   const coins = Math.min(summary.usableCoinsForTable, TABLE_CAP);
   const reset = () => { setPicked(null); setSlots(null); setSlot(null); };
+  useScreenContext('dineout', picked ? `Dineout: ${picked.name} (restaurantId ${picked.restaurantId}), date ${date}, ${guests} guests${slot ? `, selected slot ${slot.time}` : ''}` : 'Dineout: no restaurant picked',
+    { id: 'dineout', label: 'Find Dineout places', prompt: 'Find Dineout restaurants near campus' });
 
   const search = (e: FormEvent) => {
     e.preventDefault(); reset(); setNotice('');

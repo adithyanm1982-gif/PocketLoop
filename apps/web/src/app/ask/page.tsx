@@ -1,6 +1,7 @@
 'use client';
+import { useScreenContext } from '@/components/AssistantPageContext';
 import Link from 'next/link';
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { MAX_ORDERS } from '@pocketloop/shared';
 import { AttributionBadge } from '@/components/AttributionBadge';
 import { ConsentBanner } from '@/components/ConsentBanner';
@@ -8,7 +9,6 @@ import { DishThumbnail } from '@/components/DishThumbnail';
 import { JoinPoolSheet } from '@/components/JoinPoolSheet';
 import { useMe } from '@/components/MeProvider';
 import { SimulatedBadge } from '@/components/SimulatedBadge';
-import { StudentAssistant } from '@/components/StudentAssistant';
 import { ApiClientError, apiFetch, errorMessage, formatInr, rupeesToPaise } from '@/lib/api';
 import { getVisual } from '@/lib/dishVisuals';
 import type { AgentOption, AgentSearchRequest, AgentSearchResponse, BudgetDto, Diet } from '@/lib/types';
@@ -122,6 +122,7 @@ export default function AskPage() {
   const [error, setError] = useState<string | null>(null);
   const [closedMsg, setClosedMsg] = useState<string | null>(null);
   const [joining, setJoining] = useState<AgentOption | null>(null);
+  const quickSearchStarted = useRef(false);
   const closeSheet = useCallback(() => setJoining(null), []);
 
   useEffect(() => {
@@ -131,6 +132,12 @@ export default function AskPage() {
   const capPaise = cap.trim() ? rupeesToPaise(cap) : null;
   const capInvalid = cap.trim() !== '' && (capPaise === null || capPaise < 100 || capPaise > MAX_CAP_PAISE);
   const needsConsent = !meLoading && !(me && me.verified && me.poolConsent && me.gate);
+
+  useScreenContext('ask', [
+    'Food search',
+    result ? `results: ${result.options.slice(0, 5).map((o) => `${o.name} at ${o.restaurantName} Rs ${o.pooledTotalPaise / 100}`).join('; ')}` : '',
+    diet !== 'ANY' ? `diet ${diet}` : '',
+  ].filter(Boolean).join(', '), result?.options.length ? { id: 'ask', label: 'Show cheaper options', prompt: 'Show cheaper options' } : undefined);
 
   async function search(req: AgentSearchRequest) {
     if (busy) return;
@@ -157,6 +164,15 @@ export default function AskPage() {
     void search({ prompt: q, ...(diet !== 'ANY' ? { diet } : {}), ...(capPaise !== null ? { maxPricePaise: capPaise } : {}) });
   }
 
+  useEffect(() => {
+    if (quickSearchStarted.current) return;
+    const quickQuery = new URLSearchParams(window.location.search).get('q');
+    if (!quickQuery) return;
+    quickSearchStarted.current = true;
+    window.history.replaceState(window.history.state, '', '/ask');
+    ask(quickQuery);
+  }, [ask]);
+
   const submit = (e: FormEvent) => { e.preventDefault(); ask(prompt); };
   const nearest = result?.nearestOverBudgetOption ?? null;
   const showCap = result?.effectiveCapPaise ?? null;
@@ -170,8 +186,6 @@ export default function AskPage() {
         </div>
         <AttributionBadge provider="swiggy" />
       </div>
-
-      <StudentAssistant />
 
       {/* Search bar */}
       <form onSubmit={submit} role="search" className="space-y-2.5">

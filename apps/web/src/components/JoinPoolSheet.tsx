@@ -1,10 +1,11 @@
 'use client';
+import { useScreenContext } from './AssistantPageContext';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { MIN_ORDERS, WINDOW_MIN, type FallbackOption } from '@pocketloop/shared';
 import { ApiClientError, apiFetch, errorMessage, formatInr, newIdempotencyKey } from '@/lib/api';
-import { rememberPool } from '@/lib/poolMemory';
+import { POOL_CHANGED_EVENT, rememberPool } from '@/lib/poolMemory';
 import type { AgentOption, JoinPoolResult } from '@/lib/types';
 import { AttributionBadge } from './AttributionBadge';
 import { ConsentBanner } from './ConsentBanner';
@@ -24,6 +25,7 @@ export function JoinPoolSheet({ option, needsConsent, onClose }: { option: Agent
   const router = useRouter();
   const [fallback, setFallback] = useState<FallbackOption | null>(null);
   const [busy, setBusy] = useState(false);
+  useScreenContext('cart', `Join pool sheet open: 1 x ${option.name} at ${option.restaurantName}, pooled total Rs ${option.pooledTotalPaise / 100}, solo Rs ${option.soloTotalPaise / 100}, fallback ${fallback ?? 'not chosen'}`);
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [key] = useState(newIdempotencyKey); // one key per sheet, so a retry is replay-safe
@@ -63,6 +65,9 @@ export function JoinPoolSheet({ option, needsConsent, onClose }: { option: Agent
       });
       rememberPool({ poolId: res.poolId, restaurantName: option.restaurantName, itemName: option.name });
       router.push('/pool');
+      // Already on /pool means push() is a no-op, so close the sheet and tell the page to reload.
+      window.dispatchEvent(new Event(POOL_CHANGED_EVENT));
+      onClose();
     } catch (e) {
       setError({ code: e instanceof ApiClientError ? e.code : 'UNKNOWN', message: errorMessage(e) });
       setBusy(false);

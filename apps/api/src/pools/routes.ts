@@ -31,7 +31,11 @@ export function registerPoolRoutes(app: FastifyInstance, gateway: LlmGateway): v
   app.post('/pools/join', { preHandler: [requireVerifiedPoolUser, rateLimit('pool-join', 20)] }, async (req, reply) =>
     run(reply, () => {
       const body = JoinPoolRequestSchema.parse(req.body);
-      return joinPool(app.db, gateway, { userId: req.userId!, ...body });
+      const work = () => joinPool(app.db, gateway, { userId: req.userId!, ...body });
+      // A retry after a lost response replays the first result instead of failing or joining twice.
+      const header = req.headers['idempotency-key'];
+      if (!header) return work();
+      return withIdempotency(`join:${req.userId}:${String(header)}:${JSON.stringify(body)}`, work);
     }));
 
   app.post('/pools/:id/leave', { preHandler: requireAuth }, async (req, reply) =>

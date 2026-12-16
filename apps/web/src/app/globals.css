@@ -45,3 +45,14 @@
 @media (prefers-reduced-motion: reduce) {
   .animate-sheet-up, .animate-pop-in, .animate-shimmer, .animate-pulse-ring, .animate-fade-slide { animation: none; }
 }
+
+.robot-eyes, .robot-mouth, .robot-antenna { transform-box: fill-box; transform-origin: center; }
+.robot-idle .robot-eyes { animation: robot-blink 4s infinite; }
+.robot-listening .robot-antenna { animation: robot-bob .9s ease-in-out infinite; }
+.robot-thinking .robot-eyes { animation: robot-look .8s ease-in-out infinite alternate; }
+.robot-responding .robot-mouth { animation: robot-talk .35s ease-in-out infinite alternate; }
+@keyframes robot-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes robot-bob { 50% { transform: translateY(-2px); } }
+@keyframes robot-look { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+@keyframes robot-talk { to { transform: scaleX(.4); } }
+@media (prefers-reduced-motion: reduce) { .robot * { animation: none !important; } }

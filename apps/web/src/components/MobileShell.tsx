@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useMe } from './MeProvider';
+import { GlobalAssistant } from './GlobalAssistant';
 import { SimulatorDrawer } from './SimulatorDrawer';
 import { ToolInspectorDrawer } from './ToolInspectorDrawer';
 
@@ -26,8 +27,10 @@ export function MobileShell({ children }: { children: ReactNode }) {
   const { me } = useMe();
   const active = (href: string) => path === href || path.startsWith(`${href}/`);
   return (
-    <div className="relative mx-auto flex min-h-dvh max-w-[430px] flex-col bg-[#F0F0F5] shadow-2xl">
-      <header className="sticky top-0 z-40 flex items-center gap-2 border-b border-black/[0.06] bg-white/95 px-3 pb-2.5 pt-3 backdrop-blur-md">
+    <div className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-[#E9EAF0] md:p-8">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden bg-[radial-gradient(ellipse_at_50%_48%,rgba(255,255,255,.9),transparent_55%)] md:block" />
+      <div className="relative flex h-dvh w-full min-w-0 flex-col overflow-hidden bg-[#F0F0F5] md:h-[min(900px,calc(100dvh-64px))] md:w-[min(430px,calc(100vw-64px))] md:rounded-[2rem] md:border md:border-white/80 md:shadow-[0_28px_90px_rgba(25,31,45,.22)]">
+      <header className="z-40 flex shrink-0 items-center gap-2 border-b border-black/[0.06] bg-white/95 px-3 pb-2.5 pt-[max(.75rem,env(safe-area-inset-top))] backdrop-blur-md">
         <Link href="/onboard" className="sw-tap flex min-w-0 items-center gap-2" aria-label="Delivery location. Change on onboarding">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0 text-[#FC8019]">
             <path fill="currentColor" fillRule="evenodd" d="M12 2a7 7 0 00-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z" />
@@ -56,9 +59,9 @@ export function MobileShell({ children }: { children: ReactNode }) {
 
       <SimulatorDrawer />
 
-      <main className="flex-1 px-4 pb-6">{children}</main>
+      <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-24">{children}</main>
 
-      <nav aria-label="Primary" className="sticky bottom-0 z-40 bg-white/95 shadow-sw-nav backdrop-blur-md">
+      <nav aria-label="Primary" className="z-40 shrink-0 border-t border-black/[0.05] bg-white/95 pb-[max(.625rem,env(safe-area-inset-bottom))] shadow-sw-nav backdrop-blur-md">
         <ul className="grid grid-cols-4">
           {TABS.map((t) => {
             const on = active(t.href);
@@ -78,6 +81,8 @@ export function MobileShell({ children }: { children: ReactNode }) {
           })}
         </ul>
       </nav>
+      <GlobalAssistant />
+      </div>
     </div>
   );
 }

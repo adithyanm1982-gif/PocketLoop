@@ -100,6 +100,9 @@ export const ConversationalIntentSchema = z.enum([
   'DINEOUT_BOOKING',
   'GENERAL_CHAT',
   'CLARIFICATION',
+  'COMPARE_RESULTS',
+  'SELECT_ITEM',
+  'OPEN_POOL_PANEL',
 ]);
 export type ConversationalIntent = z.infer<typeof ConversationalIntentSchema>;
 
@@ -236,3 +239,31 @@ export type CreateCrewRequest = z.infer<typeof CreateCrewRequestSchema>;
 
 export const ApiErrorSchema = z.object({ error: z.string(), code: z.string().optional() });
 export type ApiError = z.infer<typeof ApiErrorSchema>;
+
+export const ConversationSectionSchema = z.enum(['SWIGGY', 'LIVE_POOL', 'GATE_DROP', 'POCKET', 'DINEOUT']);
+export type ConversationSection = z.infer<typeof ConversationSectionSchema>;
+
+export const ConversationContextSchema = z.object({
+  currentSection: ConversationSectionSchema.optional(),
+  previousIntent: ConversationalIntentSchema.optional(),
+  diet: z.enum(['VEG', 'NON_VEG', 'ANY']).optional(),
+  maxPricePaise: PaiseSchema.optional(),
+  restaurantId: z.string().optional(),
+  selectedRestaurantName: z.string().optional(),
+  selectedOptionId: z.string().optional(),
+  previousOptions: z.array(z.object({
+    menuItemId: z.string(),
+    name: z.string().optional(),
+    restaurantId: z.string(),
+    restaurantName: z.string().optional(),
+    pricePaise: PaiseSchema.optional(),
+  }).passthrough()).optional(),
+  previousRestaurants: z.array(z.any()).optional(),
+  optionCount: z.number().int().nonnegative().optional(),
+  uiState: z.enum(['IDLE', 'RESULTS_SHOWN', 'JOIN_SHEET_OPEN']).optional(),
+  recentTurns: z.array(z.object({
+    role: z.string(),
+    text: z.string(),
+  })).optional(),
+}).passthrough();
+export type ConversationContext = z.infer<typeof ConversationContextSchema>;

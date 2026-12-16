@@ -15,6 +15,23 @@ import { tick } from '../pools/state-machine';
 
 const NOW = '2026-12-14T10:00:00.000Z';
 
+test('Campus Drop join accepts the client payload and returns a simulated pool (no HTTP 500)', async () => {
+  const w = await world(1);
+  try {
+    const joined = await w.http('POST', '/pools/join', 'u1', {
+      restaurantId: RID,
+      items: DOSA,
+      fallback: 'SOLO',
+    });
+    assert.equal(joined.status, 200, JSON.stringify(joined.body));
+    assert.equal(joined.body.simulated, true);
+    assert.equal(joined.body.snapshot.memberCount, 1);
+    assert.equal(joined.body.snapshot.neededForMin, 2);
+  } finally {
+    await w.close();
+  }
+});
+
 async function closedPool(db: Db, id: string, delivered: number, lateMin: number) {
   const arrived = new Date(Date.parse(NOW) + lateMin * 60_000).toISOString();
   await db.run("INSERT INTO pools (id, key, restaurant_id, state, opened_at, deadline, promised_at, arrived_at) VALUES (?, 'k', 'r', 'CLOSED', ?, ?, ?, ?)", [id, NOW, NOW, NOW, arrived]);

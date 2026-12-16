@@ -83,21 +83,14 @@ function Flag({ name, on }: { name: string; on: boolean }) {
   );
 }
 
-/** Header button (with live call count) + slide-over drawer: Feature F8, the redacted tool-call inspector. */
+/** Header button + slide-over drawer: Feature F8, the redacted tool-call inspector. */
 export function ToolInspectorDrawer() {
   const [open, setOpen] = useState(false);
-  const [count, setCount] = useState(0);
   const [status, setStatus] = useState<ToolsStatus | null>(null);
   const [logs, setLogs] = useState<ToolLog[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
-
-  const refreshCount = useCallback(async () => {
-    try {
-      setCount((await apiFetch<{ logs: ToolLog[] }>('/tools/logs?limit=100', { skipAuthRedirect: true })).logs.length);
-    } catch { /* badge is best-effort */ }
-  }, []);
 
   const load = useCallback(async () => {
     setBusy(true);
@@ -109,20 +102,12 @@ export function ToolInspectorDrawer() {
       ]);
       setStatus(s);
       setLogs(l.logs);
-      void refreshCount();
     } catch (e) {
       setError(errorMessage(e));
     } finally {
       setBusy(false);
     }
-  }, [refreshCount]);
-
-  // live badge: poll while the tab is visible
-  useEffect(() => {
-    void refreshCount();
-    const t = setInterval(() => { if (document.visibilityState === 'visible') void refreshCount(); }, 8000);
-    return () => clearInterval(t);
-  }, [refreshCount]);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -146,12 +131,11 @@ export function ToolInspectorDrawer() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label={`Open tool inspector (F8), ${count} recorded calls`}
+        aria-label="Open tool inspector (F8)"
         title="Tool inspector (F8)"
         className="relative inline-flex h-8 w-8 items-center justify-center rounded-full border border-stone-200 bg-white text-swiggy-charcoal hover:border-swiggy-orange hover:text-swiggy-orange"
       >
         <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 3l2.5 2L2 7M6 8h4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        {count > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-swiggy-orange px-1 text-[9px] font-bold leading-4 text-white">{count > 99 ? '99+' : count}</span>}
       </button>
 
       {open && (

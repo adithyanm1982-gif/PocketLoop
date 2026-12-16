@@ -1,15 +1,7 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { MeProvider } from '@/components/MeProvider';
 import { MobileShell } from '@/components/MobileShell';
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  display: 'swap',
-  variable: '--font-jakarta',
-});
 
 export const metadata: Metadata = {
   title: 'Swiggy PocketLoop',
@@ -22,8 +14,8 @@ export const viewport: Viewport = { themeColor: '#FC8019', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${jakarta.className}`}>
-      <body className="antialiased bg-[#F0F0F5] text-[#02060C]">
+    <html lang="en" className="font-sans">
+      <body className="min-h-dvh antialiased bg-[#E9EAF0] text-[#02060C]">
         <MeProvider>
           <MobileShell>{children}</MobileShell>
         </MeProvider>

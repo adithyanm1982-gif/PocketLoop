@@ -13,7 +13,7 @@ export interface LiveGatewayOptions {
   maxRetries?: number; // default 3
   baseDelayMs?: number; // default 250
   maxDelayMs?: number; // default 5000
-  callTimeoutMs?: number; // default 20000
+  callTimeoutMs?: number; // default 10000
   log?: (msg: string, extra?: Record<string, unknown>) => void;
 }
 
@@ -77,7 +77,7 @@ export class LiveSwiggyGateway implements InnerGateway {
   private readonly o: Required<Omit<LiveGatewayOptions, 'probeUserIds' | 'log'>> & Pick<LiveGatewayOptions, 'probeUserIds' | 'log'>;
 
   constructor(opts: LiveGatewayOptions) {
-    this.o = { maxRetries: 3, baseDelayMs: 250, maxDelayMs: 5000, callTimeoutMs: 20_000, ...opts };
+    this.o = { maxRetries: 3, baseDelayMs: 250, maxDelayMs: 5000, callTimeoutMs: 10_000, ...opts };
   }
 
   availableTools(): AvailableTools {
@@ -194,7 +194,7 @@ export class LiveSwiggyGateway implements InnerGateway {
     });
     const client = new Client({ name: 'pocketloop', version: '0.1.0' });
     try {
-      await client.connect(transport);
+      await client.connect(transport, { timeout: this.o.callTimeoutMs });
       // tools/list may be paginated; a missing page would wrongly disable real tools.
       const names = new Set<string>();
       let cursor: string | undefined;

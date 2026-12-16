@@ -1,11 +1,12 @@
 'use client';
+import { useScreenContext } from '@/components/AssistantPageContext';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { COINS_TIER_LARGE, COINS_TIER_SMALL, DELIVERY_DISCOUNT_PAISE, MAX_ORDERS, MIN_ORDERS } from '@pocketloop/shared';
 import { useMe } from '@/components/MeProvider';
 import { SimulatedBadge } from '@/components/SimulatedBadge';
 import { ApiClientError, apiFetch, errorMessage, formatInr } from '@/lib/api';
-import { forgetPool, recallPool, rememberPool, type RememberedPool } from '@/lib/poolMemory';
+import { POOL_CHANGED_EVENT, forgetPool, recallPool, rememberPool, type RememberedPool } from '@/lib/poolMemory';
 import type { PayResult, PoolSnapshot, PriceChange, SoloResult } from '@/lib/types';
 import { usePoolEvents } from '@/lib/usePoolEvents';
 
@@ -431,7 +432,12 @@ export default function PoolPage() {
       setLoading(false);
     }
   }, []);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    const reload = () => void load();
+    window.addEventListener(POOL_CHANGED_EVENT, reload);
+    return () => window.removeEventListener(POOL_CHANGED_EVENT, reload);
+  }, [load]);
 
   const done = useCallback(() => {
     forgetPool();
@@ -441,6 +447,10 @@ export default function PoolPage() {
   useEffect(() => { if (feed.missing) done(); }, [feed.missing, done]);
 
   const snap = feed.snapshot ?? (initial && initial.poolId === poolId ? initial : null);
+  useScreenContext('pool', snap
+    ? `Live Pool at ${snap.restaurantName}, state ${snap.state}, ${snap.memberCount} members, my fallback ${snap.myFallback}`
+    : loading ? 'Live Pool (loading)' : 'Live Pool: no active pool',
+    snap ? { id: 'pool', label: 'Check my pool status', prompt: 'Pool status' } : undefined);
 
   return (
     <section className="space-y-3 pt-4">

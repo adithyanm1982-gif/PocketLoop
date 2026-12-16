@@ -1,9 +1,14 @@
 import type { NextConfig } from 'next';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+const workspaceRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
 const config: NextConfig = {
   reactStrictMode: true,
+  outputFileTracingRoot: workspaceRoot,
+  turbopack: { root: workspaceRoot },
   // Hide the floating Next.js "N" dev badge during demos.
   devIndicators: false,
   transpilePackages: ['@pocketloop/shared'],

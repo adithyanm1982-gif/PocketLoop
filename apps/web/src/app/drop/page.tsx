@@ -1,4 +1,5 @@
 'use client';
+import { useScreenContext } from '@/components/AssistantPageContext';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { LATE_AFTER_MIN, LATE_BONUS } from '@pocketloop/shared';
@@ -243,6 +244,7 @@ export default function DropPage() {
   useEffect(() => { void load(); }, [load]);
 
   const active = !!drop && drop.poolState !== 'CLOSED' && drop.memberState !== 'CANCELLED';
+  useScreenContext('drop', drop ? `Gate Drop from ${drop.restaurantName} to ${drop.gate ?? 'unknown gate'}, state ${drop.poolState}` : 'Gate Drop: nothing to show');
   useEffect(() => {
     if (!active) return;
     const t = setInterval(() => void load(), REFRESH_MS);

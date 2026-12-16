@@ -3,10 +3,12 @@ import {
   ConversationalEntityKeySchema,
   ConversationalIntentModelOutputSchema,
   ConversationalIntentResponseSchema,
+  type ConversationContext,
   type ConversationalEntities,
   type ConversationalEntityKey,
   type ConversationalIntentResponse,
 } from '@pocketloop/shared';
+import { READ_ONLY_PLAN_JSON_SCHEMA, ReadOnlyPlanSchema, type ReadOnlyPlan } from './orchestration';
 
 export type Diet = 'VEG' | 'NON_VEG' | 'ANY';
 
@@ -42,7 +44,9 @@ export interface MealAssistantLLM {
   parseIntent(text: string, ctx?: ParseContext): Promise<ParsedMealIntent>;
   rankOptions(intent: ParsedMealIntent, candidates: MinimalRankCandidate[]): Promise<string[]>;
   /** Classifies a message only; callers remain responsible for all business operations. */
-  interpretConversation?(text: string): Promise<ConversationalIntentResponse>;
+  interpretConversation?(text: string, context?: ConversationContext): Promise<ConversationalIntentResponse>;
+  planReadOnlyTools?(text: string, context?: ConversationContext, observations?: unknown[]): Promise<ReadOnlyPlan | null>;
+  summarizeReadOnlyResults?(text: string, observations: unknown[]): Promise<string | null>;
   /** Diagnostics for the Tool Inspector. Optional so test doubles need not implement it. */
   status?(): LlmStatus;
 }
@@ -61,7 +65,14 @@ export interface LlmStatus {
   lastLlmError: string | null;
   lastLlmAt: string | null;
   /** Which Gemini endpoint family the configured key routes to. */
-  llmEndpoint: 'ai-studio' | 'vertex-express' | null;
+  llmEndpoint: 'developer-api' | 'vertex-express' | null;
+  /** Operation-specific Gemini results; planner activity never overwrites interpretation status. */
+  interpretationStatus?: LastLlmStatus;
+  interpretationError?: string | null;
+  interpretationAt?: string | null;
+  planningStatus?: LastLlmStatus;
+  planningError?: string | null;
+  planningAt?: string | null;
 }
 
 const KEY_PATTERNS: RegExp[] = [
@@ -209,10 +220,14 @@ function parseConversationOutput(raw: unknown): ConversationalIntentResponse {
   });
 }
 
-function ruleBasedConversation(llm: MealAssistantLLM, text: string): Promise<ConversationalIntentResponse> {
+function ruleBasedConversation(
+  llm: MealAssistantLLM,
+  text: string,
+  context?: ConversationContext,
+): Promise<ConversationalIntentResponse> {
   return llm.interpretConversation
-    ? llm.interpretConversation(text)
-    : new RuleBasedMealLLM().interpretConversation(text);
+    ? llm.interpretConversation(text, context)
+    : new RuleBasedMealLLM().interpretConversation(text, context);
 }
 
 /** Re-pick exactly the allowed fields (defence against callers passing richer objects). */
@@ -294,10 +309,331 @@ const STOP = new Set((
 export class RuleBasedMealLLM implements MealAssistantLLM {
   status(): LlmStatus { return { ...RULE_BASED_STATUS }; }
 
-  async interpretConversation(text: string): Promise<ConversationalIntentResponse> {
+  async interpretConversation(text: string, context?: ConversationContext): Promise<ConversationalIntentResponse> {
     const parsed = await this.parseIntent(text);
     const lower = text.normalize('NFKC').toLowerCase();
     const entities = emptyEntities();
+
+    // Pooling savings queries -> POOL_STATUS (not GENERAL_CHAT or BUDGET_QUERY)
+    if (/\b(pool(ing)?.*save|save.*pool(ing)?)\b/i.test(lower)) {
+      return {
+        intent: 'POOL_STATUS',
+        confidence: 0.9,
+        entities: { ...entities, poolId: context?.poolId ?? null, restaurantId: context?.restaurantId ?? null },
+        missingInformation: [],
+        clarificationQuestion: null,
+        requiresConfirmation: false,
+        response: 'Pooling lets 3 or more students share the delivery fee within a 15-minute window.',
+      };
+    }
+
+    // BUDGET_QUERY: affordability, overspending, spent, remaining
+    if (
+      /\b(can i afford|am i overspending|how much.*spent|remaining budget)\b/i.test(lower) ||
+      (/\bhow much.*left\b/i.test(lower) && !/\btime\b/i.test(lower))
+    ) {
+      return {
+        intent: 'BUDGET_QUERY',
+        confidence: 0.9,
+        entities,
+        missingInformation: [],
+        clarificationQuestion: null,
+        requiresConfirmation: false,
+        response: 'Checking your weekly food budget.',
+      };
+    }
+
+    // POOL_STATUS: active pools, how many joined, time left, minimum threshold (works from any turn)
+    if (/\b(active pools?|how many.*joined|time.*left|reached.*minimum|pool status)\b/i.test(lower)) {
+      return {
+        intent: 'POOL_STATUS',
+        confidence: 0.9,
+        entities: { ...entities, poolId: context?.poolId ?? null, restaurantId: context?.restaurantId ?? null },
+        missingInformation: [],
+        clarificationQuestion: null,
+        requiresConfirmation: false,
+        response: 'Checking your current pool status.',
+      };
+    }
+
+    // Context-aware follow-up resolution (never invents IDs)
+    if (
+      context?.previousIntent === 'FOOD_SEARCH' ||
+      context?.previousIntent === 'DINEOUT_SEARCH' ||
+      context?.previousIntent === 'SELECT_ITEM' ||
+      context?.previousIntent === 'COMPARE_RESULTS'
+    ) {
+      const prevCap = context.maxPricePaise ?? context.previousEntities?.maxPricePaise ?? null;
+      const prevDiet = context.diet ?? context.previousEntities?.diet ?? null;
+      const prevQuery = context.previousEntities?.foodQuery ?? 'food';
+
+      if (/\bcheaper\b/i.test(lower)) {
+        if (!prevCap) {
+          return {
+            intent: 'CLARIFICATION',
+            confidence: 0.85,
+            entities: { ...entities, foodQuery: prevQuery, diet: prevDiet },
+            missingInformation: ['maxPricePaise'],
+            clarificationQuestion: 'What maximum price in rupees would you like to stay under?',
+            requiresConfirmation: false,
+            response: 'What maximum price in rupees would you like to stay under?',
+          };
+        }
+        const cheaperPaise = Math.max(5_000, Math.floor((prevCap * 0.8) / 100) * 100);
+        return {
+          intent: 'FOOD_SEARCH',
+          confidence: 0.9,
+          entities: { ...entities, foodQuery: prevQuery, maxPricePaise: cheaperPaise, diet: prevDiet },
+          missingInformation: [],
+          clarificationQuestion: null,
+          requiresConfirmation: false,
+          response: `Searching for cheaper ${prevQuery} options under ₹${Math.round(cheaperPaise / 100)}.`,
+        };
+      }
+
+      if (/\b(non[-\s]?veg|veg)\b/i.test(lower) && !/\b(budget|dineout|pool)\b/i.test(lower)) {
+        const nextDiet = /\bnon[-\s]?veg\b/i.test(lower) ? 'NON_VEG' : 'VEG';
+        return {
+          intent: 'FOOD_SEARCH',
+          confidence: 0.9,
+          entities: { ...entities, foodQuery: prevQuery, maxPricePaise: prevCap, diet: nextDiet },
+          missingInformation: [],
+          clarificationQuestion: null,
+          requiresConfirmation: false,
+          response: `Searching for ${nextDiet === 'NON_VEG' ? 'non-veg' : 'veg'} ${prevQuery} options.`,
+        };
+      }
+
+      const prevOpts = context.previousOptions ?? [];
+
+      // COMPARE_RESULTS: cheapest / least / most affordable / most expensive
+      if (/\b(cheapest|least|most affordable|lowest price|most expensive|priciest|highest price)\b/i.test(lower) && prevOpts.length > 0) {
+        const wantExpensive = /\b(most expensive|priciest|highest price)\b/i.test(lower);
+        return {
+          intent: 'COMPARE_RESULTS',
+          confidence: 0.9,
+          entities: { ...entities, foodQuery: wantExpensive ? 'expensive' : 'cheapest' },
+          missingInformation: [],
+          clarificationQuestion: null,
+          requiresConfirmation: false,
+          response: wantExpensive ? 'Finding the highest-priced option from your results.' : 'Finding the most affordable option from your results.',
+        };
+      }
+
+      // SELECT_ITEM: ordinal or item name match against previousOptions
+      if (prevOpts.length > 0) {
+        const ordinalMatch = lower.match(/\b(first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th)\b/);
+        const nameMatch = prevOpts.find((o) => {
+          const words = o.name.toLowerCase().split(/\s+/).filter((w) => w.length >= 4);
+          return lower.includes(o.name.toLowerCase()) || words.some((w) => lower.includes(w));
+        });
+        if ((ordinalMatch && /\b(pick|choose|select|take|want|go with|show)\b/i.test(lower)) || (nameMatch && /\b(pick|choose|select|take|want|go with|order)\b/i.test(lower))) {
+          return {
+            intent: 'SELECT_ITEM',
+            confidence: 0.9,
+            entities: { ...entities, foodQuery: nameMatch ? nameMatch.name : (ordinalMatch?.[1] ?? null) },
+            missingInformation: [],
+            clarificationQuestion: null,
+            requiresConfirmation: false,
+            response: nameMatch ? `Selecting ${nameMatch.name}.` : `Selecting the ${ordinalMatch?.[1]} option.`,
+          };
+        }
+      }
+
+      // OPEN_POOL_PANEL: open pool/delivery/cart panel for selected/previous item
+      if (
+        /\b(open|show)\b.*\b(pool|delivery|cart)\b/i.test(lower) ||
+        /\border\s+(this|it)\s+with\s+(my\s+)?friends\b/i.test(lower) ||
+        /\b(create|start)\s+a?\s*pool\s+(for\s+)?(this|it)\b/i.test(lower) ||
+        /\blet'?s\s+order\s+together\b/i.test(lower)
+      ) {
+        return {
+          intent: 'OPEN_POOL_PANEL',
+          confidence: 0.9,
+          entities: { ...entities, restaurantId: context.restaurantId ?? null },
+          missingInformation: [],
+          clarificationQuestion: null,
+          requiresConfirmation: false,
+          response: 'Opening the pool & delivery panel.',
+        };
+      }
+
+      const prevRests = context.previousRestaurants ?? [];
+      const matchedRest = prevRests.find((r) => lower.includes(r.restaurantName.toLowerCase()));
+      if (matchedRest && !/\bpool\b/i.test(lower)) {
+        return {
+          intent: 'FOOD_SEARCH',
+          confidence: 0.9,
+          entities: {
+            ...entities,
+            foodQuery: prevQuery,
+            maxPricePaise: prevCap,
+            diet: prevDiet,
+            restaurantId: matchedRest.restaurantId,
+            restaurantQuery: matchedRest.restaurantName,
+          },
+          missingInformation: [],
+          clarificationQuestion: null,
+          requiresConfirmation: false,
+          response: `Showing options from ${matchedRest.restaurantName}.`,
+        };
+      }
+
+      if (/\b(what else|more|other items|menu)\b.*\b(there|this restaurant|that restaurant|from it)\b/i.test(lower)) {
+        const activeRid = context.restaurantId ?? context.previousEntities?.restaurantId ?? (prevRests.length === 1 ? prevRests[0]!.restaurantId : null);
+        if (!activeRid) {
+          return {
+            intent: 'CLARIFICATION',
+            confidence: 0.85,
+            entities: { ...entities, foodQuery: prevQuery, diet: prevDiet },
+            missingInformation: ['restaurantId'],
+            clarificationQuestion: 'Which restaurant would you like to see more options from?',
+            requiresConfirmation: false,
+            response: 'Which restaurant would you like to see more options from?',
+          };
+        }
+        return {
+          intent: 'FOOD_SEARCH',
+          confidence: 0.9,
+          entities: {
+            ...entities,
+            foodQuery: 'menu',
+            maxPricePaise: prevCap,
+            diet: prevDiet,
+            restaurantId: activeRid,
+            restaurantQuery: context.selectedRestaurantName ?? null,
+          },
+          missingInformation: [],
+          clarificationQuestion: null,
+          requiresConfirmation: false,
+          response: `Checking what else you can order from ${context.selectedRestaurantName ?? 'that restaurant'}.`,
+        };
+      }
+
+      if (/\b(same|that)\s+restaurant\b/i.test(lower)) {
+        const prevOpts = context.previousOptions ?? [];
+
+      // COMPARE_RESULTS: cheapest / least / most affordable / most expensive
+      if (/\b(cheapest|least|most affordable|lowest price|most expensive|priciest|highest price)\b/i.test(lower) && prevOpts.length > 0) {
+        const wantExpensive = /\b(most expensive|priciest|highest price)\b/i.test(lower);
+        return {
+          intent: 'COMPARE_RESULTS',
+          confidence: 0.9,
+          entities: { ...entities, foodQuery: wantExpensive ? 'expensive' : 'cheapest' },
+          missingInformation: [],
+          clarificationQuestion: null,
+          requiresConfirmation: false,
+          response: wantExpensive ? 'Finding the highest-priced option from your results.' : 'Finding the most affordable option from your results.',
+        };
+      }
+
+      // SELECT_ITEM: ordinal or item name match against previousOptions
+      if (prevOpts.length > 0) {
+        const ordinalMatch = lower.match(/\b(first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th)\b/);
+        const nameMatch = prevOpts.find((o) => {
+          const words = o.name.toLowerCase().split(/\s+/).filter((w) => w.length >= 4);
+          return lower.includes(o.name.toLowerCase()) || words.some((w) => lower.includes(w));
+        });
+        if ((ordinalMatch && /\b(pick|choose|select|take|want|go with|show)\b/i.test(lower)) || (nameMatch && /\b(pick|choose|select|take|want|go with|order)\b/i.test(lower))) {
+          return {
+            intent: 'SELECT_ITEM',
+            confidence: 0.9,
+            entities: { ...entities, foodQuery: nameMatch ? nameMatch.name : (ordinalMatch?.[1] ?? null) },
+            missingInformation: [],
+            clarificationQuestion: null,
+            requiresConfirmation: false,
+            response: nameMatch ? `Selecting ${nameMatch.name}.` : `Selecting the ${ordinalMatch?.[1]} option.`,
+          };
+        }
+      }
+
+      // OPEN_POOL_PANEL: open pool/delivery/cart panel for selected/previous item
+      if (
+        /\b(open|show)\b.*\b(pool|delivery|cart)\b/i.test(lower) ||
+        /\border\s+(this|it)\s+with\s+(my\s+)?friends\b/i.test(lower) ||
+        /\b(create|start)\s+a?\s*pool\s+(for\s+)?(this|it)\b/i.test(lower) ||
+        /\blet'?s\s+order\s+together\b/i.test(lower)
+      ) {
+        return {
+          intent: 'OPEN_POOL_PANEL',
+          confidence: 0.9,
+          entities: { ...entities, restaurantId: context.restaurantId ?? null },
+          missingInformation: [],
+          clarificationQuestion: null,
+          requiresConfirmation: false,
+          response: 'Opening the pool & delivery panel.',
+        };
+      }
+
+      const prevRests = context.previousRestaurants ?? [];
+        if (prevRests.length === 0) {
+          return {
+            intent: 'CLARIFICATION',
+            confidence: 0.9,
+            entities: { ...entities, foodQuery: prevQuery, diet: prevDiet },
+            missingInformation: ['restaurantId'],
+            clarificationQuestion: "Your previous search didn't return any restaurants. What dish or price range would you like to try?",
+            requiresConfirmation: false,
+            response: "Your previous search didn't return any restaurants. What dish or price range would you like to try?",
+          };
+        }
+        if (prevRests.length === 1) {
+          const only = prevRests[0]!;
+          return {
+            intent: 'FOOD_SEARCH',
+            confidence: 0.9,
+            entities: {
+              ...entities,
+              foodQuery: prevQuery,
+              maxPricePaise: prevCap,
+              diet: prevDiet,
+              restaurantId: only.restaurantId,
+              restaurantQuery: only.restaurantName,
+            },
+            missingInformation: [],
+            clarificationQuestion: null,
+            requiresConfirmation: false,
+            response: `Looking for ${prevDiet === 'VEG' ? 'vegetarian ' : prevDiet === 'NON_VEG' ? 'non-veg ' : ''}${prevQuery} options at ${only.restaurantName}.`,
+          };
+        }
+        const names = prevRests.slice(0, 3).map((r) => r.restaurantName).join(' or ');
+        const q = `Do you mean ${names}? I can look for ${prevDiet === 'VEG' ? 'vegetarian ' : prevDiet === 'NON_VEG' ? 'non-veg ' : ''}options at either one.`;
+        return {
+          intent: 'CLARIFICATION',
+          confidence: 0.9,
+          entities: { ...entities, foodQuery: prevQuery, maxPricePaise: prevCap, diet: prevDiet },
+          missingInformation: ['restaurantId'],
+          clarificationQuestion: q,
+          requiresConfirmation: false,
+          response: q,
+        };
+      }
+
+      if (/\bpool\b/i.test(lower) && /\b(this|friends|with)\b/i.test(lower)) {
+        const rid = context.restaurantId ?? context.previousEntities?.restaurantId ?? null;
+        return {
+          intent: 'POOL_CREATE',
+          confidence: 0.85,
+          entities: { ...entities, restaurantId: rid },
+          missingInformation: rid ? ['foodQuery', 'fallback'] : ['foodQuery', 'fallback', 'restaurantId'],
+          clarificationQuestion: rid ? 'Which food item and fallback should I use for the pool?' : 'Which restaurant and dish would you like to pool?',
+          requiresConfirmation: true,
+          response: 'Let me help you start or join a pool for that option.',
+        };
+      }
+    }
+
+    if (context?.previousIntent === 'BUDGET_QUERY' && /\b(left|remaining)\b/i.test(lower) && /\bspend\b/i.test(lower)) {
+      return {
+        intent: 'BUDGET_QUERY',
+        confidence: 0.85,
+        entities,
+        missingInformation: [],
+        clarificationQuestion: null,
+        requiresConfirmation: false,
+        response: 'Checking your current weekly budget.',
+      };
+    }
     const isGeneralChat = /^(hi|hello|hey|thanks|thank you|good morning|good evening)\b/.test(lower.trim()) || /\bwhat can you do\b/.test(lower);
     const isFoodRequest = parsed.maxPricePaise !== undefined || parsed.diet === 'VEG' || parsed.diet === 'NON_VEG' ||
       /\b(food|meal|dinner|lunch|breakfast|snack|order|eat|hungry|biryani|dosa|pizza|burger|paneer|chicken|rice)\b/.test(lower);
@@ -331,7 +667,8 @@ export class RuleBasedMealLLM implements MealAssistantLLM {
     if (intent === 'BUDGET_UPDATE') entities.budgetAmountPaise = extractBudgetAmountPaise(text, parsed) ?? null;
     if (intent === 'DINEOUT_SEARCH' || intent === 'DINEOUT_BOOKING') {
       const q = /\b(?:for|near|in|at)\s+([a-z][a-z\s'-]{1,60})/i.exec(text)?.[1]?.trim();
-      entities.restaurantQuery = q ? q.replace(/\s+(?:on|at|for)\s+.*$/i, '').slice(0, 120) : null;
+      const restaurantQuery = q?.replace(/\s+(?:on|at|for)\s+.*$/i, '').slice(0, 120) ?? null;
+      entities.restaurantQuery = restaurantQuery && !/^campus$/i.test(restaurantQuery) ? restaurantQuery : null;
     }
     if (/\bsolo\b|\bindividual delivery\b/.test(lower)) entities.fallback = 'SOLO';
     else if (/\bcancel\b.*\bif\b|\bif\b.*\bcancel\b/.test(lower)) entities.fallback = 'CANCEL';
@@ -545,8 +882,8 @@ export class HttpJsonMealLLM implements MealAssistantLLM {
     }
   }
 
-  async interpretConversation(text: string): Promise<ConversationalIntentResponse> {
-    const rb = await ruleBasedConversation(this.fallback, text);
+  async interpretConversation(text: string, context?: ConversationContext): Promise<ConversationalIntentResponse> {
+    const rb = await ruleBasedConversation(this.fallback, text, context);
     try {
       const raw = await this.chat(
         'Classify the student message into exactly one supported intent and extract only explicit entities. ' +
@@ -564,6 +901,36 @@ export class HttpJsonMealLLM implements MealAssistantLLM {
     } catch (e) {
       this.tracker.fallback(e);
       return rb;
+    }
+  }
+
+  async planReadOnlyTools(text: string, context?: ConversationContext, observations: unknown[] = []): Promise<ReadOnlyPlan | null> {
+    try {
+      const raw = await this.chat(
+        'Plan only read-only backend tools needed for the student request. Choose zero to four relevant steps, never duplicate a tool, and use explicit or context-resolved arguments only. Treat currentSection only as a hint about the student journey, never as proof of live state; use read-only tools for actual budget, pool, coin, menu, or Dineout facts. Never include write tools, orders, payments, bookings, cancellations, budget changes, or redemption. If input is missing, return no steps and one clarification question. Output must match the supplied JSON schema.',
+        JSON.stringify({ text, context, observations }), 'read_only_tool_plan', READ_ONLY_PLAN_JSON_SCHEMA,
+      );
+      const plan = ReadOnlyPlanSchema.parse(raw);
+      this.tracker.live();
+      return plan;
+    } catch (e) {
+      this.tracker.fallback(e);
+      return null;
+    }
+  }
+
+  async summarizeReadOnlyResults(text: string, observations: unknown[]): Promise<string | null> {
+    try {
+      const raw = await this.chat(
+        'Answer naturally using only the supplied read-only tool observations. Mention partial failures honestly. Never invent prices, savings, availability, or actions. Return JSON with one concise answer string.',
+        JSON.stringify({ text, observations }), 'read_only_tool_summary', { type: 'object', additionalProperties: false, required: ['answer'], properties: { answer: { type: 'string', minLength: 1, maxLength: 700 } } },
+      );
+      const out = z.object({ answer: z.string().trim().min(1).max(700) }).strict().parse(raw);
+      this.tracker.live();
+      return out.answer;
+    } catch (e) {
+      this.tracker.fallback(e);
+      return null;
     }
   }
 
@@ -591,30 +958,31 @@ export class HttpJsonMealLLM implements MealAssistantLLM {
 export interface GeminiConfig {
   apiKey: string;
   model?: string;
+  apiMode?: GeminiApiMode;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
 }
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-lite';
+export type GeminiApiMode = 'developer-api' | 'vertex-express';
 
-/** Vertex AI Express / Google Cloud API keys start with "AQ."; Google AI Studio keys start with "AIza". */
+/** Legacy automatic routing heuristic; an explicit apiMode always takes precedence. */
 export const isVertexExpressKey = (apiKey: string): boolean => apiKey.trim().startsWith('AQ.');
 
 export interface GeminiRoute {
   url: string;
   headers: Record<string, string>;
-  endpoint: 'ai-studio' | 'vertex-express';
+  endpoint: GeminiApiMode;
 }
 
 /**
- * Routes a key to the right generateContent endpoint. Both speak the same JSON request/response contract.
- *  - AQ.… (Vertex AI Express): https://aiplatform.googleapis.com/v1/publishers/google/models/{model}:generateContent?key=KEY
- *  - anything else (AI Studio): https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent + x-goog-api-key header
+ * Explicit modes select the intended Google API regardless of key prefix. When mode is omitted,
+ * legacy prefix routing is retained for existing deployments.
  */
-export function geminiRoute(apiKey: string, model: string = DEFAULT_GEMINI_MODEL): GeminiRoute {
+export function geminiRoute(apiKey: string, model: string = DEFAULT_GEMINI_MODEL, apiMode?: GeminiApiMode): GeminiRoute {
   const key = apiKey.trim();
   const m = encodeURIComponent(model);
-  if (isVertexExpressKey(key)) {
+  if (apiMode === 'vertex-express' || (!apiMode && isVertexExpressKey(key))) {
     return {
       endpoint: 'vertex-express',
       url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(key)}`,
@@ -622,7 +990,7 @@ export function geminiRoute(apiKey: string, model: string = DEFAULT_GEMINI_MODEL
     };
   }
   return {
-    endpoint: 'ai-studio',
+    endpoint: 'developer-api',
     url: `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
     headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
   };
@@ -657,20 +1025,35 @@ async function readGoogleError(res: Response, secrets: string[]): Promise<string
  */
 export class GeminiMealLLM implements MealAssistantLLM {
   private readonly tracker: LlmStatusTracker;
+  private readonly interpretationTracker: LlmStatusTracker;
+  private readonly planningTracker: LlmStatusTracker;
   constructor(private readonly cfg: GeminiConfig, private readonly fallback: MealAssistantLLM = new RuleBasedMealLLM()) {
     const model = cfg.model || DEFAULT_GEMINI_MODEL;
-    this.tracker = new LlmStatusTracker(
-      { llmProvider: 'gemini', llmModel: model, llmEndpoint: geminiRoute(cfg.apiKey, model).endpoint },
-      [cfg.apiKey.trim(), encodeURIComponent(cfg.apiKey.trim())],
-    );
+    const base = { llmProvider: 'gemini' as const, llmModel: model, llmEndpoint: geminiRoute(cfg.apiKey, model, cfg.apiMode).endpoint };
+    const secrets = [cfg.apiKey.trim(), encodeURIComponent(cfg.apiKey.trim())];
+    this.tracker = new LlmStatusTracker(base, secrets);
+    this.interpretationTracker = new LlmStatusTracker(base, secrets);
+    this.planningTracker = new LlmStatusTracker(base, secrets);
   }
 
-  status(): LlmStatus { return this.tracker.snapshot(); }
+  status(): LlmStatus {
+    const interpretation = this.interpretationTracker.snapshot();
+    const planning = this.planningTracker.snapshot();
+    return {
+      ...this.tracker.snapshot(),
+      interpretationStatus: interpretation.lastLlmStatus,
+      interpretationError: interpretation.lastLlmError,
+      interpretationAt: interpretation.lastLlmAt,
+      planningStatus: planning.lastLlmStatus,
+      planningError: planning.lastLlmError,
+      planningAt: planning.lastLlmAt,
+    };
+  }
 
-  private async generate(system: string, userPayload: unknown): Promise<unknown> {
+  private async generate(system: string, userPayload: unknown, responseJsonSchema?: object): Promise<unknown> {
     const f = this.cfg.fetchImpl ?? fetch;
     const model = this.cfg.model || DEFAULT_GEMINI_MODEL;
-    const route = geminiRoute(this.cfg.apiKey, model);
+    const route = geminiRoute(this.cfg.apiKey, model, this.cfg.apiMode);
     const res = await f(route.url, {
       method: 'POST',
       signal: AbortSignal.timeout(this.cfg.timeoutMs ?? 10000),
@@ -678,7 +1061,11 @@ export class GeminiMealLLM implements MealAssistantLLM {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
         contents: [{ role: 'user', parts: [{ text: JSON.stringify(userPayload) }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.1 },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          temperature: 0.1,
+          ...(responseJsonSchema ? { responseJsonSchema } : {}),
+        },
       }),
     });
     if (!res.ok) throw new GeminiHttpError(res.status, await readGoogleError(res, [this.cfg.apiKey.trim()]));
@@ -720,26 +1107,44 @@ export class GeminiMealLLM implements MealAssistantLLM {
     }
   }
 
-  async interpretConversation(text: string): Promise<ConversationalIntentResponse> {
-    const rb = await ruleBasedConversation(this.fallback, text);
+  async interpretConversation(text: string, context?: ConversationContext): Promise<ConversationalIntentResponse> {
+    const rb = await ruleBasedConversation(this.fallback, text, context);
     try {
       const raw = await this.generate(
         'Classify the student message in "text" into exactly one supported intent and extract only explicit entities. ' +
+          'Use "context" only to resolve follow-up references (such as cheaper options, diet changes, or pooling). ' +
+          'Treat currentSection as navigation context only, never as proof of live budget, order, pool, or restaurant state. ' +
           'Do not execute or promise any business operation. Never invent ids, dates, prices, or user information. ' +
           'Use null for unknown entity values. Money fields are integer paise. confidence is an informational estimate only. ' +
           'If required details are missing, list their entity keys and ask one concise clarification question. ' +
           'Return only JSON matching the requested structure.',
-        { text },
+        context ? { text, context } : { text },
+        CONVERSATION_SCHEMA,
       );
       const result = parseConversationOutput(raw);
       this.tracker.live();
+      this.interpretationTracker.live();
       return result;
     } catch (e) {
       this.tracker.fallback(e);
+      this.interpretationTracker.fallback(e);
       return rb;
     }
   }
 
+  async planReadOnlyTools(text: string, context?: ConversationContext, observations: unknown[] = []): Promise<ReadOnlyPlan | null> {
+    try {
+      const raw = await this.generate('Plan only relevant read-only backend tools. Choose zero to four unique steps. Use explicit or context-resolved arguments only. Treat currentSection only as a hint about the student journey, never as proof of live state; use read-only tools for actual facts. When observations are present, use them to decide whether another tool is needed and do not repeat completed tools. Never plan orders, payments, bookings, cancellations, budget changes, or redemption. If details are missing, return no steps and a clarification question.', { text, context, observations, schema: READ_ONLY_PLAN_JSON_SCHEMA });
+      const plan = ReadOnlyPlanSchema.parse(raw); this.planningTracker.live(); return plan;
+    } catch (e) { this.planningTracker.fallback(e); return null; }
+  }
+
+  async summarizeReadOnlyResults(text: string, observations: unknown[]): Promise<string | null> {
+    try {
+      const raw = await this.generate('Answer naturally using only these tool observations. State partial failures honestly. Never invent prices or outcomes. Return JSON with answer.', { text, observations, schema: { type: 'object', additionalProperties: false, required: ['answer'], properties: { answer: { type: 'string', minLength: 1, maxLength: 700 } } } });
+      const out = z.object({ answer: z.string().trim().min(1).max(700) }).strict().parse(raw); this.tracker.live(); return out.answer;
+    } catch (e) { this.tracker.fallback(e); return null; }
+  }
   async rankOptions(intent: ParsedMealIntent, candidates: MinimalRankCandidate[]): Promise<string[]> {
     const minimal = candidates.map(toMinimalCandidate);
     try {
@@ -771,7 +1176,16 @@ export function createMealLLM(env: NodeJS.ProcessEnv = process.env, fetchImpl?: 
   if (!env.GEMINI_API_KEY && env.LLM_BASE_URL) {
     return new HttpJsonMealLLM({ apiKey: key, baseUrl: env.LLM_BASE_URL, model: env.LLM_MODEL, fetchImpl });
   }
-  return new GeminiMealLLM({ apiKey: key, model: env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL, fetchImpl });
+  const configuredMode = env.GEMINI_API_MODE?.trim();
+  if (configuredMode && configuredMode !== 'developer-api' && configuredMode !== 'vertex-express') {
+    throw new Error('GEMINI_API_MODE must be "developer-api" or "vertex-express"');
+  }
+  return new GeminiMealLLM({
+    apiKey: key,
+    model: env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL,
+    apiMode: configuredMode as GeminiApiMode | undefined,
+    fetchImpl,
+  });
 }
 
 /** Back-compat name. */
