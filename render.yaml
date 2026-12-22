@@ -43,7 +43,7 @@ services:
       - key: GEMINI_API_KEY
         sync: false                  # optional; leave empty for the deterministic rule-based assistant
       - key: GEMINI_API_MODE
-        value: vertex-express        # use with Vertex AI Express keys; change to developer-api for AI Studio keys
+        value: developer-api         # Google AI Studio API keys
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
       - key: SHOP_STAFF_TOKEN
