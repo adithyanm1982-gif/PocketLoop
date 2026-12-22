@@ -37,8 +37,17 @@ export function parseCookies(header: string | undefined): Record<string, string>
   return out;
 }
 
-/** COOKIE_SAMESITE=none is for web + api on different sites (e.g. two *.onrender.com services): SameSite=None requires Secure. Default stays Lax. */
-const crossSite = () => (process.env.COOKIE_SAMESITE ?? '').trim().toLowerCase() === 'none';
-const attrs = () => `Path=/; HttpOnly; SameSite=${crossSite() ? 'None' : 'Lax'}${isMock() && !crossSite() ? '' : '; Secure'}`;
+/** Separate web/API deployments need SameSite=None; production cookies are always Secure. */
+const sameSite = (): 'Lax' | 'None' => {
+  const configured = (process.env.COOKIE_SAMESITE ?? '').trim().toLowerCase();
+  if (configured === 'none') return 'None';
+  if (configured === 'lax') return 'Lax';
+  return process.env.NODE_ENV === 'production' ? 'None' : 'Lax';
+};
+const attrs = () => {
+  const site = sameSite();
+  const secure = process.env.NODE_ENV === 'production' || !isMock() || site === 'None';
+  return `Path=/; HttpOnly; SameSite=${site}${secure ? '; Secure' : ''}`;
+};
 export const sessionCookie = (token: string) => `${SESSION_COOKIE}=${token}; ${attrs()}; Max-Age=${SESSION_TTL_SEC}`;
 export const clearSessionCookie = () => `${SESSION_COOKIE}=; ${attrs()}; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT`;

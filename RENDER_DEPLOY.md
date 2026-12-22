@@ -19,7 +19,7 @@ curl -si -H "Origin: https://<web>" https://<api>/health | grep -i access-contro
 ```
 
 ## Cookies / CORS
-Web and API are on different sites, so the session cookie must be `SameSite=None; Secure` (`COOKIE_SAMESITE=none`) and the OAuth redirect must land on the API origin so the API sets the cookie. Browsers that block third-party cookies (Safari, Chrome incognito) can still break sign-in; the durable fix is a custom domain with both services under one parent (`app.` / `api.`), where you can drop `COOKIE_SAMESITE`. CORS allows exactly one origin: `WEB_URL`.
+Web and API are on different sites, so the session cookie must be `SameSite=None; Secure` and the OAuth redirect must land on the API origin so the API sets the cookie. Production defaults to this cookie policy; `COOKIE_SAMESITE=none` is set explicitly in the Blueprint. Browsers that block third-party cookies (Safari, Chrome incognito) can still break sign-in; the durable fix is a custom domain with both services under one parent (`app.` / `api.`), where you can set `COOKIE_SAMESITE=lax`. CORS allows exactly one origin: `WEB_URL`.
 
 ## Demo vs live
 - **Demo (default):** keep this as a separate Render Blueprint deployment with its own API, web app and Postgres database. The API's `SWIGGY_MODE=mock` setting enables the Student 1/2/3 demo sign-in buttons on `/onboard`; all Swiggy data and money-moving actions stay simulated. Mock sign-in accepts any name, so treat the deploy as a public sandbox.

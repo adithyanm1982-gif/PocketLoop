@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { computeBudget, PutBudgetSchema } from '../auth/budget';
 import { consumeState, expirePending, peekPending, s256, startAuth } from '../auth/oauth';
-import { parseCookies } from '../auth/session';
+import { parseCookies, sessionCookie } from '../auth/session';
 import { AgentExecuteBodySchema, AgentInterpretBodySchema, AgentSearchBodySchema } from '../agent/routes';
 import { agentSearch, type SearchDeps } from '../agent/search';
 import { createMealLLM, geminiRoute, GeminiMealLLM, getLlmStatus, HttpJsonMealLLM, RuleBasedMealLLM, sanitizeLlmError, setActiveLlm } from '../agent/llm';
@@ -15,6 +15,38 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const json = { accept: 'application/json' };
+
+test('session cookies work across deployed web and API origins by default', () => {
+  const original = {
+    nodeEnv: process.env.NODE_ENV,
+    swiggyMode: process.env.SWIGGY_MODE,
+    cookieSameSite: process.env.COOKIE_SAMESITE,
+  };
+  try {
+    process.env.NODE_ENV = 'production';
+    process.env.SWIGGY_MODE = 'mock';
+    delete process.env.COOKIE_SAMESITE;
+    const productionCookie = sessionCookie('test');
+    assert.match(productionCookie, /SameSite=None/);
+    assert.match(productionCookie, /; Secure/);
+
+    process.env.COOKIE_SAMESITE = 'lax';
+    assert.match(sessionCookie('test'), /SameSite=Lax.*; Secure/);
+
+    process.env.NODE_ENV = 'test';
+    delete process.env.COOKIE_SAMESITE;
+    const localCookie = sessionCookie('test');
+    assert.match(localCookie, /SameSite=Lax/);
+    assert.doesNotMatch(localCookie, /; Secure/);
+  } finally {
+    if (original.nodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = original.nodeEnv;
+    if (original.swiggyMode === undefined) delete process.env.SWIGGY_MODE;
+    else process.env.SWIGGY_MODE = original.swiggyMode;
+    if (original.cookieSameSite === undefined) delete process.env.COOKIE_SAMESITE;
+    else process.env.COOKIE_SAMESITE = original.cookieSameSite;
+  }
+});
 
 function conversationOutput(intent = 'BUDGET_UPDATE') {
   return {
