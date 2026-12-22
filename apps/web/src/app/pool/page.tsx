@@ -4,10 +4,9 @@ import { useScreenContext } from '@/components/AssistantPageContext';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { COINS_TIER_LARGE, COINS_TIER_SMALL, DELIVERY_DISCOUNT_PAISE, MAX_ORDERS, MIN_ORDERS } from '@pocketloop/shared';
-import { useMe } from '@/components/MeProvider';
 import { SimulatedBadge } from '@/components/SimulatedBadge';
 import { SwiggyButton } from '@/components/swiggy-ui';
-import { ApiClientError, adminFetch, apiFetch, errorMessage, formatInr } from '@/lib/api';
+import { ApiClientError, apiFetch, errorMessage, formatInr } from '@/lib/api';
 import { fetchCatalogPooling, type CatalogPooling } from '@/lib/catalog-api';
 import { POOL_CHANGED_EVENT, forgetPool, recallPool, rememberPool, type RememberedPool } from '@/lib/poolMemory';
 import type { PayResult, PoolSnapshot, PriceChange, SoloResult } from '@/lib/types';
@@ -114,7 +113,6 @@ function useJoinToast(count: number) {
 }
 
 function DemoJoin({ snap, refresh }: { snap: PoolSnapshot; refresh: () => unknown }) {
-  const me = useMe().me;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function add() {
@@ -122,7 +120,7 @@ function DemoJoin({ snap, refresh }: { snap: PoolSnapshot; refresh: () => unknow
     setError(null);
     try {
       // The seed route picks the pool by gate and restaurant.
-      await adminFetch('/admin/seed/students', { method: 'POST', body: { gate: me?.gate ?? 'Main Gate', restaurantId: snap.restaurantId, count: 1, pay: true } });
+      await apiFetch(`/pools/${snap.poolId}/simulate-seat`, { method: 'POST' });
       useRobotStore.getState().triggerDance();
       await refresh();
     } catch (e) {
@@ -131,7 +129,7 @@ function DemoJoin({ snap, refresh }: { snap: PoolSnapshot; refresh: () => unknow
       setBusy(false);
     }
   }
-  if (process.env.NODE_ENV === 'production' || snap.state !== 'OPEN' || snap.memberCount >= MAX_ORDERS) return null;
+  if (!snap.canAddSimulatedPeers || snap.state !== 'OPEN' || snap.memberCount >= MAX_ORDERS) return null;
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-center gap-2">

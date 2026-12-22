@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { JoinPoolRequestSchema, PaiseSchema } from '@pocketloop/shared';
 import { rateLimit, requireAuth, requireVerifiedPoolUser, withIdempotency } from '../auth/middleware';
 import type { LlmGateway } from './cart';
-import { adminGuard, advanceTime, arrive, deliver, dispatch, listPools, markMissing, seedStudents } from './admin';
+import { adminGuard, advanceTime, arrive, deliver, dispatch, listPools, markMissing, seedStudents, simulatePoolSeat } from './admin';
 import { activeDrop, collectOrder } from './collect';
 import { PoolError } from './errors';
 import { podOfferForUser } from '../pod/assistant';
@@ -52,6 +52,9 @@ export function registerPoolRoutes(app: FastifyInstance, gateway: LlmGateway): v
     const pool = await poolSnapshot(app.db, Id.parse(req.params).id, req.userId!);
     return pool ? { pool } : reply.code(404).send({ error: 'POOL_NOT_FOUND' });
   });
+
+  app.post('/pools/:id/simulate-seat', { preHandler: [requireAuth, rateLimit('pool-simulate-seat', 20)] }, async (req, reply) =>
+    run(reply, () => simulatePoolSeat(app.db, gateway, req.userId!, Id.parse(req.params).id)));
 
   app.get('/pools/:id/events', { preHandler: requireAuth }, async (req, reply) =>
     streamPool(app.db, req, reply, Id.parse(req.params).id));

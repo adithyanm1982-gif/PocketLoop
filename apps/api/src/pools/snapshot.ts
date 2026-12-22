@@ -1,5 +1,6 @@
 /** The only shape that leaves the API: pool totals plus the caller's own member row. */
-import { COINS_TIER_LARGE, COINS_TIER_SMALL, MIN_ORDERS } from '@pocketloop/shared';
+import { COINS_TIER_LARGE, COINS_TIER_SMALL, MAX_ORDERS, MIN_ORDERS } from '@pocketloop/shared';
+import { isMock } from '../auth/config';
 import type { Queryable } from '../db/client';
 import { simNow } from './clock';
 import { revealPickupCode } from './pickup';
@@ -18,6 +19,7 @@ export interface PoolSnapshot {
   coinPreview: { current: number; small: number; large: number };
   myMemberId: string; myMemberState: string; myQuotedPaise: number; myPickupCode: string | null;
   myFallback: string; mySoloPaise: number;
+  canAddSimulatedPeers: boolean;
   simulated: true;
 }
 
@@ -61,6 +63,7 @@ export async function poolSnapshot(db: Queryable, poolId: string, userId: string
     myPickupCode: revealPickupCode(mine.id, mine.pickup_code_hash),
     myFallback: mine.fallback,
     mySoloPaise: soloPaise(mine),
+    canAddSimulatedPeers: isMock() && pool.state === 'OPEN' && memberCount < MAX_ORDERS,
     simulated: true,
   };
 }

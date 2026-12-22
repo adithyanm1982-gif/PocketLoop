@@ -208,3 +208,16 @@ export async function seedStudents(db: Db, gateway: LlmGateway, callerId: string
   const pool = await summary(db, poolId!);
   return { pool, students, paidMemberIds: paid, neededForMin: Math.max(0, MIN_ORDERS - pool.members.filter((m) => m.state !== 'CANCELLED').length), simulated: true as const };
 }
+
+/** Adds one simulated peer to the caller's own open pool in mock mode only. */
+export async function simulatePoolSeat(db: Db, gateway: LlmGateway, callerId: string, poolId: string) {
+  if (!isMock()) throw new PoolError('SIMULATION_DISABLED', 403);
+  const membership = await activeMembership(db, callerId);
+  if (!membership || membership.pool_id !== poolId) throw new PoolError('NOT_A_MEMBER', 403);
+  const pool = await getPool(db, poolId);
+  if (!pool) throw new PoolError('POOL_NOT_FOUND', 404);
+  if (pool.state !== 'OPEN') throw new PoolError('INVALID_POOL_STATE', 409, { state: pool.state });
+  const result = await seedStudents(db, gateway, callerId, { poolId, count: 1, pay: true });
+  if (result.students.length !== 1) throw new PoolError('INVALID_POOL_STATE', 409);
+  return { pool: result.pool, neededForMin: result.neededForMin, simulated: true as const };
+}

@@ -141,6 +141,7 @@ export interface PoolSnapshot {
   mySoloPaise: number;
   myFallback: FallbackOption;
   myPickupCode: string | null;
+  canAddSimulatedPeers: boolean;
   simulated: true;
 }
 

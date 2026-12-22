@@ -1,7 +1,7 @@
 import { world, addUser, rows, RID, DOSA, type J } from './helpers';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addMinutesIso, nowIso } from '@pocketloop/shared';
+import { addMinutesIso, MAX_ORDERS, nowIso } from '@pocketloop/shared';
 import { SwiggyError } from '../mcp/types';
 import type { LlmGateway } from '../pools/cart';
 import { confirmSolo, payMember } from '../pools/payment';
@@ -91,6 +91,44 @@ test('an order cannot be marked missing while the pool is still PAYING', async (
   assert.equal(r.status, 409);
   assert.equal(r.body.error, 'INVALID_POOL_STATE');
   await w.close();
+});
+
+test("Pool page simulator adds mock seats only to the caller's open pool and stops at capacity", async () => {
+  const previousMode = process.env.SWIGGY_MODE;
+  const w = await world(2);
+  try {
+    const joined = await join(w, w.gw, 'u1');
+    assert.equal(joined.snapshot.canAddSimulatedPeers, true);
+
+    const stranger = await w.http('POST', `/pools/${joined.poolId}/simulate-seat`, 'u2', {});
+    assert.equal(stranger.status, 403);
+    assert.equal(stranger.body.error, 'NOT_A_MEMBER');
+
+    process.env.SWIGGY_MODE = 'live';
+    const liveSnapshot = await w.http('GET', `/pools/${joined.poolId}`, 'u1');
+    assert.equal(liveSnapshot.body.pool.canAddSimulatedPeers, false);
+    const disabled = await w.http('POST', `/pools/${joined.poolId}/simulate-seat`, 'u1', {});
+    assert.equal(disabled.status, 403);
+    assert.equal(disabled.body.error, 'SIMULATION_DISABLED');
+
+    process.env.SWIGGY_MODE = 'mock';
+    let result = await w.http('POST', `/pools/${joined.poolId}/simulate-seat`, 'u1', {});
+    assert.equal(result.status, 200);
+    assert.equal('students' in result.body, false);
+    assert.equal(result.body.pool.members.length, 2);
+
+    for (let count = 2; count < MAX_ORDERS; count++) {
+      result = await w.http('POST', `/pools/${joined.poolId}/simulate-seat`, 'u1', {});
+      assert.equal(result.status, 200);
+    }
+    assert.equal(result.body.pool.members.length, MAX_ORDERS);
+    const fullSnapshot = await w.http('GET', `/pools/${joined.poolId}`, 'u1');
+    assert.equal(fullSnapshot.body.pool.canAddSimulatedPeers, false);
+  } finally {
+    if (previousMode === undefined) delete process.env.SWIGGY_MODE;
+    else process.env.SWIGGY_MODE = previousMode;
+    await w.close();
+  }
 });
 
 test('HH:MM closing times are read on the right day around midnight', async () => {
