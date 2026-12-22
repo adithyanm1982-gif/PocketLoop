@@ -1,33 +1,51 @@
 'use client';
+import Link from 'next/link';
 import { useScreenContext } from '@/components/AssistantPageContext';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { MIN_BILL_PAISE, TABLE_CAP } from '@pocketloop/shared';
 import { AttributionBadge } from '@/components/AttributionBadge';
 import { ConsentBanner } from '@/components/ConsentBanner';
 import { DishThumbnail } from '@/components/DishThumbnail';
+import { Photo } from '@/components/food/Photo';
+import { Icon } from '@/components/Icon';
 import { useMe } from '@/components/MeProvider';
-import { SimulatedBadge } from '@/components/SimulatedBadge';
 import { apiFetch, errorMessage, formatInr, rupeesToPaise } from '@/lib/api';
 import { fetchCatalogDineout, type DineoutVenue } from '@/lib/catalog-api';
 import { SwiggyButton } from '@/components/swiggy-ui/SwiggyButton';
 import type { BookingDto, BookResponse, CrewResponse, CrewsResponse, CrewSummary, DineoutRestaurant, DineoutSearchResponse, DineoutSlot, DineoutSlotsResponse, WalletDto } from '@/lib/types';
 
-const GEO = { latitude: 13.0004, longitude: 80.2002 }; // demo campus (fixtures)
+const GEO = { latitude: 13.0004, longitude: 80.2002 }; // Campus reference coordinates.
 const card = 'sg-card space-y-2 p-4';
 const input = 'sg-num min-h-[44px] w-full rounded-xl border border-[#E9E9EB] bg-white px-3 py-2 text-[16px] text-[var(--text-primary)] transition-shadow focus:border-[#FF5A00] focus:[box-shadow:var(--sg-ring-orange)]';
 const darkInput = 'min-h-[44px] w-full min-w-0 rounded-xl border border-[#E9E9EB] bg-white px-3 py-2 text-[16px] uppercase tracking-widest text-[var(--text-primary)] placeholder:normal-case placeholder:tracking-normal placeholder:text-[#767985] focus:border-[#FF5A00] focus:[box-shadow:var(--sg-ring-orange)]';
 const primary = 'w-full !rounded-xl';
 const secondary = 'w-full !rounded-xl';
 
-type DiningSpot = { name: string; diningType: string; address: string; ambience: string; offer: string };
+type DiningSpot = {
+  venueId: string;
+  name: string;
+  imageName: string;
+  diningType: string;
+  address: string;
+  tags: string[];
+  offer: string;
+  avgBillForGroup4INR?: number;
+};
 const directoryText = (value: unknown, limit: number) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
 function diningSpot(venue: DineoutVenue): DiningSpot {
+  const name = directoryText(venue.name, 80);
+  const dishName = Array.isArray(venue.signatureGroupDishes) && venue.signatureGroupDishes[0]?.name
+    ? directoryText(venue.signatureGroupDishes[0].name, 80)
+    : '';
   return {
-    name: directoryText(venue.name, 80),
+    venueId: directoryText(venue.venueId, 64),
+    name,
+    imageName: dishName || name,
     diningType: directoryText(venue.diningType, 48),
     address: directoryText(venue.address, 100),
-    ambience: Array.isArray(venue.ambienceTags) ? venue.ambienceTags.slice(0, 2).map((tag) => directoryText(tag, 28)).filter(Boolean).join(' · ') : '',
+    tags: Array.isArray(venue.ambienceTags) ? venue.ambienceTags.slice(0, 3).map((tag) => directoryText(tag, 28)).filter(Boolean) : [],
     offer: directoryText(venue.studentDiscountBanner, 80),
+    avgBillForGroup4INR: typeof venue.avgBillForGroup4INR === 'number' && venue.avgBillForGroup4INR > 0 ? venue.avgBillForGroup4INR : undefined,
   };
 }
 
@@ -78,7 +96,7 @@ function Pledge({ crewId, current, available, onDone }: { crewId: string; curren
   const presets: { label: string; v: number }[] = [{ label: '0', v: 0 }, { label: '25', v: Math.min(25, max) }, { label: '50', v: Math.min(50, max) }, { label: 'Max', v: Math.min(max, TABLE_CAP) }];
   return (
     <div className="space-y-2 border-t border-dashed border-[#E9E9EB] pt-3">
-      <h2 className="flex items-center gap-2 text-sm font-semibold">Your coin pledge <SimulatedBadge /></h2>
+      <h2 className="text-sm font-semibold">Your coin pledge</h2>
       <p className="sg-num text-xs text-[#686B78]">{max} available · {current} pledged</p>
       <div className="grid grid-cols-4 gap-2" role="group" aria-label="Pledge presets">
         {presets.map((p) => (
@@ -133,13 +151,12 @@ function Booking({ booking: b, reserved, onDone }: { booking: BookingDto; reserv
       <h3 className="font-semibold">{b.slot.restaurantName}</h3>
       <p className="text-sm">{new Date(b.slot.reservationTime).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })} IST · {b.slot.guestCount} guests</p>
       <p className="break-all text-xs text-[#686B78]">{b.status} · Ref {b.swiggyOrderId ?? b.id}</p>
-      <p className="sg-num flex items-center gap-2 text-sm font-bold text-[#0F7A55]">{reserved} coins RESERVED <SimulatedBadge /></p>
+      <p className="sg-num text-sm font-bold text-[#0F7A55]">{reserved} coins RESERVED</p>
       {b.status === 'UNCONFIRMED' && <p role="alert" className="rounded-lg bg-amber-50 p-2 text-sm text-[#8A5300]">We could not confirm this booking. Check your Swiggy app before retrying.</p>}
       <label className="flex items-center gap-2 text-xs">Bill ₹<input inputMode="decimal" value={bill} onChange={(e) => setBill(e.target.value)} className={input} /></label>
       {short && <p role="alert" className="text-sm text-[#8A5300]">A minimum ₹1,000 Dineout bill is required to redeem reserved coins.</p>}
       <div className="flex flex-wrap items-center gap-2">
-        <SwiggyButton type="button" variant="secondary" size="compact" className={`${secondary} !w-auto min-h-[44px]`} disabled={act.busy || paise === null || short} onClick={() => post('settle', { billPaise: paise })}>Simulator: Settle Weekend Bill</SwiggyButton>
-        <SimulatedBadge />
+        <SwiggyButton type="button" variant="secondary" size="compact" className={`${secondary} !w-auto min-h-[44px]`} disabled={act.busy || paise === null || short} onClick={() => post('settle', { billPaise: paise })}>Settle Weekend Bill</SwiggyButton>
         <SwiggyButton type="button" variant="ghost" size="touch" className="!rounded-xl border border-[#E9E9EB] bg-white !text-[#686B78] hover:!bg-[#F7F7F8]" disabled={act.busy} onClick={() => post('cancel')}>Mark Cancelled</SwiggyButton>
       </div>
       {act.alert}
@@ -264,7 +281,7 @@ function Dineout({ summary, onBooked }: { summary: CrewSummary; onBooked: () => 
             </div>
             <AttributionBadge provider="dineout" />
             {slot.quietHourRationale && <p className="rounded-xl bg-[#E8F7F0] p-2 text-xs text-[#0F7A55]">{slot.quietHourRationale}</p>}
-            <p className="sg-num flex items-center gap-2 text-sm font-bold text-[#0F7A55]">{coins} coins to reserve (max {TABLE_CAP}) <SimulatedBadge /></p>
+            <p className="sg-num text-sm font-bold text-[#0F7A55]">{coins} coins to reserve (max {TABLE_CAP})</p>
             {act.alert}
             <SwiggyButton type="button" size="touch" className={`${primary} min-h-[48px]`} disabled={act.busy} onClick={book}>{act.busy ? 'Booking…' : 'Confirm Table Booking'}</SwiggyButton>
             <SwiggyButton type="button" variant="secondary" size="touch" onClick={() => setSlot(null)} className={secondary}>Close</SwiggyButton>
@@ -290,7 +307,7 @@ export default function CrewPage() {
     void fetchCatalogDineout({ limit: 6 }).then((result) => {
       if (cancelled || !Array.isArray(result.venues)) return;
       setDirectory(result.venues.slice(0, 6).filter((venue) => venue && typeof venue === 'object').map(diningSpot).filter((spot) => spot.name));
-    }).catch(() => { /* Optional sample directory: keep the existing crew UI on failure. */ });
+    }).catch(() => { /* Keep the crew page usable if the optional directory is unavailable. */ });
     return () => { cancelled = true; };
   }, []);
 
@@ -318,7 +335,7 @@ export default function CrewPage() {
       <header className="sg-card sg-stagger-1 space-y-2 border-[#0F7A55]/20 bg-gradient-to-br from-[#E8F7F0] to-white p-5">
         <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#0F7A55]">Swiggy Dineout</p>
         <h1 className="sg-heading text-2xl">Drop Crew</h1>
-        <div className="flex flex-wrap items-center gap-2"><AttributionBadge provider="dineout" /><SimulatedBadge /></div>
+        <AttributionBadge provider="dineout" />
         <div className="flex flex-wrap items-center gap-2" aria-label="Your consents">
           <span className={`inline-flex min-h-[28px] items-center rounded-full border px-2.5 text-[11px] font-bold ${me?.crewConsent ? 'border-[#0F7A55]/30 bg-[#E8F7F0] text-[#0F7A55]' : 'border-[#E9E9EB] bg-[#F7F7F8] text-[#686B78]'}`}>Crew &amp; Dineout consent · {me?.crewConsent ? 'On' : 'Off'}</span>
           <span className={`inline-flex min-h-[28px] items-center rounded-full border px-2.5 text-[11px] font-bold ${me?.poolConsent ? 'border-[#0F7A55]/30 bg-[#E8F7F0] text-[#0F7A55]' : 'border-[#E9E9EB] bg-[#F7F7F8] text-[#686B78]'}`}>Pool matching · {me?.poolConsent ? 'On' : 'Off'}</span>
@@ -354,20 +371,59 @@ export default function CrewPage() {
         )}
       </header>
       {directory.length > 0 && (
-        <section aria-labelledby="campus-dining-title" className="mx-auto w-full max-w-[430px] space-y-2">
-          <h2 id="campus-dining-title" className="sg-heading text-base">Campus dining spots</h2>
-          <p className="text-xs text-[#686B78]">Sample directory info · Not booking results. Offers are sample labels; confirm terms with the venue.</p>
-          <ul className="divide-y divide-[#E9E9EB]">
+        <section aria-labelledby="campus-dining-title" className="w-full space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="campus-dining-title" className="sg-heading text-lg">Campus dining spots</h2>
+            <p className="text-xs text-[#686B78]">Browse dining spots and offers</p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {directory.map((spot, index) => (
-              <li key={index} className="min-w-0 space-y-1 py-2">
-                <h3 className="break-words text-sm font-bold text-[var(--text-primary)]">{spot.name}</h3>
-                {spot.diningType && <p className="break-words text-xs text-[#686B78]">{spot.diningType}</p>}
-                {spot.address && <p className="break-words text-xs text-[#686B78]">{spot.address}</p>}
-                {spot.ambience && <p className="break-words text-xs text-[#686B78]">{spot.ambience}</p>}
-                {spot.offer && <p className="break-words text-xs text-[#8A5300]">Sample offer · {spot.offer}</p>}
-              </li>
+              <article key={spot.venueId || index} className="pl-card flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sw-float">
+                <div className="relative">
+                  <Photo name={spot.imageName} className="aspect-[16/10] w-full" />
+                  {spot.diningType && (
+                    <span className="pl-badge left-2.5 top-2.5">{spot.diningType}</span>
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col gap-2.5 p-4">
+                  <div>
+                    <h3 className="line-clamp-1 font-display text-base font-extrabold text-[var(--text-primary)]">{spot.name}</h3>
+                    {spot.address && (
+                      <p className="mt-0.5 flex items-start gap-1 text-xs text-[#686B78]">
+                        <Icon name="pin" className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                        <span className="line-clamp-2">{spot.address}</span>
+                      </p>
+                    )}
+                  </div>
+                  {spot.tags.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {spot.tags.map((tag) => (
+                        <span key={tag} className="rounded-full bg-peach-100 px-2.5 py-0.5 text-[11px] font-bold text-cocoa-soft">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {spot.offer && (
+                    <div className="rounded-xl border border-peach-200 bg-peach-50 px-3 py-2 text-xs font-semibold text-[#8A5300]">
+                      <span className="font-extrabold text-[#FF5A00]">Offer · </span>{spot.offer}
+                    </div>
+                  )}
+                  <div className="mt-auto flex items-center justify-between gap-2 border-t border-[#E9E9EB] pt-2.5 text-xs text-[#686B78]">
+                    <span className="sg-num font-semibold">
+                      Min. bill ₹{Math.round(MIN_BILL_PAISE / 100)}
+                      {spot.avgBillForGroup4INR ? ` · ~₹${spot.avgBillForGroup4INR} for 4` : ''}
+                    </span>
+                    {spot.venueId && (
+                      <Link href={`/menu/${spot.venueId}`} className="inline-flex min-h-[36px] items-center rounded-full bg-[#FF5A00] px-3.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#FF6A00]">
+                        View menu
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </article>
             ))}
-          </ul>
+          </div>
         </section>
       )}
       {error && <p role="alert" className="text-sm text-red-700">{error} <SwiggyButton type="button" variant="secondary" size="compact" className={`${secondary} min-h-[44px]`} onClick={() => void refresh()}>Retry</SwiggyButton></p>}

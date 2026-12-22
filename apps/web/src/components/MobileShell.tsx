@@ -4,8 +4,6 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useMe } from './MeProvider';
 import { GlobalAssistant } from './GlobalAssistant';
-import { SimulatorDrawer } from './SimulatorDrawer';
-import { ToolInspectorDrawer } from './ToolInspectorDrawer';
 import { OfflineBanner } from './swiggy-ui/OfflineBanner';
 import { Icon, type IconName } from './Icon';
 import { Photo } from './food/Photo';
@@ -14,7 +12,7 @@ const NAV: [string, string, IconName][] = [
   ['/', 'Discover', 'home'], ['/ask', 'Ask AI', 'spark'], ['/pool', 'Pool', 'pool'], ['/drop', 'Gate drop', 'scooter'], ['/wallet', 'Pocket', 'wallet'],
 ];
 const MORE: [string, string, IconName][] = [
-  ['/crew', 'Dineout', 'table'], ['/plan', 'Weekly plan', 'calendar'], ['/onboard', 'Onboarding', 'cap'], ['/shop', 'Shop console', 'store'], ['/admin', 'Demo admin', 'tools'],
+  ['/crew', 'Dineout', 'table'], ['/plan', 'Weekly plan', 'calendar'], ['/onboard', 'Onboarding', 'cap'], ['/shop', 'Shop console', 'store'], ['/admin', 'Admin', 'tools'],
 ];
 const BANNERS: Record<string, [title: string, sub: string, photoA: string, photoB: string]> = {
   '/ask': ['What are you craving?', 'Search every dish around campus', 'Chicken Dum Biryani', 'Cold Coffee'],
@@ -25,7 +23,7 @@ const BANNERS: Record<string, [title: string, sub: string, photoA: string, photo
   '/plan': ['A tasty week, planned', 'Eat well inside your budget', 'South Indian Meals', 'Veg Noodles'],
   '/onboard': ['Pull up a chair', 'Set up your campus profile', 'Idli Sambar', 'Veg Puff'],
   '/shop': ['Pod shop counter', 'Orders, stock and receiving', 'Veg Puff', 'Samosa Chaat'],
-  '/admin': ['Demo control room', 'Drive the simulation', 'Chicken Shawarma Plate', 'Gobi Manchurian'],
+  '/admin': ['Campus operations', 'Manage campus services and orders', 'Chicken Shawarma Plate', 'Gobi Manchurian'],
 };
 
 export function MobileShell({ children }: { children: ReactNode }) {
@@ -59,7 +57,6 @@ export function MobileShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-2 lg:ml-0">
-            <ToolInspectorDrawer />
             <details key={path} className="relative">
               <summary aria-label="More pages" className="grid h-11 w-11 cursor-pointer list-none place-items-center rounded-full bg-peach-100 transition hover:bg-peach-200">
                 <Icon name="menu" />
@@ -77,8 +74,6 @@ export function MobileShell({ children }: { children: ReactNode }) {
         </div>
         <div className="pl-awning absolute inset-x-0 top-full" aria-hidden="true" />
       </header>
-
-      <SimulatorDrawer />
 
       <main id="main-content" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto overflow-x-clip pb-[calc(var(--bottom-nav-h)+var(--safe-bottom)+var(--robot-fab-clearance))] pt-4">
         <div className="mx-auto max-w-[1200px] px-4">
