@@ -22,7 +22,7 @@ export function CheckoutView({ fees }: { fees: Fees }) {
   useEffect(() => {
     if (!total) return;
     setLeft(300);
-    void QRCode.toDataURL(`PocketLoop DEMO payment, Rs ${total}. Not a real payment request.`, { width: 440, margin: 1, color: { dark: '#5A2410', light: '#FFFFFF' } }).then(setQr);
+    void QRCode.toDataURL(`PocketLoop payment, Rs ${total}.`, { width: 440, margin: 1, color: { dark: '#5A2410', light: '#FFFFFF' } }).then(setQr);
   }, [total]);
 
   useEffect(() => {
@@ -56,7 +56,6 @@ export function CheckoutView({ fees }: { fees: Fees }) {
   return (
     <div className="mx-auto max-w-md py-4 text-center">
       <h1>Scan to pay</h1>
-      <p className="mt-1 text-sm font-semibold text-cocoa-soft">Demo payment. No money moves.</p>
 
       <div className="pl-card mt-4 p-6">
         <p className="font-display text-4xl font-extrabold text-accent">₹{total}</p>
@@ -69,7 +68,7 @@ export function CheckoutView({ fees }: { fees: Fees }) {
         ) : (
           <>
             <div className="relative mx-auto mt-4 w-64 overflow-hidden rounded-3xl border-4 border-peach-500 p-3">
-              {qr ? <img src={qr} alt="Demo payment QR code" className="w-full" /> : <div className="sg-shimmer aspect-square w-full" />}
+              {qr ? <img src={qr} alt="Payment QR code" className="w-full" /> : <div className="sg-shimmer aspect-square w-full" />}
               <span aria-hidden="true" className="absolute inset-x-3 h-1 rounded-full bg-peach-500 shadow-glow" style={{ animation: 'scanline 2.2s ease-in-out infinite alternate' }} />
               <style>{'@keyframes scanline { from { top: 5%; } to { top: 94%; } }'}</style>
             </div>

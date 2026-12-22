@@ -114,7 +114,6 @@ export function HomeFeed({ venues, combos }: { venues: CatalogVenue[]; combos: B
                 <Link href={pool ? '/pool' : '/ask'} className="sw-btn pl-shine">{pool ? 'Join the live pool' : 'Find a pool'}</Link>
                 <Link href="/wallet" className="sw-btn-ghost">Set weekly budget</Link>
               </div>
-              <p className="mt-4 text-xs font-semibold text-cocoa-soft">Simulated prototype. No real orders or money.</p>
             </div>
             <div>
               <RoundTable taken={Math.min(pool?.memberCount ?? 0, MAX_ORDERS)} />
@@ -220,7 +219,6 @@ export function HomeFeed({ venues, combos }: { venues: CatalogVenue[]; combos: B
               </Link>
             ))}
           </div>
-          <p className="mt-4 text-center text-[11px] text-cocoa-soft">Representative photos from Wikipedia / Wikimedia Commons.</p>
         </>
       )}
     </div>

@@ -29,7 +29,6 @@ export function WeeklyCapMeter({ cap }: { cap: WalletDto['weeklyCap'] }) {
     <section aria-label="Weekly coin cap" className="sg-root sg-card sg-stagger-4 p-4">
       <div className="flex items-center justify-between gap-2">
         <h3 className="sg-heading text-sm">Weekly coin cap</h3>
-        <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-muted)]" title="Pilot assumption, not an official Swiggy figure.">{cap.label}</span>
       </div>
       <div role="progressbar" aria-label="Coins earned this week" aria-valuemin={0} aria-valuemax={cap.cap} aria-valuenow={cap.used} className="mt-3 h-2.5 overflow-hidden rounded-full bg-[var(--bg-subtle)]">
         <div className="h-full w-full origin-left rounded-full motion-reduce:!transition-none" style={{ background: pct >= 1 ? 'var(--swiggy-orange-ink)' : 'var(--veg-green-ink)', transform: `scaleX(${pct})`, transition: `transform 700ms ${EASE}` }} />

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { SwiggyButton } from '@/components/swiggy-ui/SwiggyButton';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { AdminPodsTab } from '@/components/admin/AdminPodsTab';
-import { SimulatedBadge } from '@/components/SimulatedBadge';
 import { adminFetch, errorMessage, formatIstTime } from '@/lib/api';
 import type { AdminPool, AdminPoolsResponse, AdvanceResponse, SeedResponse } from '@/lib/types';
 
@@ -61,9 +60,7 @@ export default function AdminPage() {
   return (
     <section className="space-y-4 pt-4">
       <div className="sg-card sg-stagger-1 space-y-1 !rounded-xl !border-[#8A5300] !bg-amber-50 p-3">
-        <SimulatedBadge />
-        <h1 className="text-lg font-semibold">Admin Delivery &amp; Clock Simulator</h1>
-        <p className="text-xs">Demo controls only. No real riders, orders or money.</p>
+        <h1 className="text-lg font-semibold">Admin Delivery &amp; Clock</h1>
       </div>
       <div role="tablist" aria-label="Admin sections" className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--bg-surface-subtle)] p-1">
         {TABS.map(([id, label]) => (
@@ -80,7 +77,7 @@ export default function AdminPage() {
       {message && <p role="status" className="sg-anim-pop rounded-lg bg-[var(--swiggy-salt)] p-2 text-sm text-[var(--text-heading)]">{message}</p>}
 
       <div className={`${card} sg-stagger-2`}>
-        <h2 className="font-semibold">Simulated clock</h2>
+        <h2 className="font-semibold">Clock</h2>
         {now && <p className="text-sm tabular-nums">{new Date(now).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'medium' })} IST</p>}
         <div className="flex flex-wrap gap-1.5">{JUMPS.map(([m, label]) => <SwiggyButton variant="secondary" size="compact" key={label} type="button" className={btn} disabled={busy} onClick={() => advance(m)}>{label}</SwiggyButton>)}</div>
         <div className="flex flex-wrap gap-2">
@@ -90,7 +87,7 @@ export default function AdminPage() {
       </div>
 
       <form onSubmit={seed} className={`${card} sg-stagger-3`}>
-        <h2 className="font-semibold">Seed simulated students</h2>
+        <h2 className="font-semibold">Seed students</h2>
         <select aria-label="Campus gate" value={gate} onChange={(e) => setGate(e.target.value)} className={input}>{GATES.map((g) => <option key={g}>{g}</option>)}</select>
         <input aria-label="Restaurant ID" list="restaurants" value={restaurant} onChange={(e) => setRestaurant(e.target.value)} className={input} />
         <datalist id="restaurants">{RESTAURANTS.map((r) => <option key={r} value={r} />)}</datalist>

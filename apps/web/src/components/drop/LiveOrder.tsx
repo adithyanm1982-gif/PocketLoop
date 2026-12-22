@@ -28,7 +28,7 @@ export function LiveOrder({ order }: { order: Order }) {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h2 className="text-2xl font-extrabold">{step === 3 ? 'Your food is here' : 'Tracking your order'}</h2>
-          <p className="text-sm font-semibold text-cocoa-soft">Order {order.id}, paid ₹{order.total} (demo)</p>
+          <p className="text-sm font-semibold text-cocoa-soft">Order {order.id}, paid ₹{order.total}</p>
         </div>
         <p className="font-display text-4xl font-extrabold text-accent">{step === 3 ? 'Arrived' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`}</p>
       </div>
@@ -45,7 +45,7 @@ export function LiveOrder({ order }: { order: Order }) {
       </ol>
 
       {step < 3 ? (
-        <button type="button" onClick={() => skipAhead(order.id, 20_000)} className="sw-btn-ghost w-full">Speed up the demo by 20 seconds</button>
+        <button type="button" onClick={() => skipAhead(order.id, 20_000)} className="sw-btn-ghost w-full">Speed up by 20 seconds</button>
       ) : (
         <div className="pl-card p-5 text-center">
           <p className="text-sm font-bold">Show this pickup code to the rider</p>

@@ -79,11 +79,10 @@ export function SimulatedRouteMap({ stage, origins, gate, kind = 'food', progres
   const gateName = gate ?? 'Campus gate';
 
   return (
-    <figure className="pl-card" aria-label={`Simulated delivery map: ${STATUS[stage]}`}>
+    <figure className="pl-card" aria-label={`Delivery map: ${STATUS[stage]}`}>
       <div className="flex flex-wrap items-center justify-between gap-2 p-4">
         <div>
           <p role="status" className="font-display text-xl font-extrabold">{STATUS[stage]}</p>
-          <p className="text-xs font-semibold text-cocoa-soft">Simulated route, not live GPS</p>
         </div>
         <button type="button" aria-pressed={follow} onClick={() => setFollow(!follow)} className="pl-chip">{follow ? 'Show full route' : 'Follow rider'}</button>
       </div>

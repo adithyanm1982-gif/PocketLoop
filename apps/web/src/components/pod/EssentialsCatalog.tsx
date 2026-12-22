@@ -5,13 +5,43 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMe } from '@/components/MeProvider';
 import { formatInr } from '@/lib/api';
 import { fetchPodCatalog, fetchPods, podErrorCode, podErrorMessage, type PodCatalogResponse } from '@/lib/pod-api';
-import { PoweredByAttribution, ProductCardShell, ShimmerSkeleton, SimulatedBadge, StockPulseBadge, SwiggyButton } from '@/components/swiggy-ui';
+import { PoweredByAttribution, ProductCardShell, ShimmerSkeleton, StockPulseBadge, SwiggyButton } from '@/components/swiggy-ui';
 import { AddStepper } from './AddStepper';
 import { PodCartBar } from './PodCartBar';
 import { PodCartSheet } from './PodCartSheet';
 import { CATEGORIES, CATEGORY_EMOJI, cartTotals, type CartLine, type PodCart } from './podCart';
 
 type Load = { kind: 'loading' } | { kind: 'empty' } | { kind: 'unavailable' } | { kind: 'error'; message: string } | { kind: 'ready'; data: PodCatalogResponse };
+
+const PRODUCT_IMAGES: Record<string, string> = {
+  sku_noodles_4pk: '/food/veg-noodles.jpg',
+  sku_cup_noodles: '/food/cup-noodles-masala.jpg',
+  sku_poha_cup: '/food/essentials-poha.jpg',
+  sku_chips: '/food/essentials-potato-chips.jpg',
+  sku_biscuits: '/food/butter-cookies.jpg',
+  sku_chikki: '/food/peanut-chikki-pack-of-4.jpg',
+  sku_cold_coffee: '/food/cold-coffee.jpg',
+  sku_energy_drink: '/food/essentials-energy-drink.jpg',
+  sku_water_1l: '/food/essentials-bottled-water.jpg',
+  sku_shampoo: '/food/essentials-shampoo-sachets.jpg',
+  sku_toothpaste: '/food/essentials-toothpaste.jpg',
+  sku_gel_pens: '/food/essentials-gel-pens.jpg',
+  sku_highlighters: '/food/essentials-highlighters.jpg',
+  sku_desk_lamp: '/food/essentials-desk-lamp.jpg',
+  sku_notebook: '/food/essentials-notebook.jpg',
+};
+
+function ProductImage({ skuId, category }: { skuId: string; category: string }) {
+  const [failed, setFailed] = useState(false);
+  const image = PRODUCT_IMAGES[skuId];
+
+  return (
+    <div className="relative flex h-full w-full items-center justify-center bg-[var(--instamart-blue-tint)] text-5xl">
+      <span aria-hidden="true">{CATEGORY_EMOJI[category] ?? '🛍️'}</span>
+      {image && !failed && <img src={image} alt="" aria-hidden="true" loading="lazy" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" />}
+    </div>
+  );
+}
 
 function StateCard({ emoji, title, body, action }: { emoji: string; title: string; body: string; action?: { label: string; onClick: () => void } }) {
   return (
@@ -97,8 +127,7 @@ export function EssentialsCatalog() {
     <div className="space-y-3">
       <div className="sg-root sg-card sg-stagger-1 !bg-[var(--instamart-blue-tint)] p-3">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="sg-heading min-w-0 flex-1 truncate text-sm">{pod.shop_name}</p>
-          <SimulatedBadge />
+          <p className="sg-heading min-w-0 flex-1 truncate text-sm">{pod.shop_name.replace(/\s*\(simulated\)/gi, '')}</p>
         </div>
         <FulfilmentBadge fulfilment={load.kind === 'ready' ? load.data.fulfilment : undefined} />
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -129,7 +158,7 @@ export function EssentialsCatalog() {
               <li key={it.sku_id} className={`sg-stagger-${Math.min(visible.indexOf(it), 5) + 1} min-w-0`}>
                 <ProductCardShell
                   className="h-full" dimmed={out} title={it.name} price={formatInr(it.price_paise)}
-                  image={<div className="flex h-full w-full items-center justify-center bg-[var(--instamart-blue-tint)] text-5xl" aria-hidden="true">{CATEGORY_EMOJI[it.category] ?? '🛍️'}</div>}
+                  image={<ProductImage skuId={it.sku_id} category={it.category} />}
                   badge={out
                     ? <span className="inline-flex rounded-full bg-white/95 px-2 py-1 text-xs font-bold text-[var(--text-muted)] shadow-sm">Out of stock</span>
                     : it.low_stock ? <span className="inline-flex rounded-full bg-white/95 px-2 py-1 shadow-sm"><StockPulseBadge state="LOW" label={`Low stock · ${it.on_hand} left`} /></span> : undefined}

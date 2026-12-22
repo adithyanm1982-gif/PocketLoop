@@ -26,7 +26,7 @@ export default function UiPreview() {
       <div className="flex items-center gap-2"><CoinPreviewPill coins={coins} />
         <SwiggyButton variant="ghost" onClick={() => setCoins((c) => (c % 10) + 1)}>+1</SwiggyButton></div>
       <div className="grid grid-cols-2 gap-3">
-        <ProductCardShell title="Sample item" subtitle="500 g" price="₹49" badge={<StockPulseBadge state="LOW" />} image={<div className="h-full w-full bg-sg-im-tint" />} />
+        <ProductCardShell title="Catalog item" subtitle="500 g" price="₹49" badge={<StockPulseBadge state="LOW" />} image={<div className="h-full w-full bg-sg-im-tint" />} />
         <ShimmerSkeleton />
       </div>
       <ShimmerSkeleton variant="row" />

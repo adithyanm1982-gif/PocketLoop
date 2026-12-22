@@ -136,7 +136,7 @@ function DemoJoin({ snap, refresh }: { snap: PoolSnapshot; refresh: () => unknow
     <div className="space-y-1">
       <div className="flex items-center justify-center gap-2">
         <button type="button" disabled={busy} onClick={() => void add()} className="sg-press inline-flex min-h-[44px] items-center rounded-full border border-dashed border-[#FF5200] bg-[#FFF3ED] px-4 text-[11px] font-bold text-swiggy-orange-dark disabled:opacity-50">
-          {busy ? 'Adding…' : 'Demo: +1 Peer Join'}
+          {busy ? 'Adding…' : '+1 Peer Join'}
         </button>
         <SimulatedBadge />
       </div>
@@ -304,7 +304,7 @@ function PoolView({ snap, receivedAt, label, refresh, onDone, onUnorderable }: V
     return (
       <Notice tone="green" title="Solo order confirmed">
         {header}
-        <p className="text-sm">Total {formatInr(snap.myQuotedPaise)}. No real order was placed.</p>
+        <p className="text-sm">Order total: {formatInr(snap.myQuotedPaise)}.</p>
         <SimulatedBadge />
         <Link href="/ask" onClick={onDone} className={secondary}>Back to Ask</Link>
       </Notice>
@@ -465,7 +465,6 @@ function PoolingPreview({ data }: { data: PoolingPreviewData }) {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h2 id="pooling-preview-title" className="text-sm font-extrabold text-[var(--text-primary)]">Campus clusters &amp; pool windows</h2>
-          <p className="text-[11px] text-[#686B78]">Sample schedule and cluster info, not live pools.</p>
         </div>
         <SimulatedBadge />
       </div>
@@ -493,7 +492,7 @@ function PoolingPreview({ data }: { data: PoolingPreviewData }) {
 
       {data.windows.length > 0 && (
         <div>
-          <h3 className="text-[11px] font-bold uppercase tracking-wide text-[#686B78]">Sample pool windows</h3>
+          <h3 className="text-[11px] font-bold uppercase tracking-wide text-[#686B78]">Pool windows</h3>
           <ul id="pooling-preview-windows" className="divide-y divide-[#E9E9EB]">
             {windows.map((w, i) => (
               <li key={i} className="flex items-start justify-between gap-3 py-2">
@@ -514,7 +513,7 @@ function PoolingPreview({ data }: { data: PoolingPreviewData }) {
           </ul>
           {data.windows.length > PREVIEW_WINDOWS && (
             <SwiggyButton type="button" variant="ghost" size="compact" aria-expanded={showAll} aria-controls="pooling-preview-windows" onClick={() => setShowAll((v) => !v)} className="mt-1 -ml-3">
-              {showAll ? 'Show fewer' : `Show all ${data.windows.length} sample windows`}
+              {showAll ? 'Show fewer' : `Show all ${data.windows.length} windows`}
             </SwiggyButton>
           )}
         </div>

@@ -76,9 +76,9 @@ export function adminPodErrorMessage(e: unknown, action?: 'handoff' | 'deliver' 
     case 'UNKNOWN_SKU': return `Unknown SKU${Array.isArray(b.skuIds) && b.skuIds.length ? `: ${b.skuIds.join(', ')}` : ''}. Leave the SKU blank to use the first one in stock.`;
     case 'NO_STOCK': return 'This pod has no stock to remove. Seed pods or receive stock in /shop first.';
     case 'VALIDATION_ERROR': return 'Those values look invalid. Check the numbers and try again.';
-    case 'ADMIN_ONLY': return 'Pod admin controls are only open to the demo admin.';
-    case 'AUTH_REQUIRED': case 'REAUTH_REQUIRED': case 'HTTP_401': return 'Sign in as the demo admin to use these controls.';
-    case 'HTTP_403': return 'Pod admin controls are only open to the demo admin.';
+    case 'ADMIN_ONLY': return 'Pod admin controls are only open to the admin.';
+    case 'AUTH_REQUIRED': case 'REAUTH_REQUIRED': case 'HTTP_401': return 'Sign in as the admin to use these controls.';
+    case 'HTTP_403': return 'Pod admin controls are only open to the admin.';
     default: return e.message;
   }
 }

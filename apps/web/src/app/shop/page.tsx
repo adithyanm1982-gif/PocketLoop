@@ -1,7 +1,6 @@
 'use client';
 import { StockAlerts } from '@/components/shop/StockAlerts';
 import { useCallback, useEffect, useState } from 'react';
-import { SimulatedBadge } from '@/components/swiggy-ui';
 import { Empty, OrderQueue } from '@/components/shop/OrderQueue';
 import { ReceiveStockPanel } from '@/components/shop/ReceiveStockPanel';
 import { AuditPanel } from '@/components/shop/AuditPanel';
@@ -38,7 +37,6 @@ export default function ShopPage() {
       <header className="sg-sticky-header z-section-header space-y-2 px-3 pb-0 pt-3">
         <div className="flex items-center gap-2">
           <span className="inline-flex min-h-[32px] min-w-0 items-center truncate rounded-full bg-[var(--instamart-blue-tint)] px-3 text-xs font-extrabold text-[var(--instamart-blue)]">Essentials Pod Console</span>
-          <SimulatedBadge className="shrink-0" />
           <button type="button" onClick={() => setRefreshKey((k) => k + 1)} aria-label="Refresh orders" className="sg-press ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-default)] bg-white text-[var(--text-heading)]">
             <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" className={loading ? 'sg-spin' : ''}><path d="M20 12a8 8 0 11-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
@@ -48,7 +46,7 @@ export default function ShopPage() {
           <label className="block">
             <span className="sr-only">Partner pod</span>
             <select value={podId} onChange={(e) => setPodId(e.target.value)} className="sg-root min-h-[44px] w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface-subtle)] px-3 text-sm font-bold text-[var(--text-heading)]">
-              {pods.map((p) => <option key={p.id} value={p.id}>{p.shop_name} · {p.gate}{p.status === 'PAUSED' ? ' (paused)' : ''}</option>)}
+              {pods.map((p) => <option key={p.id} value={p.id}>{p.shop_name.replace(/\s*\(simulated\)/gi, '')} · {p.gate}{p.status === 'PAUSED' ? ' (paused)' : ''}</option>)}
             </select>
           </label>
         )}
@@ -69,7 +67,7 @@ export default function ShopPage() {
         {tab === 'orders' && (pods === null
           ? <div className="space-y-3" aria-busy="true" aria-label="Loading pods"><div className="sg-shimmer sg-stagger-1 h-28 w-full rounded-xl" /><div className="sg-shimmer sg-stagger-2 h-28 w-full rounded-xl" /></div>
           : !podId
-            ? <Empty title="No pods available" body={podError || 'There is no Essentials Pod to run yet. Seed the demo data and refresh.'} />
+            ? <Empty title="No pods available" body={podError || 'There is no Essentials Pod to run yet. Seed the data and refresh.'} />
             : <OrderQueue podId={podId} refreshKey={refreshKey} onLoadingChange={onLoadingChange} />)}
         {tab === 'receive' && (podId ? <ReceiveStockPanel key={podId} podId={podId} /> : <Empty title="No pod selected" body="Pick a pod to receive stock." />)}
         {tab === 'audit' && (podId ? <AuditPanel key={podId} podId={podId} onPodPaused={() => void loadPods()} /> : <Empty title="No pod selected" body="Pick a pod to audit." />)}

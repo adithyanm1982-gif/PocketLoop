@@ -366,11 +366,10 @@ export default function WalletPage() {
         <CoinsSection wallet={wallet.data} error={wallet.error} retry={() => void wallet.load()} onNoticeDismissed={(id) => wallet.setData((w) => (w ? { ...w, expiryNotices: w.expiryNotices.filter((n) => n.id !== id) } : w))} />
       </div>
       {(sampleTemplates.length > 0 || sampleOffers.length > 0) && (
-        <aside aria-label="Catalog samples" className="min-w-0 space-y-5 px-4 py-3">
-          <p className="text-xs text-swiggy-muted">For inspiration only — not live redemptions or guaranteed discounts.</p>
+        <aside aria-label="Budget templates and campus offers" className="min-w-0 space-y-5 px-4 py-3">
           {sampleTemplates.length > 0 && (
-            <section aria-labelledby="sample-budgets-h">
-              <h2 id="sample-budgets-h" className="text-sm font-extrabold">Sample budget templates</h2>
+            <section aria-labelledby="budget-templates-h">
+              <h2 id="budget-templates-h" className="text-sm font-extrabold">Budget templates</h2>
               <ul className="mt-2 divide-y divide-black/10">
                 {sampleTemplates.map((t, index) => (
                   <li key={index} className="min-w-0 space-y-1 py-3 [overflow-wrap:anywhere]">
@@ -379,15 +378,14 @@ export default function WalletPage() {
                       {t.total && <span className="text-sm font-bold tabular-nums">{t.total} / week</span>}
                     </div>
                     {t.split && <p className="text-xs tabular-nums text-swiggy-ink">{t.split}</p>}
-                    {t.notes && <p className="text-xs text-swiggy-muted">{t.notes}</p>}
                   </li>
                 ))}
               </ul>
             </section>
           )}
           {sampleOffers.length > 0 && (
-            <section aria-labelledby="sample-offers-h">
-              <h2 id="sample-offers-h" className="text-sm font-extrabold">Sample campus offers</h2>
+            <section aria-labelledby="campus-offers-h">
+              <h2 id="campus-offers-h" className="text-sm font-extrabold">Campus offers</h2>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {sampleOffers.map((offer, index) => (
                   <li key={index} className="min-w-0 max-w-full rounded-xl bg-swiggy-orange-soft px-3 py-2 [overflow-wrap:anywhere]">

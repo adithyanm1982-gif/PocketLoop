@@ -411,7 +411,7 @@ export function StudentAssistant({ currentSection, onState }: {
               <button
                 type="button"
                 onClick={() => {
-                  setSoloNotice(`Simulated solo order preview for ${orderChoice.name} (${formatInr(orderChoice.soloTotalPaise)}). No real Swiggy order was placed.`);
+                  setSoloNotice(`Solo order preview for ${orderChoice.name} (${formatInr(orderChoice.soloTotalPaise)}).`);
                   setOrderChoice(null);
                 }}
                 className={ACTION}
@@ -457,7 +457,6 @@ export function StudentAssistant({ currentSection, onState }: {
           />
           <button type="submit" aria-label="Send" disabled={loading || !input.trim()} className="h-10 w-10 shrink-0 rounded-full bg-[var(--swiggy-orange-ink)] text-lg font-bold text-white disabled:opacity-35">↑</button>
         </form>
-        <p className="mt-1 flex items-center justify-center gap-2 text-[11px] text-[var(--text-subtle)]">Orders are simulated <SimulatedBadge /></p>
       </div>
 
       {joinTarget && <JoinPoolSheet option={joinTarget} needsConsent={false} onClose={() => setJoinTarget(null)} />}
@@ -532,8 +531,8 @@ function ResultCard({ intent, result, onSelectOption, onOpenById, onBookDineout 
   }
 
   if ((intent === 'DINEOUT_BOOKING' || intent === 'COIN_REDEEM') && result.booking) {
-    const b = result.booking as { id: string; status: string; simulated?: boolean };
-    return <div className={CARD}><p className="font-extrabold text-[var(--veg-green-ink)]">Dineout booking {b.status}</p><p className="mt-1">Booking ID: {b.id} {b.simulated ? '(Simulated)' : ''}</p></div>;
+    const b = result.booking as { id: string; status: string };
+    return <div className={CARD}><p className="font-extrabold text-[var(--veg-green-ink)]">Dineout booking {b.status}</p><p className="mt-1">Booking ID: {b.id}</p></div>;
   }
 
   if ((intent === 'COMPARE_RESULTS' || intent === 'SELECT_ITEM' || intent === 'OPEN_POOL_PANEL') && result.selectedOption) {

@@ -138,9 +138,7 @@ export function LiveTrackMap({ stage, stops, gate, progress }: { stage: RouteSta
     <figure className="overflow-hidden rounded-[24px] border border-peach-200 bg-white shadow-sw-float" aria-label={`Delivery map: ${STATUS[stage]}`}>
       <div className="p-4">
         <p role="status" className="font-display text-xl font-extrabold">{STATUS[stage]}</p>
-        <p className="text-xs font-semibold text-cocoa-soft">
-          {stage === 'on_the_way' && road ? `Now on ${road}` : 'Poonamallee–Thandalam corridor'} · Simulated rider, not live GPS
-        </p>
+        <p className="text-xs font-semibold text-cocoa-soft">{stage === 'on_the_way' && road ? `Now on ${road}` : 'Poonamallee–Thandalam corridor'}</p>
       </div>
       <div ref={box} className="isolate h-[60vh] min-h-[360px] w-full" />
       {route && (

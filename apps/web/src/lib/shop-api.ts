@@ -130,13 +130,13 @@ export function shopErrorMessage(e: unknown): string {
     }
     case 'DUPLICATE_SKU': return 'Each SKU can only be counted once per audit.';
     case 'POD_NOT_FOUND': return 'This pod isn’t available right now. Pick another pod.';
-    case 'ADMIN_ONLY': return 'The shop console is only open to the demo admin or staff. Enter a staff token above.';
-    case 'AUTH_REQUIRED': case 'REAUTH_REQUIRED': return 'Sign in as the demo admin to use the shop console.';
+    case 'ADMIN_ONLY': return 'The shop console is only open to the admin or staff. Enter a staff token above.';
+    case 'AUTH_REQUIRED': case 'REAUTH_REQUIRED': return 'Sign in as the admin to use the shop console.';
     default: return e.message;
   }
 }
 
-/** True for the 401/403 "not signed in as demo admin" case, so the UI can show a calm access message. */
+/** True for the 401/403 access-denied case, so the UI can show a calm access message. */
 export const isShopAccessError = (e: unknown): boolean => e instanceof ApiClientError && (e.status === 401 || e.status === 403);
 /** Rejected scans (shake + red inline message, state unchanged). */
 export const isScanRejection = (e: unknown): boolean => e instanceof ApiClientError && e.status === 400 && (e.code === 'UNKNOWN_ITEM' || e.code === 'ALREADY_SCANNED');

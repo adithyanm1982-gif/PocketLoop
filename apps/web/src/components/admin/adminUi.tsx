@@ -5,10 +5,8 @@ export const field = 'sg-root min-h-[44px] min-w-0 w-full rounded-lg border bord
 export const sectionCard = 'sg-root sg-card space-y-3 !rounded-xl p-3';
 export const outlineBtn = 'sg-root sg-press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border bg-white px-4 text-sm font-bold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50';
 
-/** Micro-badge on every metric: Simulated = blue/grey pill, Assumption = amber pill. Text colours are AA on their fills. */
-export function LabelPill({ label }: { label: MetricLabel }) {
-  const cls = label === 'Assumption' ? 'bg-[#FFF4D6] text-[#8A5A00]' : 'bg-[var(--instamart-blue-tint)] text-[var(--instamart-blue)]';
-  return <span title={label === 'Assumption' ? 'Pilot assumption - not an official Swiggy figure.' : 'Computed from simulated demo data.'} className={`sg-root inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${cls}`}>{label}</span>;
+export function LabelPill(_props: { label: MetricLabel }) {
+  return null;
 }
 
 export interface Msg { ok: boolean; text: string; n: number }

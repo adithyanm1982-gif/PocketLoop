@@ -78,7 +78,7 @@ function Metrics({ d, pods }: { d: PodMetricsResponse; pods: PodDto[] }) {
       </Card>
 
       <Card title="Avg Pick Time" label={d.avgPickTimeSec.label}
-        foot={d.avgPickTimeSec.value === null ? 'Needs orders with picking and packed times' : `${d.avgPickTimeSec.sampleSize} order${d.avgPickTimeSec.sampleSize === 1 ? '' : 's'} sampled`}>
+        foot={d.avgPickTimeSec.value === null ? 'Needs orders with picking and packed times' : `Based on ${d.avgPickTimeSec.sampleSize} order${d.avgPickTimeSec.sampleSize === 1 ? '' : 's'}`}>
         {d.avgPickTimeSec.value === null ? <p className="text-lg font-extrabold text-[var(--text-muted)]">no data</p> : <Big>{secText(d.avgPickTimeSec.value)}</Big>}
       </Card>
 
@@ -109,7 +109,7 @@ function Metrics({ d, pods }: { d: PodMetricsResponse; pods: PodDto[] }) {
         )}
       </Card>
 
-      <Card title="Shop Payout (display only)" label={d.shopPayoutDisplay.label} wide foot={`Pick fee × delivered + monthly shelf fee − shrink above the ${d.assumptions.shrinkAllowancePct}% allowance. Not a real payment.`}>
+      <Card title="Shop Payout" label={d.shopPayoutDisplay.label} wide foot={`Pick fee × delivered + monthly shelf fee − shrink above the ${d.assumptions.shrinkAllowancePct}% allowance.`}>
         {d.shopPayoutDisplay.perPod.length === 0 && <p className="text-sm text-[var(--text-muted)]">No pods yet.</p>}
         <ul className="space-y-2">
           {d.shopPayoutDisplay.perPod.map((p) => (
@@ -199,7 +199,7 @@ export function PodMetricsPanel({ pods, refreshKey }: { pods: PodDto[] | null; r
 
       {error ? (
         <div role="alert" className={`${sectionCard} sg-anim-shake`}>
-          <p className="text-sm font-semibold text-[#B3261E]">{error.access ? 'Sign in as the demo admin to see metrics.' : error.text}</p>
+          <p className="text-sm font-semibold text-[#B3261E]">{error.access ? 'Sign in as the admin to see metrics.' : error.text}</p>
           {error.access && <p className="text-xs text-[var(--text-muted)]">{error.text}</p>}
           <button type="button" className={`${outlineBtn} w-full border-[var(--swiggy-orange-ink)] text-[var(--swiggy-orange-ink)]`} onClick={() => void load(applied)}>Retry</button>
         </div>

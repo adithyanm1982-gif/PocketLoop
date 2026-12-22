@@ -100,7 +100,7 @@ export default function OnboardPage() {
     if (hostel.trim().length > 40) return 'Hostel block must be 40 characters or fewer.';
     if (!gate) return 'Choose your campus gate (step 3).';
     const id = studentId.trim();
-    if (requireVerifyInput && !id) return 'Enter your campus email or roll number, or use the one-tap mock verify.';
+    if (requireVerifyInput && !id) return 'Enter your campus email or roll number, or use one-tap verification.';
     if (id && !EDU.test(id) && !ROLL.test(id)) return 'Use a campus email ending in .edu or .ac.in, or a roll number like CS24B012.';
     return null;
   }
@@ -125,7 +125,7 @@ export default function OnboardPage() {
   function verify(mock: boolean) {
     const err = validate(!mock);
     if (err) return setMsg({ kind: 'err', text: err });
-    void put(mock ? { verifyStudent: true } : { studentEmailOrRoll: studentId.trim() }, 'verify', 'Student Rewards verified (simulated).');
+    void put(mock ? { verifyStudent: true } : { studentEmailOrRoll: studentId.trim() }, 'verify', 'Student Rewards verified.');
   }
 
   function save() {
@@ -174,8 +174,8 @@ export default function OnboardPage() {
             <a href={`${API_URL}/auth/start`} className={`${btn} sg-sheen w-full bg-[var(--swiggy-orange-ink)] text-center text-white hover:bg-[#FF6A00]`}>Continue with Swiggy</a>
             {isMock && (
               <>
-                <a href={`${API_URL}/auth/start?as=student_1`} className={`${btn} w-full flex-wrap gap-2 border border-[var(--swiggy-orange)] bg-white text-center text-[var(--swiggy-orange-ink)] hover:bg-[var(--swiggy-salt)]`}>Continue as Student 1 (Demo) <SimulatedBadge label="Mock login" /></a>
-                <p className="flex flex-wrap items-center justify-center text-center text-xs text-[var(--text-muted)]">More demo students: {MOCK_STUDENTS.slice(1).map((st, i) => <a key={st} href={`${API_URL}/auth/start?as=${st}`} className="inline-flex min-h-[44px] items-center px-2 font-bold text-[var(--swiggy-orange-ink)] underline">Student {i + 2}</a>)}</p>
+                <a href={`${API_URL}/auth/start?as=student_1`} className={`${btn} w-full flex-wrap gap-2 border border-[var(--swiggy-orange)] bg-white text-center text-[var(--swiggy-orange-ink)] hover:bg-[var(--swiggy-salt)]`}>Continue as Student 1 <SimulatedBadge label="Mock login" /></a>
+                <p className="flex flex-wrap items-center justify-center text-center text-xs text-[var(--text-muted)]">More students: {MOCK_STUDENTS.slice(1).map((st, i) => <a key={st} href={`${API_URL}/auth/start?as=${st}`} className="inline-flex min-h-[44px] items-center px-2 font-bold text-[var(--swiggy-orange-ink)] underline">Student {i + 2}</a>)}</p>
               </>
             )}
           </div>
@@ -203,14 +203,14 @@ export default function OnboardPage() {
 
       <Step n={2} title="Student Rewards verification" done={!!me?.verified} badge={<SimulatedBadge />}>
         {me?.verified ? (
-          <div className="sg-anim-pop flex items-center gap-3 rounded-xl border border-[#0F7A55]/20 bg-[var(--sg-green-tint)] p-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--veg-green-ink)] font-bold text-white">✓</span><div className="min-w-0"><p className="text-sm font-extrabold text-[var(--veg-green-ink)]">Verified campus student</p><p className="text-xs text-[var(--text-muted)]">Student Rewards active (simulated).</p></div></div>
+          <div className="sg-anim-pop flex items-center gap-3 rounded-xl border border-[#0F7A55]/20 bg-[var(--sg-green-tint)] p-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--veg-green-ink)] font-bold text-white">✓</span><div className="min-w-0"><p className="text-sm font-extrabold text-[var(--veg-green-ink)]">Verified campus student</p><p className="text-xs text-[var(--text-muted)]">Student Rewards active.</p></div></div>
         ) : (
           <div className="space-y-2">
             <label className="block text-xs font-bold text-[var(--text-heading)]" htmlFor="sid">Campus email or roll number</label>
             <input id="sid" className={input} placeholder="cs24b012@smail.iitm.ac.in or CS24B012" value={studentId} onChange={(e) => setStudentId(e.target.value)} disabled={!signedIn} autoComplete="off" />
             <div className="flex gap-2">
               <button type="button" onClick={() => verify(false)} disabled={!signedIn || busy !== null} className={`${btn} flex-1 border border-[var(--swiggy-orange)] bg-white text-[var(--swiggy-orange-ink)] hover:bg-[var(--swiggy-salt)]`}>Verify</button>
-              <button type="button" onClick={() => verify(true)} disabled={!signedIn || busy !== null} className={`${btn} flex-1 bg-[var(--text-heading)] text-white hover:bg-[#1B0D0B]`}>One-tap mock verify</button>
+              <button type="button" onClick={() => verify(true)} disabled={!signedIn || busy !== null} className={`${btn} flex-1 bg-[var(--text-heading)] text-white hover:bg-[#1B0D0B]`}>One-tap verification</button>
             </div>
             <p className="text-xs text-[var(--text-muted)]">Fill in step 3 first. Nothing is sent to a real verification service.</p>
           </div>

@@ -50,7 +50,7 @@ export function aiEngineBadge(s: ToolsStatus): EngineBadge {
 /** Swiggy MCP pill: live/staging MCP vs bundled mock fixtures. */
 export function swiggyMcpBadge(s: ToolsStatus): EngineBadge {
   const mode = s.swiggyMode ?? (s.mode === 'staging' || s.mode === 'live' ? s.mode : 'mock');
-  if (mode === 'mock') return { label: 'Mock Fixtures', tone: 'neutral', detail: 'Bundled fixtures; no Swiggy network calls.' };
+  if (mode === 'mock') return { label: 'Local fixtures', tone: 'neutral', detail: 'Local reference data.' };
   return {
     label: `Live MCP (${mode})`,
     tone: s.mcpConnected ? 'good' : 'warn',
@@ -175,7 +175,7 @@ export function ToolInspectorDrawer() {
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-stone-600">Mode</span>
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wide ${mode === 'MOCK' ? 'bg-slate-200 text-slate-800' : mode === 'LIVE' ? 'bg-red-600 text-white' : 'bg-sky-100 text-sky-800'}`}>{mode}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wide ${mode === 'MOCK' ? 'bg-slate-200 text-slate-800' : mode === 'LIVE' ? 'bg-red-600 text-white' : 'bg-sky-100 text-sky-800'}`}>{mode === 'MOCK' ? 'LOCAL' : mode}</span>
                   </div>
                   <ul className="space-y-1.5">
                     <Flag name="ALLOW_REAL_ORDERS" on={status.flags.allowRealOrders} />

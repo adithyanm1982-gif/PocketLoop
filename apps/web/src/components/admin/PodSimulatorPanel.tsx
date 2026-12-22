@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { ShimmerSkeleton, SimulatedBadge, SwiggyButton } from '@/components/swiggy-ui';
+import { ShimmerSkeleton, SwiggyButton } from '@/components/swiggy-ui';
 import {
   adminPodErrorMessage, deliverPodOrder, handoffPodOrder, injectPodVariance, refundPodOrder, runExpiryNudgeNow, seedPodsAdmin,
 } from '@/lib/admin-pod-api';
@@ -40,13 +40,11 @@ export function PodSimulatorPanel({ pods, podsError, selectedPodId, onSelectPod,
   const noPods = pods !== null && pods.length === 0;
 
   return (
-    <section aria-label="Essentials Pod Simulator" className="space-y-3">
+    <section aria-label="Essentials Pod controls" className="space-y-3">
       <div className={sectionCard}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="sg-heading text-base">Essentials Pod Simulator</h2>
-          <SimulatedBadge />
+          <h2 className="sg-heading text-base">Essentials Pod</h2>
         </div>
-        <p className="text-xs text-[var(--text-muted)]">Demo controls only. No real stock, riders, orders or money move.</p>
         {pods === null && !podsError && <ShimmerSkeleton variant="line" className="h-11" />}
         {podsError && (
           <div className="space-y-2">
@@ -54,11 +52,11 @@ export function PodSimulatorPanel({ pods, podsError, selectedPodId, onSelectPod,
             <button type="button" className={`${outlineBtn} border-[var(--border-default)] text-[var(--text-heading)]`} onClick={onReloadPods}>Retry</button>
           </div>
         )}
-        {noPods && <p className="rounded-lg bg-[var(--bg-surface-subtle)] px-3 py-2 text-sm text-[var(--text-heading)]">No pods yet. Tap “Seed Pods” below to create the simulated campus pods.</p>}
+        {noPods && <p className="rounded-lg bg-[var(--bg-surface-subtle)] px-3 py-2 text-sm text-[var(--text-heading)]">No pods yet. Tap “Seed Pods” below to create campus pods.</p>}
         {!!pods?.length && (
           <label className="block space-y-1 text-xs font-bold text-[var(--text-muted)]">Pod
             <select aria-label="Pod" className={field} value={selectedPodId} onChange={(e) => onSelectPod(e.target.value)}>
-              {pods.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.status}</option>)}
+              {pods.map((p) => <option key={p.id} value={p.id}>{p.name.replace(/\s*\(simulated\)/gi, '')} · {p.status}</option>)}
             </select>
           </label>
         )}
@@ -77,7 +75,7 @@ export function PodSimulatorPanel({ pods, podsError, selectedPodId, onSelectPod,
       </div>
 
       <div className={sectionCard}>
-        <h3 className="sg-heading text-sm">2 · Order State Simulator</h3>
+        <h3 className="sg-heading text-sm">2 · Order State</h3>
         <input aria-label="Pod order ID" className={field} value={orderId} onChange={(e) => setOrderId(e.target.value)} placeholder="Paste pod order ID"
           autoCapitalize="off" autoCorrect="off" autoComplete="off" spellCheck={false} />
         <div className="grid grid-cols-3 gap-2">

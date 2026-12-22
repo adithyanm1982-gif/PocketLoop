@@ -202,7 +202,7 @@ export function PodCartSheet({ podId, lines, totals, onClose, onQty, onPaid, onS
             {step === 'quoted' && (
               <div className="flex gap-2">
                 <SwiggyButton variant="ghost" size="compact" onClick={doBackToCart} loading={busy === 'cancel'} className="!rounded-xl min-h-[44px]">Edit cart</SwiggyButton>
-                <SwiggyButton size="compact" onClick={doPay} loading={busy === 'pay'} className="!rounded-xl min-h-[44px] flex-1">Confirm &amp; Pay (Simulated)</SwiggyButton>
+                <SwiggyButton size="compact" onClick={doPay} loading={busy === 'pay'} className="!rounded-xl min-h-[44px] flex-1">Confirm &amp; Pay</SwiggyButton>
               </div>
             )}
           </footer>

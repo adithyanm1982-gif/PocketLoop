@@ -148,7 +148,7 @@ export function OrderQueue({ podId, refreshKey, onLoadingChange }: { podId: stri
     <div key={i} className="rounded-xl border border-[var(--border-default)] bg-white p-3"><div className="sg-shimmer h-4 w-1/3" /><div className="sg-shimmer mt-3 h-2 w-full" /><div className="mt-3 space-y-2"><ShimmerSkeleton variant="line" /><ShimmerSkeleton variant="line" className="w-2/3" /></div><div className="sg-shimmer mt-3 h-11 w-full" /></div>
   ))}</div>;
 
-  if (denied) return <Empty title="Demo admin access needed" body="Sign in as the demo admin (mock mode or ALLOW_DEMO_ADMIN) to see this pod’s order queue." />;
+  if (denied) return <Empty title="Admin access needed" body="Sign in with an admin account or enter a staff token to see this pod’s order queue." />;
   if (error) return <div role="alert" className="sg-anim-fade rounded-xl border border-[var(--danger-red)] bg-white p-3 text-sm font-bold text-[var(--danger-red)]">{error}</div>;
   if (!orders.length) return <Empty title="No orders to pick" body="Paid, picking and packed orders for this pod will show up here." />;
   return <ul className="space-y-3">{orders.map((o) => <OrderCard key={o.id} order={o} onUpdate={update} />)}</ul>;
