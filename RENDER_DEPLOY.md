@@ -8,7 +8,8 @@ Three resources from `render.yaml`: `pocketloop-db` (Postgres), `pocketloop-api`
 3. Note the two URLs Render assigns (`https://pocketloop-api.onrender.com`, `https://pocketloop-web.onrender.com`; yours may differ).
 4. On **pocketloop-api** set `WEB_URL` = web URL (no trailing slash) and `SWIGGY_REDIRECT_URI` = `<api url>/callback`. Leave `SWIGGY_INSTAMART_URL` empty.
 5. On **pocketloop-web** set `NEXT_PUBLIC_API_URL` = api URL. It is baked in at build, so trigger **Manual Deploy > Clear build cache & deploy**. (The build fails on Render if it is unset.)
-6. Redeploy the API, wait for `/health` to go green, open the web URL and sign in.
+6. To enable Gemini, set `GEMINI_API_KEY` in the **pocketloop-api** Environment in the Render dashboard; never put the key in Git. The Blueprint selects `gemini-3.5-flash-lite` and Vertex AI Express. For an AI Studio key, change `GEMINI_API_MODE` to `developer-api`.
+7. Redeploy the API, wait for `/health` to go green, open the web URL and sign in.
 
 ## Smoke test
 ```
@@ -23,6 +24,7 @@ Web and API are on different sites, so the session cookie must be `SameSite=None
 
 ## Demo vs live
 - **Demo (default):** keep this as a separate Render Blueprint deployment with its own API, web app and Postgres database. The API's `SWIGGY_MODE=mock` setting enables the Student 1/2/3 demo sign-in buttons on `/onboard`; all Swiggy data and money-moving actions stay simulated. Mock sign-in accepts any name, so treat the deploy as a public sandbox.
+- **AI status:** `GET /tools/status` reports the active provider without exposing credentials. With Gemini configured it should show `llmProvider: "gemini"`; after a chatbot request, `lastLlmStatus: "live"` means Gemini answered, while `"fallback"` means the rule-based response was used.
 - **Live MCP:** set `SWIGGY_MODE=staging|live`, a real 64-hex `TOKEN_ENCRYPTION_KEY` (`openssl rand -hex 32`), `SWIGGY_CLIENT_ID`, and a redirect URI registered with Swiggy. Instamart stays read-only even then; `ALLOW_REAL_ORDERS` stays `false`.
 - **Keep them separate:** do not change the live API to mock mode just to show demo sign-in. Deploy the Blueprint separately for the sandbox, then point its web app's `NEXT_PUBLIC_API_URL` at that sandbox API.
 - **Admin panel:** disabled on Render by design (`NODE_ENV=production` blocks it; `ALLOW_DEMO_ADMIN` is ignored).

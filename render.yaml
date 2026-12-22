@@ -42,6 +42,10 @@ services:
         sync: false                  # optional, read-only probe; leave EMPTY in demo. Ignored while SWIGGY_MODE=mock
       - key: GEMINI_API_KEY
         sync: false                  # optional; leave empty for the deterministic rule-based assistant
+      - key: GEMINI_API_MODE
+        value: vertex-express        # use with Vertex AI Express keys; change to developer-api for AI Studio keys
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
       - key: SHOP_STAFF_TOKEN
         sync: false                  # optional; shop staff send it as x-shop-staff-token. Unset = /shop stays 403 in production
       # Demo admin: requireAdminDemo returns 403 whenever NODE_ENV=production, and ALLOW_DEMO_ADMIN is ignored there.
