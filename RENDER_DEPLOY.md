@@ -22,8 +22,9 @@ curl -si -H "Origin: https://<web>" https://<api>/health | grep -i access-contro
 Web and API are on different sites, so the session cookie must be `SameSite=None; Secure` (`COOKIE_SAMESITE=none`) and the OAuth redirect must land on the API origin so the API sets the cookie. Browsers that block third-party cookies (Safari, Chrome incognito) can still break sign-in; the durable fix is a custom domain with both services under one parent (`app.` / `api.`), where you can drop `COOKIE_SAMESITE`. CORS allows exactly one origin: `WEB_URL`.
 
 ## Demo vs live
-- **Demo (default):** mock gateway, no Swiggy credentials, Instamart disabled. Mock sign-in accepts any name, so treat the deploy as a public sandbox.
+- **Demo (default):** keep this as a separate Render Blueprint deployment with its own API, web app and Postgres database. The API's `SWIGGY_MODE=mock` setting enables the Student 1/2/3 demo sign-in buttons on `/onboard`; all Swiggy data and money-moving actions stay simulated. Mock sign-in accepts any name, so treat the deploy as a public sandbox.
 - **Live MCP:** set `SWIGGY_MODE=staging|live`, a real 64-hex `TOKEN_ENCRYPTION_KEY` (`openssl rand -hex 32`), `SWIGGY_CLIENT_ID`, and a redirect URI registered with Swiggy. Instamart stays read-only even then; `ALLOW_REAL_ORDERS` stays `false`.
+- **Keep them separate:** do not change the live API to mock mode just to show demo sign-in. Deploy the Blueprint separately for the sandbox, then point its web app's `NEXT_PUBLIC_API_URL` at that sandbox API.
 - **Admin panel:** disabled on Render by design (`NODE_ENV=production` blocks it; `ALLOW_DEMO_ADMIN` is ignored).
 - **Shop staff (`/shop`):** optional. Set `SHOP_STAFF_TOKEN` on the API, then enter the same value in the staff-token bar on `/shop` (sent as `x-shop-staff-token`). Unset = `/shop/*` stays 403 in production.
 
