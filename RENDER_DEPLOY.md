@@ -8,7 +8,7 @@ Three resources from `render.yaml`: `pocketloop-db` (Postgres), `pocketloop-api`
 3. Note the two URLs Render assigns (`https://pocketloop-api.onrender.com`, `https://pocketloop-web.onrender.com`; yours may differ).
 4. On **pocketloop-api** set `WEB_URL` = web URL (no trailing slash) and `SWIGGY_REDIRECT_URI` = `<api url>/callback`. Leave `SWIGGY_INSTAMART_URL` empty.
 5. On **pocketloop-web** set `NEXT_PUBLIC_API_URL` = api URL. It is baked in at build, so trigger **Manual Deploy > Clear build cache & deploy**. (The build fails on Render if it is unset.)
-6. To enable Gemini, set `GEMINI_API_KEY` in the **pocketloop-api** Environment in the Render dashboard; never put the key in Git. For a Google AI Studio key, set `GEMINI_API_MODE=developer-api`; the Blueprint selects this mode and `gemini-3.5-flash-lite`. Use `vertex-express` only for a Vertex AI Express key.
+6. To enable Gemini, set `GEMINI_API_KEY` in the **pocketloop-api** Environment in the Render dashboard; never put the key in Git. The API uses the Google AI Studio Developer API with `gemini-3.5-flash-lite`.
 7. Redeploy the API, wait for `/health` to go green, open the web URL and sign in.
 
 ## Smoke test

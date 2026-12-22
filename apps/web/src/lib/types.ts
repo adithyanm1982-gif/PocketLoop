@@ -30,7 +30,7 @@ export interface ToolsStatus {
   /** AI engine diagnostics (sanitized server-side; never contains an API key). */
   llmProvider?: 'gemini' | 'openai-compatible' | 'rule-based';
   llmModel?: string | null;
-  llmEndpoint?: 'developer-api' | 'vertex-express' | null;
+  llmEndpoint?: 'developer-api' | null;
   lastLlmStatus?: 'none' | 'live' | 'fallback' | 'disabled';
   lastLlmError?: string | null;
   lastLlmAt?: string | null;

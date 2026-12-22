@@ -42,8 +42,6 @@ services:
         sync: false                  # optional, read-only probe; leave EMPTY in demo. Ignored while SWIGGY_MODE=mock
       - key: GEMINI_API_KEY
         sync: false                  # optional; leave empty for the deterministic rule-based assistant
-      - key: GEMINI_API_MODE
-        value: developer-api         # Google AI Studio API keys
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
       - key: SHOP_STAFF_TOKEN

@@ -844,7 +844,7 @@ test('Gemini LLM: minimal payload only, strict JSON, endpoint/config, graceful f
   const llm = new GeminiMealLLM({ apiKey: 'gk', fetchImpl: gem({ maxPricePaise: null, diet: null, craving: 'dosa', deliverBy: null, needsClarification: false, clarificationQuestion: null }) });
   const intent = await llm.parseIntent('veg dosa under Rs 120', { hasBudget: true });
   assert.equal(intent.maxPricePaise, 12000);
-  assert.equal(calls[0]!.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent');
+  assert.equal(calls[0]!.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
   const b0 = JSON.parse(String(calls[0]!.init.body));
   assert.deepEqual(b0.generationConfig, { responseMimeType: 'application/json', temperature: 0.1 });
   assert.ok(calls[0]!.init.signal, 'has a timeout signal');
@@ -888,9 +888,8 @@ test('LLM factory: Gemini only outside test env and with a key', () => {
 /* ------------------------------------------------------------------ patch: env loading, Gemini key routing, status */
 
 const AI_STUDIO_KEY = 'mock-test-key-000';
-const VERTEX_KEY = 'AQ.mock-test-key-000';
 
-test('Gemini routing: explicit Developer API ignores key prefix; Vertex remains explicitly selectable', async () => {
+test('Gemini always uses the Google AI Studio Developer API', async () => {
   const seen: { url: string; headers: Record<string, string>; body: string }[] = [];
   const ok = (async (url: unknown, init: RequestInit) => {
     seen.push({ url: String(url), headers: init.headers as Record<string, string>, body: String(init.body) });
@@ -902,54 +901,28 @@ test('Gemini routing: explicit Developer API ignores key prefix; Vertex remains 
   ] as any;
   const intent = { diet: 'ANY' as const, needsClarification: false };
 
-  // pure routing
-  const studio = geminiRoute(AI_STUDIO_KEY);
-  assert.equal(studio.endpoint, 'developer-api');
-  assert.equal(studio.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent');
-  assert.equal(studio.headers['x-goog-api-key'], AI_STUDIO_KEY);
-  assert.ok(!studio.url.includes(AI_STUDIO_KEY), 'AI Studio key never goes in the URL');
-  const vertex = geminiRoute(VERTEX_KEY, 'gemini-x');
-  assert.equal(vertex.endpoint, 'vertex-express');
-  assert.equal(vertex.url, `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-x:generateContent?key=${encodeURIComponent(VERTEX_KEY)}`);
-  assert.equal(vertex.headers['x-goog-api-key'], undefined, 'Vertex Express key is not sent as a header');
+  const route = geminiRoute(AI_STUDIO_KEY, 'gemini-3.5-flash-lite');
+  assert.equal(route.endpoint, 'developer-api');
+  assert.equal(route.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
+  assert.equal(route.headers['x-goog-api-key'], AI_STUDIO_KEY);
+  assert.ok(!route.url.includes(AI_STUDIO_KEY), 'API key never goes in the URL');
 
-  const explicitDeveloper = geminiRoute(VERTEX_KEY, 'gemini-3.5-flash-lite', 'developer-api');
-  assert.equal(explicitDeveloper.endpoint, 'developer-api');
-  assert.equal(explicitDeveloper.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
-  assert.equal(explicitDeveloper.headers['x-goog-api-key'], VERTEX_KEY);
-  assert.ok(!explicitDeveloper.url.includes(VERTEX_KEY));
-
-  const explicitVertex = geminiRoute(AI_STUDIO_KEY, 'gemini-x', 'vertex-express');
-  assert.equal(explicitVertex.endpoint, 'vertex-express');
-  assert.equal(explicitVertex.url, `https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-x:generateContent?key=${encodeURIComponent(AI_STUDIO_KEY)}`);
-
-  // end to end through the class: identical body contract on both routes
-  for (const key of [AI_STUDIO_KEY, VERTEX_KEY]) {
-    seen.length = 0;
-    const llm = new GeminiMealLLM({ apiKey: key, fetchImpl: ok });
-    assert.deepEqual(await llm.rankOptions(intent, cands), ['b', 'a']);
-    const call = seen[0]!;
-    assert.match(call.url, key === VERTEX_KEY ? /^https:\/\/aiplatform\.googleapis\.com\/v1\/publishers\/google\/models\/gemini-2\.5-flash-lite:generateContent\?key=/ : /^https:\/\/generativelanguage\.googleapis\.com\/v1beta\/models\/gemini-2\.5-flash-lite:generateContent$/);
-    assert.ok(!call.body.includes(key), 'key is never in the body');
-    assert.ok(!/SECRET|userId|address/.test(call.body), 'zero PII in the payload');
-    const b = JSON.parse(call.body);
-    assert.deepEqual(Object.keys(JSON.parse(b.contents[0].parts[0].text)).sort(), ['candidates', 'intent']);
-    assert.deepEqual(b.generationConfig, { responseMimeType: 'application/json', temperature: 0.1 });
-    assert.equal(llm.status().llmEndpoint, key === VERTEX_KEY ? 'vertex-express' : 'developer-api');
-    assert.equal(llm.status().lastLlmStatus, 'live');
-  }
-
-  // factory selects Gemini for both key styles
-  assert.ok(createMealLLM({ NODE_ENV: 'development', GEMINI_API_KEY: VERTEX_KEY }) instanceof GeminiMealLLM);
+  const llm = new GeminiMealLLM({ apiKey: AI_STUDIO_KEY, model: 'gemini-3.5-flash-lite', fetchImpl: ok });
+  assert.deepEqual(await llm.rankOptions(intent, cands), ['b', 'a']);
+  const call = seen[0]!;
+  assert.equal(call.url, route.url);
+  assert.ok(!call.body.includes(AI_STUDIO_KEY), 'key is never in the body');
+  assert.ok(!/SECRET|userId|address/.test(call.body), 'zero PII in the payload');
+  const b = JSON.parse(call.body);
+  assert.deepEqual(Object.keys(JSON.parse(b.contents[0].parts[0].text)).sort(), ['candidates', 'intent']);
+  assert.deepEqual(b.generationConfig, { responseMimeType: 'application/json', temperature: 0.1 });
+  assert.equal(llm.status().llmEndpoint, 'developer-api');
+  assert.equal(llm.status().lastLlmStatus, 'live');
   assert.ok(createMealLLM({ NODE_ENV: 'development', GEMINI_API_KEY: AI_STUDIO_KEY }) instanceof GeminiMealLLM);
-
-  const forcedDeveloper = createMealLLM({ NODE_ENV: 'development', GEMINI_API_KEY: VERTEX_KEY, GEMINI_API_MODE: 'developer-api' }, ok);
-  assert.ok(forcedDeveloper instanceof GeminiMealLLM);
-  assert.equal(forcedDeveloper.status().llmEndpoint, 'developer-api');
 });
 
 test('Gemini Developer API parses responses, uses the API-key header, and falls back safely', async () => {
-  const key = VERTEX_KEY;
+  const key = AI_STUDIO_KEY;
   const intentResponse = {
     maxPricePaise: null,
     diet: 'VEG',
@@ -962,7 +935,6 @@ test('Gemini Developer API parses responses, uses the API-key header, and falls 
   const llm = new GeminiMealLLM({
     apiKey: key,
     model: 'gemini-3.5-flash-lite',
-    apiMode: 'developer-api',
     fetchImpl: (async (url: unknown, init: RequestInit) => {
       calls.push({ url: String(url), headers: init.headers as Record<string, string> });
       return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify(intentResponse) }] } }] }), { status: 200 });
@@ -979,7 +951,6 @@ test('Gemini Developer API parses responses, uses the API-key header, and falls 
   const fallback = new GeminiMealLLM({
     apiKey: key,
     model: 'gemini-3.5-flash-lite',
-    apiMode: 'developer-api',
     fetchImpl: (async () => new Response(JSON.stringify({ error: { status: 'PERMISSION_DENIED', message: 'temporarily unavailable' } }), { status: 403 })) as typeof fetch,
   });
   const expected = await new RuleBasedMealLLM().parseIntent('vegetarian dosa');
@@ -994,45 +965,40 @@ test('LLM status: live vs fallback, sanitized HTTP/network reasons, never leaks 
   const reply = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
   const good = { candidates: [{ content: { parts: [{ text: JSON.stringify({ orderedOptionIds: ['a'] }) }] } }] };
 
-  for (const key of [AI_STUDIO_KEY, VERTEX_KEY]) {
-    // untouched: configured but idle
-    const llm0 = new GeminiMealLLM({ apiKey: key, fetchImpl: reply(200, good) });
-    assert.equal(llm0.status().lastLlmStatus, 'none');
-    assert.equal(llm0.status().llmProvider, 'gemini');
-    assert.equal(llm0.status().llmModel, 'gemini-2.5-flash-lite');
+  const key = AI_STUDIO_KEY;
+  const llm0 = new GeminiMealLLM({ apiKey: key, fetchImpl: reply(200, good) });
+  assert.equal(llm0.status().lastLlmStatus, 'none');
+  assert.equal(llm0.status().llmProvider, 'gemini');
+  assert.equal(llm0.status().llmModel, 'gemini-3.5-flash-lite');
 
-    // HTTP 400 whose message echoes the key: status + reason survive, key does not
-    const bad = new GeminiMealLLM({ apiKey: key, fetchImpl: reply(400, { error: { code: 400, status: 'INVALID_ARGUMENT', message: `API key not valid: ${key}. Please pass a valid API key.` } }) });
-    await bad.rankOptions(intent, cands);
-    const st = bad.status();
-    assert.equal(st.lastLlmStatus, 'fallback');
-    assert.match(st.lastLlmError!, /HTTP 400/);
-    assert.match(st.lastLlmError!, /INVALID_ARGUMENT/);
-    assert.ok(!JSON.stringify(st).includes(key), 'status never contains the key');
-    assert.ok(!/AIza|AQ\./.test(JSON.stringify(st)), 'nothing key-shaped survives');
+  const bad = new GeminiMealLLM({ apiKey: key, fetchImpl: reply(400, { error: { code: 400, status: 'INVALID_ARGUMENT', message: `API key not valid: ${key}. Please pass a valid API key.` } }) });
+  await bad.rankOptions(intent, cands);
+  const st = bad.status();
+  assert.equal(st.lastLlmStatus, 'fallback');
+  assert.match(st.lastLlmError!, /HTTP 400/);
+  assert.match(st.lastLlmError!, /INVALID_ARGUMENT/);
+  assert.ok(!JSON.stringify(st).includes(key), 'status never contains the key');
 
-    // network error that embeds the request URL (Vertex puts the key there)
-    const neterr = new GeminiMealLLM({ apiKey: key, fetchImpl: (async () => { throw new Error(`fetch failed https://x.test/v1/m:generateContent?key=${key}`); }) as unknown as typeof fetch });
-    await neterr.parseIntent('veg dinner under Rs 130');
-    assert.equal(neterr.status().lastLlmStatus, 'fallback');
-    assert.ok(!JSON.stringify(neterr.status()).includes(key));
-    assert.match(neterr.status().lastLlmError!, /fetch failed/);
+  const neterr = new GeminiMealLLM({ apiKey: key, fetchImpl: (async () => { throw new Error('fetch failed https://generativelanguage.googleapis.com/v1beta/models/m:generateContent'); }) as unknown as typeof fetch });
+  await neterr.parseIntent('veg dinner under Rs 130');
+  assert.equal(neterr.status().lastLlmStatus, 'fallback');
+  assert.ok(!JSON.stringify(neterr.status()).includes(key));
+  assert.match(neterr.status().lastLlmError!, /fetch failed/);
 
-    // recovers: a later good answer flips back to live and clears the error
-    let fail = true;
-    const flaky = new GeminiMealLLM({ apiKey: key, fetchImpl: (async () => (fail ? new Response('{}', { status: 503 }) : new Response(JSON.stringify(good), { status: 200 }))) as unknown as typeof fetch });
-    await flaky.rankOptions(intent, cands);
-    assert.equal(flaky.status().lastLlmStatus, 'fallback');
-    assert.match(flaky.status().lastLlmError!, /HTTP 503/);
-    fail = false;
-    await flaky.rankOptions(intent, cands);
-    assert.equal(flaky.status().lastLlmStatus, 'live');
-    assert.equal(flaky.status().lastLlmError, null);
-  }
+  let fail = true;
+  const flaky = new GeminiMealLLM({ apiKey: key, fetchImpl: (async () => (fail ? new Response('{}', { status: 503 }) : new Response(JSON.stringify(good), { status: 200 }))) as unknown as typeof fetch });
+  await flaky.rankOptions(intent, cands);
+  assert.equal(flaky.status().lastLlmStatus, 'fallback');
+  assert.match(flaky.status().lastLlmError!, /HTTP 503/);
+  fail = false;
+  await flaky.rankOptions(intent, cands);
+  assert.equal(flaky.status().lastLlmStatus, 'live');
+  assert.equal(flaky.status().lastLlmError, null);
 
   assert.equal(new RuleBasedMealLLM().status().lastLlmStatus, 'disabled');
   assert.equal(new RuleBasedMealLLM().status().llmProvider, 'rule-based');
-  assert.ok(!sanitizeLlmError(`boom ?key=${VERTEX_KEY}&alt=json x-goog-api-key: ${AI_STUDIO_KEY} ${['AI', 'za', 'mock'.repeat(4)].join('')} Bearer abc.def`).match(/AQ\.|AIza|abc\.def/));
+  const sanitized = sanitizeLlmError(`boom x-goog-api-key: ${AI_STUDIO_KEY} Bearer abc.def`);
+  assert.ok(!sanitized.includes(AI_STUDIO_KEY) && !sanitized.includes('abc.def'));
   assert.ok(sanitizeLlmError('x'.repeat(1000)).length <= 200);
 });
 
@@ -1052,15 +1018,15 @@ test('GET /tools/status reports AI engine + Swiggy MCP mode (mock fixtures, no s
     assert.deepEqual(r.body.flags, { allowRealOrders: false, allowRealBookings: false });
 
     // a Gemini engine that fails with a 403 shows up as a sanitized fallback
-    const llm = new GeminiMealLLM({ apiKey: VERTEX_KEY, fetchImpl: (async () => new Response(JSON.stringify({ error: { status: 'PERMISSION_DENIED', message: `blocked ${VERTEX_KEY}` } }), { status: 403 })) as unknown as typeof fetch });
+    const llm = new GeminiMealLLM({ apiKey: AI_STUDIO_KEY, fetchImpl: (async () => new Response(JSON.stringify({ error: { status: 'PERMISSION_DENIED', message: `blocked ${AI_STUDIO_KEY}` } }), { status: 403 })) as unknown as typeof fetch });
     setActiveLlm(llm);
     await llm.parseIntent('veg dinner under Rs 130');
     r = await w.http('GET', '/tools/status', 'u1');
     assert.equal(r.body.llmProvider, 'gemini');
-    assert.equal(r.body.llmEndpoint, 'vertex-express');
+    assert.equal(r.body.llmEndpoint, 'developer-api');
     assert.equal(r.body.lastLlmStatus, 'fallback');
     assert.match(r.body.lastLlmError, /HTTP 403.*PERMISSION_DENIED/);
-    assert.ok(!r.raw.includes(VERTEX_KEY) && !/AQ\./.test(r.raw), 'API key never appears in the response');
+    assert.ok(!r.raw.includes(AI_STUDIO_KEY), 'API key never appears in the response');
     assert.equal(getLlmStatus().lastLlmStatus, 'fallback');
   } finally {
     setActiveLlm(new RuleBasedMealLLM());

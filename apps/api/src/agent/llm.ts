@@ -70,8 +70,8 @@ export interface LlmStatus {
   /** Sanitized reason for the last fallback (HTTP status/reason, timeout, bad JSON). Never contains a key. */
   lastLlmError: string | null;
   lastLlmAt: string | null;
-  /** Which Gemini endpoint family the configured key routes to. */
-  llmEndpoint: 'developer-api' | 'vertex-express' | null;
+  /** Gemini endpoint configured by this API. */
+  llmEndpoint: 'developer-api' | null;
   /** Operation-specific Gemini results; planner activity never overwrites interpretation status. */
   interpretationStatus?: LastLlmStatus;
   interpretationError?: string | null;
@@ -964,7 +964,6 @@ export class HttpJsonMealLLM implements MealAssistantLLM {
 export interface GeminiConfig {
   apiKey: string;
   model?: string;
-  apiMode?: GeminiApiMode;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
 }
@@ -972,32 +971,18 @@ export interface GeminiConfig {
 const TONE = ' Write any user-facing text like a friendly student peer: casual and direct, never robotic, gushing, childish or forced-funny.';
 const CHAT_RULE = ' For GENERAL_CHAT, actually answer general or food questions in "response" in one to three sentences.' + TONE;
 
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-lite';
-export type GeminiApiMode = 'developer-api' | 'vertex-express';
-
-/** Legacy automatic routing heuristic; an explicit apiMode always takes precedence. */
-export const isVertexExpressKey = (apiKey: string): boolean => apiKey.trim().startsWith('AQ.');
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export interface GeminiRoute {
   url: string;
   headers: Record<string, string>;
-  endpoint: GeminiApiMode;
+  endpoint: 'developer-api';
 }
 
-/**
- * Explicit modes select the intended Google API regardless of key prefix. When mode is omitted,
- * legacy prefix routing is retained for existing deployments.
- */
-export function geminiRoute(apiKey: string, model: string = DEFAULT_GEMINI_MODEL, apiMode?: GeminiApiMode): GeminiRoute {
+/** Google AI Studio Gemini API route. The API key is sent only in the header, never in the URL. */
+export function geminiRoute(apiKey: string, model: string = DEFAULT_GEMINI_MODEL): GeminiRoute {
   const key = apiKey.trim();
   const m = encodeURIComponent(model);
-  if (apiMode === 'vertex-express' || (!apiMode && isVertexExpressKey(key))) {
-    return {
-      endpoint: 'vertex-express',
-      url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(key)}`,
-      headers: { 'content-type': 'application/json' },
-    };
-  }
   return {
     endpoint: 'developer-api',
     url: `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,
@@ -1026,7 +1011,7 @@ async function readGoogleError(res: Response, secrets: string[]): Promise<string
 }
 
 /**
- * Gemini Flash-Lite via the generateContent REST API (JSON mode); AI Studio and Vertex AI Express keys both work.
+ * Gemini Flash-Lite via the Google AI Studio generateContent REST API (JSON mode).
  * Section 4.4: interpretConversation sends ONLY { text }; parseIntent sends ONLY { text, hasBudget };
  * rankOptions sends ONLY { intent, candidates }
  * where each candidate is re-picked down to the six allowed fields. Any network, HTTP, JSON or schema
@@ -1038,7 +1023,7 @@ export class GeminiMealLLM implements MealAssistantLLM {
   private readonly planningTracker: LlmStatusTracker;
   constructor(private readonly cfg: GeminiConfig, private readonly fallback: MealAssistantLLM = new RuleBasedMealLLM()) {
     const model = cfg.model || DEFAULT_GEMINI_MODEL;
-    const base = { llmProvider: 'gemini' as const, llmModel: model, llmEndpoint: geminiRoute(cfg.apiKey, model, cfg.apiMode).endpoint };
+    const base = { llmProvider: 'gemini' as const, llmModel: model, llmEndpoint: geminiRoute(cfg.apiKey, model).endpoint };
     const secrets = [cfg.apiKey.trim(), encodeURIComponent(cfg.apiKey.trim())];
     this.tracker = new LlmStatusTracker(base, secrets);
     this.interpretationTracker = new LlmStatusTracker(base, secrets);
@@ -1062,7 +1047,7 @@ export class GeminiMealLLM implements MealAssistantLLM {
   private async generate(system: string, userPayload: unknown, responseJsonSchema?: object): Promise<unknown> {
     const f = this.cfg.fetchImpl ?? fetch;
     const model = this.cfg.model || DEFAULT_GEMINI_MODEL;
-    const route = geminiRoute(this.cfg.apiKey, model, this.cfg.apiMode);
+    const route = geminiRoute(this.cfg.apiKey, model);
     const res = await f(route.url, {
       method: 'POST',
       signal: AbortSignal.timeout(this.cfg.timeoutMs ?? 10000),
@@ -1185,14 +1170,9 @@ export function createMealLLM(env: NodeJS.ProcessEnv = process.env, fetchImpl?: 
   if (!env.GEMINI_API_KEY && env.LLM_BASE_URL) {
     return new HttpJsonMealLLM({ apiKey: key, baseUrl: env.LLM_BASE_URL, model: env.LLM_MODEL, fetchImpl });
   }
-  const configuredMode = env.GEMINI_API_MODE?.trim();
-  if (configuredMode && configuredMode !== 'developer-api' && configuredMode !== 'vertex-express') {
-    throw new Error('GEMINI_API_MODE must be "developer-api" or "vertex-express"');
-  }
   return new GeminiMealLLM({
     apiKey: key,
     model: env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL,
-    apiMode: configuredMode as GeminiApiMode | undefined,
     fetchImpl,
   });
 }
