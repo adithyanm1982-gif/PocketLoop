@@ -1,0 +1,24 @@
+{
+  "name": "pocketloop",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev -w @pocketloop/api",
+    "dev:web": "npm run dev -w @pocketloop/web",
+    "typecheck": "npm run typecheck -w @pocketloop/shared && npm run typecheck -w @pocketloop/api && npm run typecheck -w @pocketloop/web",
+    "test": "npm test -w @pocketloop/api",
+    "seed:demo": "npm run seed:demo -w @pocketloop/api"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "esbuild@0.28.2": true
+  }
+}

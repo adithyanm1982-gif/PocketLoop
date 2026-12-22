@@ -1,0 +1,67 @@
+/* Primary orange and app-wide effects. Imported after globals.css. */
+:root {
+  --swiggy-orange: #FF5200; --swiggy-orange-ink: #E04800; --swiggy-orange-hover: #FF6A1A;
+  --swiggy-salt: #FFEBE0; --swiggy-tint-soft: #FFF6F1; --swiggy-tint-mid: #FFD8C4; --swiggy-amber-accent: #FF9A5C;
+  --accent-grad: linear-gradient(115deg, #FF5200, #FF7A36 55%, #FF5200);
+  --accent-shadow: 0 10px 26px -8px rgba(255,82,0,.65);
+  --bg-canvas: #FFF6F1; --bg-subtle: #FFEFE6; --border-default: #FFD8C4;
+  --text-primary: #5A2410; --text-heading: #5A2410; --text-muted: #8F5238;
+  --instamart-blue: #E04800; --instamart-blue-tint: #FFEBE0;
+  --sg-shadow-card: 0 10px 30px -16px rgba(255,82,0,.38);
+  --sg-shadow-hover: 0 24px 44px -16px rgba(255,82,0,.55);
+  --sg-ring-orange: 0 0 0 4px rgba(255,82,0,.25);
+  --focus-ring-food: 3px solid #E04800; --focus-ring-pod: 3px solid #E04800;
+}
+
+html .app-frame {
+  background:
+    radial-gradient(600px 420px at 8% 12%, #FFE0CF, transparent 70%),
+    radial-gradient(700px 500px at 100% 45%, #FFE9DD, transparent 70%),
+    radial-gradient(#FFDCCA 1.4px, transparent 1.6px) 0 0 / 22px 22px,
+    #FFF6F1;
+}
+.app-frame h1 { color: #FF5200; }
+
+/* ---------- Solid orange surfaces, white text ---------- */
+html .app-frame :is(.sw-btn, .bg-swiggy-orange, .bg-swiggy-orange-ink, .bg-swiggy-orange-dark, .bg-\[var\(--swiggy-orange-ink\)\], .pl-chip[aria-pressed='true']),
+html .app-frame :is(.sw-btn, .bg-swiggy-orange, .bg-swiggy-orange-ink, .bg-swiggy-orange-dark, .bg-\[var\(--swiggy-orange-ink\)\], .pl-chip[aria-pressed='true']) * {
+  color: #fff !important;
+}
+html .app-frame :is(.sw-btn, .bg-swiggy-orange, .bg-swiggy-orange-ink, .bg-swiggy-orange-dark, .bg-\[var\(--swiggy-orange-ink\)\], .pl-chip[aria-pressed='true']) {
+  background: linear-gradient(115deg, #FF5200, #FF7A36, #FF5200) 0 0 / 200% 100% !important;
+}
+html .app-frame :is(.sw-btn, .bg-swiggy-orange, .bg-swiggy-orange-ink):hover:not(:disabled) { background-position: 100% 0 !important; }
+.app-frame nav a[aria-current='page'],
+.app-frame nav a[aria-current='page'] > span:first-child:not(:only-child),
+.app-frame [role='group'] button[aria-pressed='true'] { color: #fff; }
+.app-frame nav[aria-label='Mobile'] a[aria-current='page'] > span:last-child { color: #E04800; }
+
+/* ---------- Moving awning ---------- */
+.pl-awning { background: repeating-linear-gradient(90deg, #FF5200 0 28px, #FFD8C4 28px 56px); background-size: 56px 100%; animation: fxStripes 3s linear infinite; }
+@keyframes fxStripes { to { background-position: 56px 0; } }
+
+/* ---------- Buttons ---------- */
+.app-frame :is(.sw-btn, .sw-btn-ghost, .pl-chip, button, summary) { transition: translate .25s, scale .2s, box-shadow .25s, background-position .5s, background-color .25s, border-color .25s; }
+.app-frame .sw-btn { position: relative; overflow: hidden; }
+.app-frame .sw-btn::before { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); translate: -150% 0; animation: fxShine 3.6s ease-in-out infinite; pointer-events: none; }
+@keyframes fxShine { 60%, 100% { translate: 400% 0; } }
+
+/* ---------- Hover (mouse only) ---------- */
+@media (hover: hover) {
+  .app-frame :is(.sw-btn, .sw-btn-ghost, .pl-chip, button, summary):not(:disabled):hover { scale: 1.05; }
+  .app-frame main :is(.pl-card, .sg-card, .sw-card, [class*='rounded-2xl'], [class*='rounded-3xl']) { transition: translate .3s var(--ease-spring), box-shadow .3s, transform .18s; }
+  .app-frame main :is(.pl-card, .sg-card, .sw-card, [class*='rounded-2xl'], [class*='rounded-3xl']):hover { translate: 0 -6px; box-shadow: var(--sg-shadow-hover); }
+  .app-frame main :is(article, .pl-card, .sg-card, .sw-card) img { transition: scale .6s var(--ease-spring), rotate .6s var(--ease-spring); }
+  .app-frame main :is(article, .pl-card, .sg-card, .sw-card):hover img { scale: 1.1; rotate: 2deg; }
+  .app-frame :is(a, button):hover > svg { animation: fxWiggle .55s ease-in-out; }
+  .app-frame main h2 { width: fit-content; background: linear-gradient(#FF5200, #FF5200) left bottom / 40px 4px no-repeat; padding-bottom: 6px; transition: background-size .4s var(--ease-spring); }
+  .app-frame main h2:hover { background-size: 100% 4px; }
+}
+@keyframes fxWiggle { 25% { rotate: -16deg; } 75% { rotate: 16deg; } }
+
+.fx-ripple { position: fixed; z-index: 100; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: rgba(255,82,0,.4); pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-awning, .app-frame .sw-btn::before { animation: none; }
+  .app-frame .sw-btn::before { display: none; }
+}

@@ -1,0 +1,626 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-21T19:57:00+05:30",
+  "product": "PocketLoop",
+  "scope": "Restaurant-Cluster Pooling and 15-Minute Gate Drop",
+  "timezone": "Asia/Kolkata",
+  "currency": "INR",
+  "campusAnchor": {
+    "institution": "Saveetha Engineering College, Thandalam, Chennai 602105",
+    "coordinates": {
+      "lat": 13.0253,
+      "lng": 80.0165
+    },
+    "roadDistanceFactor": 1.25,
+    "locationStatus": "ESTIMATED_NEEDS_GPS_SURVEY",
+    "note": "Approximate Thandalam campus center replacing prior misaligned placeholder (13.0058, 79.9922). Confirm exact gate coordinates via on-site GPS before production launch."
+  },
+  "restaurantClusters": [
+    {
+      "clusterId": "cl_thandalam_corridor",
+      "clusterName": "Thandalam–Irungattukottai Corridor",
+      "corridorAreas": [
+        "Thandalam",
+        "Mevalurkuppam",
+        "Irungattukottai",
+        "Manur",
+        "Sriperumbudur"
+      ],
+      "venueCount": 6,
+      "venues": [
+        {
+          "venueId": "res_lemon_tree_kitchen",
+          "name": "Lemon tree kitchen",
+          "category": "RESTAURANT_HOTEL_DINING",
+          "area": "Thandalam",
+          "distanceFromGateKm": 1.7,
+          "feeTierId": "tier_near",
+          "soloDeliveryFeeINR": 30,
+          "soloDeliveryFeePaise": 3000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        },
+        {
+          "venueId": "res_ss_bucket_biryani",
+          "name": "SS Bucket Biryani Thandalam",
+          "category": "RESTAURANT_HOTEL_DINING",
+          "area": "Thandalam",
+          "distanceFromGateKm": 2.3,
+          "feeTierId": "tier_near",
+          "soloDeliveryFeeINR": 30,
+          "soloDeliveryFeePaise": 3000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        },
+        {
+          "venueId": "fc_ganesh_food_court",
+          "name": "Ganesh Food Court",
+          "category": "FOOD_COURT_QUICK_BITES",
+          "area": "Manur",
+          "distanceFromGateKm": 7.3,
+          "feeTierId": "tier_far",
+          "soloDeliveryFeeINR": 50,
+          "soloDeliveryFeePaise": 5000,
+          "coinsEligible": true,
+          "isDineoutEligible": false
+        },
+        {
+          "venueId": "cf_london_cakes",
+          "name": "London Cakes",
+          "category": "CAFE_BAKERY",
+          "area": "Thandalam",
+          "distanceFromGateKm": 2.3,
+          "feeTierId": "tier_near",
+          "soloDeliveryFeeINR": 30,
+          "soloDeliveryFeePaise": 3000,
+          "coinsEligible": false,
+          "isDineoutEligible": false
+        },
+        {
+          "venueId": "cf_muscat_bakery",
+          "name": "Muscat bakery & Restaurants",
+          "category": "CAFE_BAKERY",
+          "area": "Irungattukottai",
+          "distanceFromGateKm": 3.6,
+          "feeTierId": "tier_mid",
+          "soloDeliveryFeeINR": 40,
+          "soloDeliveryFeePaise": 4000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        },
+        {
+          "venueId": "cf_dessert_bee",
+          "name": "Dessert bee",
+          "category": "CAFE_BAKERY",
+          "area": "Sriperumbudur",
+          "distanceFromGateKm": 12.2,
+          "feeTierId": "tier_extended",
+          "soloDeliveryFeeINR": 70,
+          "soloDeliveryFeePaise": 7000,
+          "coinsEligible": false,
+          "isDineoutEligible": true
+        }
+      ]
+    },
+    {
+      "clusterId": "cl_palanjur_queensland",
+      "clusterName": "Palanjur–Queensland Strip",
+      "corridorAreas": [
+        "Palanjur",
+        "Queensland",
+        "Chettipedu"
+      ],
+      "venueCount": 5,
+      "venues": [
+        {
+          "venueId": "res_skj_multi_cuisine",
+          "name": "SKJ multi cuisine restaurant",
+          "category": "RESTAURANT_HOTEL_DINING",
+          "area": "Palanjur",
+          "distanceFromGateKm": 0.9,
+          "feeTierId": "tier_near",
+          "soloDeliveryFeeINR": 30,
+          "soloDeliveryFeePaise": 3000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        },
+        {
+          "venueId": "res_nivis_kitchen",
+          "name": "Nivi's kitchen",
+          "category": "RESTAURANT_HOTEL_DINING",
+          "area": "Palanjur",
+          "distanceFromGateKm": 1.8,
+          "feeTierId": "tier_near",
+          "soloDeliveryFeeINR": 30,
+          "soloDeliveryFeePaise": 3000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        },
+        {
+          "venueId": "res_nellai_raja_tiffin",
+          "name": "Nellai Raja tiffin center",
+          "category": "RESTAURANT_HOTEL_DINING",
+          "area": "Palanjur",
+          "distanceFromGateKm": 0.9,
+          "feeTierId": "tier_near",
+          "soloDeliveryFeeINR": 30,
+          "soloDeliveryFeePaise": 3000,
+          "coinsEligible": true,
+          "isDineoutEligible": false
+        },
+        {
+          "venueId": "fc_tummy_temptation",
+          "name": "Tummy Temptation",
+          "category": "FOOD_COURT_QUICK_BITES",
+          "area": "Palanjur",
+          "distanceFromGateKm": 1.8,
+          "feeTierId": "tier_near",
+          "soloDeliveryFeeINR": 30,
+          "soloDeliveryFeePaise": 3000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        },
+        {
+          "venueId": "cf_ze_flavors",
+          "name": "Ze Flavors cafe",
+          "category": "CAFE_BAKERY",
+          "area": "Palanjur",
+          "distanceFromGateKm": 2.0,
+          "feeTierId": "tier_near",
+          "soloDeliveryFeeINR": 30,
+          "soloDeliveryFeePaise": 3000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        }
+      ]
+    },
+    {
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "clusterName": "Kuthambakkam–Chembarambakkam–Thirumazhisai Highway",
+      "corridorAreas": [
+        "Kuthambakkam",
+        "Irulapalayam",
+        "Chembarambakkam",
+        "Thirumazhisai",
+        "Poonamallee",
+        "Udayavarkoil"
+      ],
+      "venueCount": 8,
+      "venues": [
+        {
+          "venueId": "res_nellai_nalabagam",
+          "name": "Nellai Nalabagam Restaurant",
+          "category": "RESTAURANT_HOTEL_DINING",
+          "area": "Chembarambakkam",
+          "distanceFromGateKm": 4.6,
+          "feeTierId": "tier_mid",
+          "soloDeliveryFeeINR": 40,
+          "soloDeliveryFeePaise": 4000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        },
+        {
+          "venueId": "res_marakkesh_mandi",
+          "name": "Marakkesh Mandi",
+          "category": "RESTAURANT_HOTEL_DINING",
+          "area": "Kuthambakkam",
+          "distanceFromGateKm": 4.4,
+          "feeTierId": "tier_mid",
+          "soloDeliveryFeeINR": 40,
+          "soloDeliveryFeePaise": 4000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        },
+        {
+          "venueId": "res_raza_kitchen",
+          "name": "RAZA KITCHEN",
+          "category": "RESTAURANT_HOTEL_DINING",
+          "area": "Kuthambakkam",
+          "distanceFromGateKm": 4.1,
+          "feeTierId": "tier_mid",
+          "soloDeliveryFeeINR": 40,
+          "soloDeliveryFeePaise": 4000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        },
+        {
+          "venueId": "res_sangeetha_veg",
+          "name": "Sangeetha Veg Restaurant | Poonamallee",
+          "category": "RESTAURANT_HOTEL_DINING",
+          "area": "Thirumazhisai",
+          "distanceFromGateKm": 7.6,
+          "feeTierId": "tier_far",
+          "soloDeliveryFeeINR": 50,
+          "soloDeliveryFeePaise": 5000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        },
+        {
+          "venueId": "res_sri_motel_highway",
+          "name": "Sri Motel Highway(Jain's)",
+          "category": "RESTAURANT_HOTEL_DINING",
+          "area": "Thirumazhisai",
+          "distanceFromGateKm": 7.9,
+          "feeTierId": "tier_far",
+          "soloDeliveryFeeINR": 50,
+          "soloDeliveryFeePaise": 5000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        },
+        {
+          "venueId": "fc_geant_cafe",
+          "name": "Geant cafe",
+          "category": "FOOD_COURT_QUICK_BITES",
+          "area": "Irulapalayam",
+          "distanceFromGateKm": 3.9,
+          "feeTierId": "tier_mid",
+          "soloDeliveryFeeINR": 40,
+          "soloDeliveryFeePaise": 4000,
+          "coinsEligible": true,
+          "isDineoutEligible": true
+        },
+        {
+          "venueId": "cf_robins_pastry",
+          "name": "Robin's Pastry",
+          "category": "CAFE_BAKERY",
+          "area": "Udayavarkoil",
+          "distanceFromGateKm": 7.4,
+          "feeTierId": "tier_far",
+          "soloDeliveryFeeINR": 50,
+          "soloDeliveryFeePaise": 5000,
+          "coinsEligible": false,
+          "isDineoutEligible": false
+        },
+        {
+          "venueId": "cf_cakes_and_pies",
+          "name": "CAKES & PIES",
+          "category": "CAFE_BAKERY",
+          "area": "Udayavarkoil",
+          "distanceFromGateKm": 7.5,
+          "feeTierId": "tier_far",
+          "soloDeliveryFeeINR": 50,
+          "soloDeliveryFeePaise": 5000,
+          "coinsEligible": false,
+          "isDineoutEligible": false
+        }
+      ]
+    }
+  ],
+  "pooling": {
+    "poolKeyFormat": "<gateId>|<clusterId>",
+    "poolKeyExample": "gate_main|cl_thandalam_corridor",
+    "eligibility": "Orders may share a pool only when both gateId and restaurant clusterId match.",
+    "windowSeconds": 900,
+    "windowStart": "First accepted student order opens the 15-minute pool window.",
+    "countdown": "max(0, windowClosesAt - currentTime), in seconds; server clock authoritative.",
+    "minimumStudents": 3,
+    "maximumStudents": 6,
+    "countingRule": "Count distinct students, not orders or venues.",
+    "capacityRule": "Atomically enforce maximum 6 students; when full, close pool to new joins and open a new pool under the same poolKey.",
+    "windowExpiryRule": "At expiry, lock the pool. If fewer than 3 distinct students joined, offer solo delivery (at venue soloDeliveryFeeINR) or cancellation; never charge a pooled fee without a qualifying pool.",
+    "pricingRule": "Lock per-student pooled fee from the venue's feeTierId at final qualifying pool size (3-6)."
+  },
+  "fees": {
+    "currency": "INR",
+    "pricingModel": "DISTANCE_TIERED",
+    "feeTiers": [
+      {
+        "tierId": "tier_near",
+        "label": "Near Campus (<= 2.5 km road est.)",
+        "maxRoadKm": 2.5,
+        "soloFeeINR": 30,
+        "soloFeePaise": 3000,
+        "poolSizePricing": [
+          {
+            "poolSizeStudents": 3,
+            "pooledPerStudentFeeINR": 16,
+            "pooledPerStudentFeePaise": 1600,
+            "deliverySavingsPerStudentINR": 14,
+            "deliverySavingsPerStudentPaise": 1400
+          },
+          {
+            "poolSizeStudents": 4,
+            "pooledPerStudentFeeINR": 13,
+            "pooledPerStudentFeePaise": 1300,
+            "deliverySavingsPerStudentINR": 17,
+            "deliverySavingsPerStudentPaise": 1700
+          },
+          {
+            "poolSizeStudents": 5,
+            "pooledPerStudentFeeINR": 11,
+            "pooledPerStudentFeePaise": 1100,
+            "deliverySavingsPerStudentINR": 19,
+            "deliverySavingsPerStudentPaise": 1900
+          },
+          {
+            "poolSizeStudents": 6,
+            "pooledPerStudentFeeINR": 10,
+            "pooledPerStudentFeePaise": 1000,
+            "deliverySavingsPerStudentINR": 20,
+            "deliverySavingsPerStudentPaise": 2000
+          }
+        ]
+      },
+      {
+        "tierId": "tier_mid",
+        "label": "Mid Corridor (2.5–4.8 km road est.)",
+        "maxRoadKm": 4.8,
+        "soloFeeINR": 40,
+        "soloFeePaise": 4000,
+        "poolSizePricing": [
+          {
+            "poolSizeStudents": 3,
+            "pooledPerStudentFeeINR": 20,
+            "pooledPerStudentFeePaise": 2000,
+            "deliverySavingsPerStudentINR": 20,
+            "deliverySavingsPerStudentPaise": 2000
+          },
+          {
+            "poolSizeStudents": 4,
+            "pooledPerStudentFeeINR": 16,
+            "pooledPerStudentFeePaise": 1600,
+            "deliverySavingsPerStudentINR": 24,
+            "deliverySavingsPerStudentPaise": 2400
+          },
+          {
+            "poolSizeStudents": 5,
+            "pooledPerStudentFeeINR": 14,
+            "pooledPerStudentFeePaise": 1400,
+            "deliverySavingsPerStudentINR": 26,
+            "deliverySavingsPerStudentPaise": 2600
+          },
+          {
+            "poolSizeStudents": 6,
+            "pooledPerStudentFeeINR": 12,
+            "pooledPerStudentFeePaise": 1200,
+            "deliverySavingsPerStudentINR": 28,
+            "deliverySavingsPerStudentPaise": 2800
+          }
+        ]
+      },
+      {
+        "tierId": "tier_far",
+        "label": "Outer Corridor (4.8–8.5 km road est.)",
+        "maxRoadKm": 8.5,
+        "soloFeeINR": 50,
+        "soloFeePaise": 5000,
+        "poolSizePricing": [
+          {
+            "poolSizeStudents": 3,
+            "pooledPerStudentFeeINR": 24,
+            "pooledPerStudentFeePaise": 2400,
+            "deliverySavingsPerStudentINR": 26,
+            "deliverySavingsPerStudentPaise": 2600
+          },
+          {
+            "poolSizeStudents": 4,
+            "pooledPerStudentFeeINR": 19,
+            "pooledPerStudentFeePaise": 1900,
+            "deliverySavingsPerStudentINR": 31,
+            "deliverySavingsPerStudentPaise": 3100
+          },
+          {
+            "poolSizeStudents": 5,
+            "pooledPerStudentFeeINR": 16,
+            "pooledPerStudentFeePaise": 1600,
+            "deliverySavingsPerStudentINR": 34,
+            "deliverySavingsPerStudentPaise": 3400
+          },
+          {
+            "poolSizeStudents": 6,
+            "pooledPerStudentFeeINR": 14,
+            "pooledPerStudentFeePaise": 1400,
+            "deliverySavingsPerStudentINR": 36,
+            "deliverySavingsPerStudentPaise": 3600
+          }
+        ]
+      },
+      {
+        "tierId": "tier_extended",
+        "label": "Extended Distance (> 8.5 km road est.)",
+        "maxRoadKm": 20.0,
+        "soloFeeINR": 70,
+        "soloFeePaise": 7000,
+        "poolSizePricing": [
+          {
+            "poolSizeStudents": 3,
+            "pooledPerStudentFeeINR": 32,
+            "pooledPerStudentFeePaise": 3200,
+            "deliverySavingsPerStudentINR": 38,
+            "deliverySavingsPerStudentPaise": 3800
+          },
+          {
+            "poolSizeStudents": 4,
+            "pooledPerStudentFeeINR": 25,
+            "pooledPerStudentFeePaise": 2500,
+            "deliverySavingsPerStudentINR": 45,
+            "deliverySavingsPerStudentPaise": 4500
+          },
+          {
+            "poolSizeStudents": 5,
+            "pooledPerStudentFeeINR": 21,
+            "pooledPerStudentFeePaise": 2100,
+            "deliverySavingsPerStudentINR": 49,
+            "deliverySavingsPerStudentPaise": 4900
+          },
+          {
+            "poolSizeStudents": 6,
+            "pooledPerStudentFeeINR": 18,
+            "pooledPerStudentFeePaise": 1800,
+            "deliverySavingsPerStudentINR": 52,
+            "deliverySavingsPerStudentPaise": 5200
+          }
+        ]
+      }
+    ],
+    "platformFeeINRPerStudentOrder": 5,
+    "platformFeePaisePerStudentOrder": 500,
+    "packagingFeeNote": "Restaurant packaging charges, if any, vary by venue and are disclosed before checkout.",
+    "savingsNote": "deliverySavingsPerStudentINR compares pooledPerStudentFeeINR against soloFeeINR within the same venue feeTierId; excludes platform & packaging fees."
+  },
+  "gateDrops": {
+    "coordinateReferenceSystem": "WGS84",
+    "locationVerification": "Coordinates shifted to Saveetha Engineering College Thandalam campus vicinity (approx.); verify safe pickup access and exact gate GPS pins on site.",
+    "pickupPoints": [
+      {
+        "gateId": "gate_main",
+        "name": "Main Gate Drop Bay",
+        "coordinates": {
+          "latitude": 13.0253,
+          "longitude": 80.0165
+        },
+        "walkingTimeHint": "2-3 minutes from Main Gate security booth",
+        "landmarkNote": "Outside the main campus entrance on the Bengaluru-Chennai Hwy service side.",
+        "locationStatus": "ESTIMATED_NEEDS_GPS_SURVEY"
+      },
+      {
+        "gateId": "gate_boys",
+        "name": "Boys Hostel Gate Drop",
+        "coordinates": {
+          "latitude": 13.0261,
+          "longitude": 80.0172
+        },
+        "walkingTimeHint": "1-2 minutes from boys hostel entrance",
+        "landmarkNote": "Outside edge of the boys hostel entry gate.",
+        "locationStatus": "ESTIMATED_NEEDS_GPS_SURVEY"
+      },
+      {
+        "gateId": "gate_girls",
+        "name": "Girls Hostel Gate Drop",
+        "coordinates": {
+          "latitude": 13.0247,
+          "longitude": 80.017
+        },
+        "walkingTimeHint": "1-2 minutes from girls hostel entrance",
+        "landmarkNote": "Outside edge of the girls hostel entry gate.",
+        "locationStatus": "ESTIMATED_NEEDS_GPS_SURVEY"
+      },
+      {
+        "gateId": "gate_block_c",
+        "name": "Block-C Bus Bay",
+        "coordinates": {
+          "latitude": 13.0259,
+          "longitude": 80.0158
+        },
+        "walkingTimeHint": "3-4 minutes from Block C",
+        "landmarkNote": "At the bus bay near the Block C campus entry.",
+        "locationStatus": "ESTIMATED_NEEDS_GPS_SURVEY"
+      }
+    ]
+  },
+  "otpPickup": {
+    "algorithm": "HMAC-SHA-256",
+    "instructions": [
+      "Generate a cryptographically secure random 6-digit OTP independently per student pickup, preserving leading zeros.",
+      "Show OTP only to the intended student over authenticated TLS; delivery partner submits OTP via app over TLS at the gate.",
+      "Store only HMAC-SHA-256 of a versioned unambiguous encoding of pickupId and OTP using a server-side secret in a managed secrets store (never unkeyed SHA-256 for 6-digit OTPs).",
+      "Compare submitted OTP HMAC in constant time; bind verification to the individual student pickup and gateId, not the entire pool.",
+      "Expire OTP after 600 seconds (10 minutes). Allow at most 5 failed attempts before lockout and secure reissue.",
+      "Atomically mark OTP used on success. Never log OTP, HMAC secret, or verifier."
+    ],
+    "otpLengthDigits": 6,
+    "expirySeconds": 600,
+    "maximumFailedAttempts": 5,
+    "singleUse": true
+  },
+  "activePoolTemplates": [
+    {
+      "templateId": "tpl_pool_thandalam_lunch",
+      "label": "Thandalam Lunch Biryani Pool",
+      "poolKey": "gate_main|cl_thandalam_corridor",
+      "gateId": "gate_main",
+      "clusterId": "cl_thandalam_corridor",
+      "venueId": "res_ss_bucket_biryani",
+      "venueName": "SS Bucket Biryani Thandalam",
+      "mealTime": "LUNCH",
+      "windowSeconds": 900,
+      "exampleJoinedStudents": 4,
+      "feeTierId": "tier_near",
+      "soloDeliveryFeeINR": 30,
+      "pooledDeliveryFeePerStudentINR": 13,
+      "deliverySavingsPerStudentINR": 17,
+      "sampleOrderItem": {
+        "itemId": "item_ss_bucket_biryani_chicken_biryani_single",
+        "name": "Chicken Biryani Single",
+        "unitPriceINR": 240,
+        "unitPricePaise": 24000
+      },
+      "projectedLoopCoinsEarned": 19,
+      "isTemplateOnly": true
+    },
+    {
+      "templateId": "tpl_pool_palanjur_breakfast",
+      "label": "Palanjur Morning Tiffin Pool",
+      "poolKey": "gate_boys|cl_palanjur_queensland",
+      "gateId": "gate_boys",
+      "clusterId": "cl_palanjur_queensland",
+      "venueId": "res_nellai_raja_tiffin",
+      "venueName": "Nellai Raja tiffin center",
+      "mealTime": "BREAKFAST",
+      "windowSeconds": 900,
+      "exampleJoinedStudents": 3,
+      "feeTierId": "tier_near",
+      "soloDeliveryFeeINR": 30,
+      "pooledDeliveryFeePerStudentINR": 16,
+      "deliverySavingsPerStudentINR": 14,
+      "sampleOrderItem": {
+        "itemId": "item_nellai_raja_tiffin_idli_sambar",
+        "name": "Idli Sambar",
+        "unitPriceINR": 50,
+        "unitPricePaise": 5000
+      },
+      "projectedLoopCoinsEarned": 4,
+      "isTemplateOnly": true
+    },
+    {
+      "templateId": "tpl_pool_kuthambakkam_dinner",
+      "label": "Kuthambakkam Mandi Squad Pool",
+      "poolKey": "gate_block_c|cl_kuthambakkam_thirumazhisai",
+      "gateId": "gate_block_c",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "venueId": "res_marakkesh_mandi",
+      "venueName": "Marakkesh Mandi",
+      "mealTime": "DINNER",
+      "windowSeconds": 900,
+      "exampleJoinedStudents": 5,
+      "feeTierId": "tier_mid",
+      "soloDeliveryFeeINR": 40,
+      "pooledDeliveryFeePerStudentINR": 14,
+      "deliverySavingsPerStudentINR": 26,
+      "sampleOrderItem": {
+        "itemId": "item_marakkesh_mandi_chicken_mandi_half",
+        "name": "Chicken Mandi Half",
+        "unitPriceINR": 650,
+        "unitPricePaise": 65000
+      },
+      "projectedLoopCoinsEarned": 52,
+      "isTemplateOnly": true
+    },
+    {
+      "templateId": "tpl_pool_palanjur_latenight",
+      "label": "Girls Hostel Late-Night Exam Pool",
+      "poolKey": "gate_girls|cl_palanjur_queensland",
+      "gateId": "gate_girls",
+      "clusterId": "cl_palanjur_queensland",
+      "venueId": "fc_tummy_temptation",
+      "venueName": "Tummy Temptation",
+      "mealTime": "LATE_NIGHT",
+      "windowSeconds": 900,
+      "exampleJoinedStudents": 4,
+      "feeTierId": "tier_near",
+      "soloDeliveryFeeINR": 30,
+      "pooledDeliveryFeePerStudentINR": 13,
+      "deliverySavingsPerStudentINR": 17,
+      "sampleOrderItem": {
+        "itemId": "fc_tummy_temptation_item_chicken_shawarma_roll",
+        "name": "Chicken Shawarma Roll",
+        "unitPriceINR": 160,
+        "unitPricePaise": 16000
+      },
+      "projectedLoopCoinsEarned": 12,
+      "isTemplateOnly": true
+    }
+  ],
+  "activePoolTemplateNote": "Illustrative templates referencing real venueId/itemId records and exact feeTier pricing — not live orders.",
+  "coinsPolicyRef": "Loop Coins — 8% earn on completed pooled food orders (coinsEligible=true venues), 5% solo; 150/week cap; 14-day FIFO expiry."
+}

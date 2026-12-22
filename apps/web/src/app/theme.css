@@ -1,0 +1,25 @@
+:root { --swiggy-orange: #FF8A1F; --swiggy-orange-ink: #F57C00; }
+.app-frame { background: radial-gradient(900px 500px at 0% 0%, #FFE4C4, transparent 70%), radial-gradient(800px 500px at 100% 20%, #FFE0E6, transparent 70%), radial-gradient(900px 600px at 40% 100%, #FFF3C4, transparent 70%), #FFFBF6 !important; }
+
+/* Every page: cards, headings, buttons, inputs */
+.app-frame main :is(.sg-card, .sw-card, .pl-card, .shadow-sw-card) { background-color: #fff; border: 1px solid #FFE3C7 !important; border-radius: 24px !important; box-shadow: 0 10px 30px rgba(255,138,31,.12) !important; transition: transform .25s, box-shadow .25s; animation: rise .5s both; }
+.app-frame main :is(.sg-card, .sw-card, .pl-card):hover { transform: translateY(-5px); box-shadow: 0 20px 44px rgba(255,138,31,.25) !important; }
+.app-frame main :is(.sg-card, .sw-card):not(:has(img))::before { content: ""; display: block; height: 5px; margin-bottom: 10px; border-radius: 9px; background: linear-gradient(90deg,#FF8A1F,#FFC531,#FF6F91); }
+.app-frame :is(.sw-btn, .bg-swiggy-orange, .bg-swiggy-orange-ink, .bg-swiggy-orange-dark, .bg-\[var\(--swiggy-orange-ink\)\]) { background: linear-gradient(100deg,#FF8A1F,#FFAE1F,#FF8A1F) 0/200% !important; color: #fff !important; box-shadow: 0 8px 20px rgba(255,138,31,.35); transition: background-position .4s, transform .15s; }
+.app-frame :is(.sw-btn, .bg-swiggy-orange, .bg-swiggy-orange-ink):hover { background-position: 100% !important; transform: translateY(-2px); }
+.app-frame button:not(:disabled):active { transform: scale(.95); }
+.app-frame main h2 { font-weight: 800; letter-spacing: -.02em; }
+.app-frame main :is(input, select, textarea):focus { border-color: #FF8A1F !important; box-shadow: 0 0 0 4px rgba(255,138,31,.18); outline: none; }
+.app-frame .pl-chip { background: #fff; border-color: #FFDDBA; transition: .2s; }
+.app-frame .pl-chip:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(255,138,31,.25); }
+.app-frame .pl-chip[aria-pressed='true'] { background: linear-gradient(100deg,#FF8A1F,#FFB020); color: #fff; }
+
+/* Photos zoom on hover */
+.app-frame .zoom img { transition: transform .6s; }
+.app-frame .zoom:hover img { transform: scale(1.1); }
+
+/* Demo Sim: bottom left, out of the way */
+.app-frame button.bg-swiggy-charcoal { position: fixed; left: 14px; bottom: calc(var(--bottom-nav-h) + 14px); background: #fff !important; color: #F57C00 !important; border: 2px dashed #FFB020; }
+
+@keyframes rise { from { opacity: 0; translate: 0 18px; } }
+@media (prefers-reduced-motion: reduce) { .app-frame * { animation: none !important; transition: none !important; } }

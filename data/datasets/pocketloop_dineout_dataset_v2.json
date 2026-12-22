@@ -1,0 +1,2469 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-21T19:57:00+05:30",
+  "product": "PocketLoop",
+  "dataset": "Dineout reservations and weekday-to-weekend Loop Coins loop",
+  "currency": "INR",
+  "timezone": "Asia/Kolkata",
+  "dataQuality": {
+    "venueNamesAndAddresses": "Updated from Google Maps lookups (2026-12-21); Nellai Raja tiffin center excluded from Dineout (unverified user seed).",
+    "venueIds": "Canonical venueId matching restaurants_v2, cafes_bakeries_v2, pooling_config_v2, and discounts_rewards_v2.",
+    "seatingAndSlots": "Simulated capacity & seat inventory; opening-hour bounds strictly match Maps hours (Nellai Nalabagam Sun close 15:30; Dessert bee Mon-Fri close 17:00, Sat-Sun close 22:00).",
+    "commercialOffers": "Proposed prototype offers; require merchant approval prior to production.",
+    "unknownFacilities": "parkingAvailable and acAvailable set to null where not independently confirmed."
+  },
+  "coinProgram": {
+    "coinName": "Loop Coins",
+    "conversionRateINR": 1,
+    "conversionRatePaise": 100,
+    "valueDisplay": "1 Loop Coin = ₹1",
+    "expiryDays": 14,
+    "expiryMethod": "FIFO; each earned lot expires 14 days after credit and earliest-expiring coins redeem first.",
+    "weeklyEarnCap": 150,
+    "weeklyCapPeriod": "Monday 00:00 through Sunday 23:59, Asia/Kolkata; includes base earn, pooling bonus, and streak bonus.",
+    "earnRules": {
+      "eligibleSpendBasis": "Completed, paid Food or Pool order item subtotal from coinsEligible=true venues after promo discounts; excludes delivery, platform, packaging fees, taxes, and amounts paid using Loop Coins.",
+      "soloFoodOrderRatePercent": 5,
+      "soloFoodOrderCoinsPer100INR": 5,
+      "pooledGateDropRatePercent": 8,
+      "pooledGateDropCoinsPer100INR": 8,
+      "poolingBonusNote": "The 8% pooled rate equals 5% base + 3% pooling bonus (not stacked on top of solo 5%).",
+      "rounding": "floor to whole coins per completed order",
+      "weekdayToWeekendStreakBonus": {
+        "coins": 10,
+        "maxAwardsPerWeek": 1,
+        "condition": "Complete at least one coinsEligible food order Mon-Fri AND one Sat-Sun in the same Asia/Kolkata calendar week. Credited after weekend completion, subject to the 150-coin weekly cap."
+      },
+      "nonEarningCategories": [
+        "Bakery-only / cake / dessert-only venues (coinsEligible=false: London Cakes, Robin's Pastry, CAKES & PIES, Dessert bee)",
+        "Dineout table bookings and Dineout bill payments"
+      ],
+      "cancelledOrRefunded": "Reverse coins credited for cancelled/refunded orders; partial refunds recompute earn on retained eligible spend and reverse the difference. Reverse streak bonus if reversal breaks the streak. Negative balance offsets future earn if already spent."
+    },
+    "redeemRules": {
+      "eligibleDaysForDineout": [
+        "SAT",
+        "SUN"
+      ],
+      "minBillINR": 200,
+      "minBillPaise": 20000,
+      "minBillBasis": "Eligible subtotal after promo/offer discount, before taxes and fees.",
+      "maxCoinsPerDineoutBooking": 100,
+      "maxCoinsPerPartnerOrder": 100,
+      "redemptionLimit": "Whole coins only; cannot exceed payable bill after offer discount.",
+      "eligibleVenuesNote": "Loop Coins may be redeemed at all 14 Dineout-eligible venues on Saturday/Sunday — including Dessert bee (which redeems on Sat-Sun Dineout even though bakery-only delivery orders do not earn coins).",
+      "stackingRules": [
+        "Loop Coins may be combined with cluster pooled delivery savings.",
+        "At most one promo code or one Dineout offer may be applied per order/booking.",
+        "One eligible promo code or Dineout offer may be combined with Loop Coins (up to the 100-coin cap, applied after the offer discount)."
+      ],
+      "refundOfRedeemedCoins": "On cancellation/refund, restore redeemed coins with original expiry dates; already-expired coins are not restored. Partial refunds restore proportionally, floored to whole coins."
+    },
+    "status": "PROPOSED_PROGRAM_TERMS"
+  },
+  "dineoutVenues": [
+    {
+      "venueId": "res_lemon_tree_kitchen",
+      "name": "Lemon tree kitchen",
+      "address": "2294+FC5, Thandal, Mevalurkuppam, Tamil Nadu 602105",
+      "googleMapsPlaceId": "ChIJhaNd3XuNUjoR3ZahuzYWuG8",
+      "clusterId": "cl_thandalam_corridor",
+      "diningType": "Casual Multi-Cuisine",
+      "ambienceTags": [
+        "Casual",
+        "Group-friendly",
+        "AC"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon-Sun: 10:00-23:00",
+      "seatingCapacity": 50,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 6,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 10% off weekend group bills (min ₹600, up to ₹200) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 800,
+      "avgBillForGroup4Paise": 80000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 25,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 20,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 20,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 17,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 20,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 17,
+            "note": "Weekend dinner"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "res_lemon_tree_kitchen_pct",
+          "title": "10% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 10,
+          "flatOffINR": 0,
+          "maxDiscountINR": 200,
+          "maxDiscountPaise": 20000,
+          "minBillINR": 600,
+          "minBillPaise": 60000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_lemon_tree_kitchen_flat",
+          "title": "₹100 off group bill of ₹800+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 100,
+          "maxDiscountINR": 100,
+          "maxDiscountPaise": 10000,
+          "minBillINR": 800,
+          "minBillPaise": 80000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_lemon_tree_kitchen_treat",
+          "title": "Complimentary 2 Lemon Sodas on group bills of ₹800+ (party of 4+)",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 600,
+          "minBillPaise": 60000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "item_lemon_tree_kitchen_chicken_dum_biryani",
+          "name": "Chicken Dum Biryani",
+          "priceINR": 210,
+          "pricePaise": 21000,
+          "isVeg": false
+        },
+        {
+          "itemId": "item_lemon_tree_kitchen_pepper_chicken",
+          "name": "Pepper Chicken",
+          "priceINR": 220,
+          "pricePaise": 22000,
+          "isVeg": false
+        },
+        {
+          "itemId": "item_lemon_tree_kitchen_paneer_butter_masala",
+          "name": "Paneer Butter Masala",
+          "priceINR": 220,
+          "pricePaise": 22000,
+          "isVeg": true
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "res_skj_multi_cuisine",
+      "name": "SKJ multi cuisine restaurant",
+      "address": "22FF+G7Q, Palanjur, Tamil Nadu 600123",
+      "googleMapsPlaceId": "ChIJYaC2v4aLUjoRQAuH5ogEkNU",
+      "clusterId": "cl_palanjur_queensland",
+      "diningType": "Casual Multi-Cuisine",
+      "ambienceTags": [
+        "Casual",
+        "Campus-nearby",
+        "Family-friendly"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Estimated Mon-Sun: 10:00-22:30 (hours not listed on Maps)",
+      "seatingCapacity": 54,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 7,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 12% off weekend group bills (min ₹600, up to ₹220) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 800,
+      "avgBillForGroup4Paise": 80000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 27,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 21,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 21,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 18,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 21,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 18,
+            "note": "Weekend dinner"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "res_skj_multi_cuisine_pct",
+          "title": "12% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 12,
+          "flatOffINR": 0,
+          "maxDiscountINR": 220,
+          "maxDiscountPaise": 22000,
+          "minBillINR": 600,
+          "minBillPaise": 60000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_skj_multi_cuisine_flat",
+          "title": "₹120 off group bill of ₹850+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 120,
+          "maxDiscountINR": 120,
+          "maxDiscountPaise": 12000,
+          "minBillINR": 850,
+          "minBillPaise": 85000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_skj_multi_cuisine_treat",
+          "title": "Complimentary Masala Buttermilk round for 4+ students",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 600,
+          "minBillPaise": 60000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "item_skj_multi_cuisine_chicken_biryani",
+          "name": "Chicken Biryani",
+          "priceINR": 210,
+          "pricePaise": 21000,
+          "isVeg": false
+        },
+        {
+          "itemId": "item_skj_multi_cuisine_dragon_chicken",
+          "name": "Dragon Chicken",
+          "priceINR": 220,
+          "pricePaise": 22000,
+          "isVeg": false
+        },
+        {
+          "itemId": "item_skj_multi_cuisine_kadai_paneer",
+          "name": "Kadai Paneer",
+          "priceINR": 220,
+          "pricePaise": 22000,
+          "isVeg": true
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "res_nivis_kitchen",
+      "name": "Nivi's kitchen",
+      "address": "QUEENSLAND AMUSEMENT PARK, Palanjur, Tamil Nadu 600123",
+      "googleMapsPlaceId": "ChIJEV0qHQCLUjoRdHzpV3P2Bf4",
+      "clusterId": "cl_palanjur_queensland",
+      "diningType": "South Indian Tiffin Diner",
+      "ambienceTags": [
+        "Homestyle",
+        "Late-night",
+        "Pocket-friendly"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon-Sun: 07:30-01:30 (next day)",
+      "seatingCapacity": 38,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 10% off weekend group bills (min ₹350, up to ₹120) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 500,
+      "avgBillForGroup4Paise": 50000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 20,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 16,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 16,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 14,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 16,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 14,
+            "note": "Weekend dinner"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "res_nivis_kitchen_pct",
+          "title": "10% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 10,
+          "flatOffINR": 0,
+          "maxDiscountINR": 120,
+          "maxDiscountPaise": 12000,
+          "minBillINR": 350,
+          "minBillPaise": 35000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_nivis_kitchen_flat",
+          "title": "₹60 off group bill of ₹500+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 60,
+          "maxDiscountINR": 60,
+          "maxDiscountPaise": 6000,
+          "minBillINR": 500,
+          "minBillPaise": 50000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_nivis_kitchen_treat",
+          "title": "Complimentary Filter Coffee round for party of 4+",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 350,
+          "minBillPaise": 35000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "item_nivis_kitchen_ghee_roast_dosa",
+          "name": "Ghee Roast Dosa",
+          "priceINR": 135,
+          "pricePaise": 13500,
+          "isVeg": true
+        },
+        {
+          "itemId": "item_nivis_kitchen_ven_pongal",
+          "name": "Ven Pongal",
+          "priceINR": 90,
+          "pricePaise": 9000,
+          "isVeg": true
+        },
+        {
+          "itemId": "item_nivis_kitchen_samosa_chaat",
+          "name": "Samosa Chaat",
+          "priceINR": 110,
+          "pricePaise": 11000,
+          "isVeg": true
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "res_nellai_nalabagam",
+      "name": "Nellai Nalabagam Restaurant",
+      "address": "27th, KM Stone, 168/6, Block A, Bengaluru - Chennai Hwy, Chembarambakkam, Tamil Nadu 600123",
+      "googleMapsPlaceId": "ChIJBQhkWqyLUjoRUNKH1w0HcwU",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "diningType": "Traditional South Indian",
+      "ambienceTags": [
+        "Highway diner",
+        "Traditional",
+        "Meals"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon-Sat: 07:00-22:00, Sun: 07:00-15:30",
+      "seatingCapacity": 54,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 7,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 10% off weekend group bills (min ₹450, up to ₹150) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 600,
+      "avgBillForGroup4Paise": 60000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 22,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 20,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 20,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 18,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 20,
+            "note": "Sunday lunch — restaurant closes 15:30"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "res_nellai_nalabagam_pct",
+          "title": "10% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 10,
+          "flatOffINR": 0,
+          "maxDiscountINR": 150,
+          "maxDiscountPaise": 15000,
+          "minBillINR": 450,
+          "minBillPaise": 45000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat 12:00-20:00 & Sun 12:00-14:30 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_nellai_nalabagam_flat",
+          "title": "₹80 off group bill of ₹600+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 80,
+          "maxDiscountINR": 80,
+          "maxDiscountPaise": 8000,
+          "minBillINR": 600,
+          "minBillPaise": 60000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat 12:00-20:00 & Sun 12:00-14:30 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_nellai_nalabagam_treat",
+          "title": "Complimentary Spiced Buttermilk for party of 4+ (Sun closes 3:30 PM)",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 450,
+          "minBillPaise": 45000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat 12:00-20:00 & Sun 12:00-14:30 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "item_nellai_nalabagam_tirunelveli_meals",
+          "name": "Tirunelveli Meals",
+          "priceINR": 180,
+          "pricePaise": 18000,
+          "isVeg": true
+        },
+        {
+          "itemId": "item_nellai_nalabagam_ghee_roast",
+          "name": "Ghee Roast",
+          "priceINR": 125,
+          "pricePaise": 12500,
+          "isVeg": true
+        },
+        {
+          "itemId": "item_nellai_nalabagam_sambar_rice",
+          "name": "Sambar Rice",
+          "priceINR": 120,
+          "pricePaise": 12000,
+          "isVeg": true
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "res_ss_bucket_biryani",
+      "name": "SS Bucket Biryani Thandalam",
+      "address": "No 308 Thandalam Chennai, Bengaluru - Chennai Hwy, Thandalam, Sriperumbudur, Tamil Nadu 602105",
+      "googleMapsPlaceId": "ChIJ-x2NSt2NUjoRnyfiPgL-b04",
+      "clusterId": "cl_thandalam_corridor",
+      "diningType": "Biryani Specialty",
+      "ambienceTags": [
+        "Group-friendly",
+        "High-energy",
+        "Highway"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon-Tue, Thu-Sat: 11:00-23:00; Wed: 10:00-23:00; Sun: 09:30-23:00",
+      "seatingCapacity": 54,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 7,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 10% off weekend group bills (min ₹1000, up to ₹250) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 1600,
+      "avgBillForGroup4Paise": 160000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 28,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 22,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 22,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 19,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 22,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 19,
+            "note": "Weekend dinner"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "res_ss_bucket_biryani_pct",
+          "title": "10% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 10,
+          "flatOffINR": 0,
+          "maxDiscountINR": 250,
+          "maxDiscountPaise": 25000,
+          "minBillINR": 1000,
+          "minBillPaise": 100000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_ss_bucket_biryani_flat",
+          "title": "₹150 off group bill of ₹1200+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 150,
+          "maxDiscountINR": 150,
+          "maxDiscountPaise": 15000,
+          "minBillINR": 1200,
+          "minBillPaise": 120000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_ss_bucket_biryani_treat",
+          "title": "Complimentary Onion Raita & Lime Soda pair on Bucket-for-4 dine-in",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 1000,
+          "minBillPaise": 100000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "item_ss_bucket_biryani_chicken_biryani_bucket_for_4",
+          "name": "Chicken Biryani Bucket for 4",
+          "priceINR": 920,
+          "pricePaise": 92000,
+          "isVeg": false
+        },
+        {
+          "itemId": "item_ss_bucket_biryani_chicken_65_family_pack",
+          "name": "Chicken 65 Family Pack",
+          "priceINR": 590,
+          "pricePaise": 59000,
+          "isVeg": false
+        },
+        {
+          "itemId": "item_ss_bucket_biryani_mutton_biryani_single",
+          "name": "Mutton Biryani Single",
+          "priceINR": 340,
+          "pricePaise": 34000,
+          "isVeg": false
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "res_marakkesh_mandi",
+      "name": "Marakkesh Mandi",
+      "address": "411, Bangalore Highway Road, Near EVP FILM CITY IRULAPALAYAM Road Padur, 411, Bengaluru - Chennai Hwy, near EVP FILM CITY, IRULAPALAYAM, Kuthambakkam, Chennai, Tamil Nadu 600124",
+      "googleMapsPlaceId": "ChIJbwr6aiFhUjoRSD3t31Zy_Rc",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "diningType": "Arabian Mandi & Grill",
+      "ambienceTags": [
+        "Group-seating",
+        "Celebrations",
+        "Highway"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon-Sun: 11:00-23:00",
+      "seatingCapacity": 62,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 9,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 12% off weekend group bills (min ₹1200, up to ₹300) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 2000,
+      "avgBillForGroup4Paise": 200000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 32,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 25,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 25,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 22,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 25,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 22,
+            "note": "Weekend dinner"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "res_marakkesh_mandi_pct",
+          "title": "12% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 12,
+          "flatOffINR": 0,
+          "maxDiscountINR": 300,
+          "maxDiscountPaise": 30000,
+          "minBillINR": 1200,
+          "minBillPaise": 120000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_marakkesh_mandi_flat",
+          "title": "₹180 off group bill of ₹1400+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 180,
+          "maxDiscountINR": 180,
+          "maxDiscountPaise": 18000,
+          "minBillINR": 1400,
+          "minBillPaise": 140000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_marakkesh_mandi_treat",
+          "title": "Complimentary Garlic Dip & Mint Lime Coolers on Full Mandi platter",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 1200,
+          "minBillPaise": 120000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "item_marakkesh_mandi_chicken_mandi_full",
+          "name": "Chicken Mandi Full",
+          "priceINR": 1250,
+          "pricePaise": 125000,
+          "isVeg": false
+        },
+        {
+          "itemId": "item_marakkesh_mandi_mutton_mandi_family_platter",
+          "name": "Mutton Mandi Family Platter",
+          "priceINR": 1750,
+          "pricePaise": 175000,
+          "isVeg": false
+        },
+        {
+          "itemId": "item_marakkesh_mandi_al_faham_chicken_half",
+          "name": "Al Faham Chicken Half",
+          "priceINR": 550,
+          "pricePaise": 55000,
+          "isVeg": false
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "res_raza_kitchen",
+      "name": "RAZA KITCHEN",
+      "address": "#3, padur road, Irulapalayam, Kuthambakkam, village, Chennai, Tamil Nadu 600124",
+      "googleMapsPlaceId": "ChIJZ_0FcUWLUjoRwGggT-JjBJQ",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "diningType": "Grill, Shawarma & Multi-Cuisine",
+      "ambienceTags": [
+        "Casual",
+        "Late-evening",
+        "Highway"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon-Tue: 11:00-23:30; Wed-Sun: 11:00-23:00",
+      "seatingCapacity": 46,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 5,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 10% off weekend group bills (min ₹700, up to ₹200) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 1000,
+      "avgBillForGroup4Paise": 100000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 24,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 19,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 19,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 16,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 19,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 16,
+            "note": "Weekend dinner"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "res_raza_kitchen_pct",
+          "title": "10% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 10,
+          "flatOffINR": 0,
+          "maxDiscountINR": 200,
+          "maxDiscountPaise": 20000,
+          "minBillINR": 700,
+          "minBillPaise": 70000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_raza_kitchen_flat",
+          "title": "₹100 off group bill of ₹900+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 100,
+          "maxDiscountINR": 100,
+          "maxDiscountPaise": 10000,
+          "minBillINR": 900,
+          "minBillPaise": 90000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_raza_kitchen_treat",
+          "title": "Complimentary Fresh Lime Juice pair for party of 4+",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 700,
+          "minBillPaise": 70000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "item_raza_kitchen_al_faham_chicken_half",
+          "name": "Al Faham Chicken Half",
+          "priceINR": 540,
+          "pricePaise": 54000,
+          "isVeg": false
+        },
+        {
+          "itemId": "item_raza_kitchen_chicken_biryani",
+          "name": "Chicken Biryani",
+          "priceINR": 230,
+          "pricePaise": 23000,
+          "isVeg": false
+        },
+        {
+          "itemId": "item_raza_kitchen_chicken_shawarma_roll",
+          "name": "Chicken Shawarma Roll",
+          "priceINR": 150,
+          "pricePaise": 15000,
+          "isVeg": false
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "res_sangeetha_veg",
+      "name": "Sangeetha Veg Restaurant | Poonamallee",
+      "address": "Bangalore Trunk Road, Thirumazhisai, Opp KFC, Chennai, Tamil Nadu 600124",
+      "googleMapsPlaceId": "ChIJvaqqqkmKUjoRMjNoNFp463Q",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "diningType": "Pure Veg Family Restaurant",
+      "ambienceTags": [
+        "Pure-veg",
+        "Jain-options",
+        "AC",
+        "Landmark"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon-Sun: 07:00-23:00",
+      "seatingCapacity": 78,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 13,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 10% off weekend group bills (min ₹1000, up to ₹250) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 1900,
+      "avgBillForGroup4Paise": 190000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 40,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 32,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 32,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 28,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 32,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 28,
+            "note": "Weekend dinner"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "res_sangeetha_veg_pct",
+          "title": "10% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 10,
+          "flatOffINR": 0,
+          "maxDiscountINR": 250,
+          "maxDiscountPaise": 25000,
+          "minBillINR": 1000,
+          "minBillPaise": 100000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_sangeetha_veg_flat",
+          "title": "₹150 off group bill of ₹1300+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 150,
+          "maxDiscountINR": 150,
+          "maxDiscountPaise": 15000,
+          "minBillINR": 1300,
+          "minBillPaise": 130000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_sangeetha_veg_treat",
+          "title": "Complimentary Filter Coffee round for party of 4+",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 1000,
+          "minBillPaise": 100000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "item_sangeetha_veg_south_indian_meals",
+          "name": "South Indian Meals",
+          "priceINR": 240,
+          "pricePaise": 24000,
+          "isVeg": true
+        },
+        {
+          "itemId": "item_sangeetha_veg_ghee_roast_dosa",
+          "name": "Ghee Roast Dosa",
+          "priceINR": 175,
+          "pricePaise": 17500,
+          "isVeg": true
+        },
+        {
+          "itemId": "item_sangeetha_veg_jain_paneer_masala",
+          "name": "Jain Paneer Masala",
+          "priceINR": 280,
+          "pricePaise": 28000,
+          "isVeg": true
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "res_sri_motel_highway",
+      "name": "Sri Motel Highway(Jain's)",
+      "address": "BANGALORE TRUNK ROAD, near POONAMALEE, Thirumazhisai, Chennai, Tamil Nadu 600123",
+      "googleMapsPlaceId": "ChIJuZXRXF2LUjoRiHfigmIl35c",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "diningType": "Highway Pure Veg & Jain Restaurant",
+      "ambienceTags": [
+        "Pure-veg",
+        "Jain-friendly",
+        "Early-breakfast"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon-Sun: 06:00-23:00",
+      "seatingCapacity": 66,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 10,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 10% off weekend group bills (min ₹750, up to ₹200) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 1100,
+      "avgBillForGroup4Paise": 110000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 34,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 27,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 27,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 23,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 27,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 23,
+            "note": "Weekend dinner"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "res_sri_motel_highway_pct",
+          "title": "10% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 10,
+          "flatOffINR": 0,
+          "maxDiscountINR": 200,
+          "maxDiscountPaise": 20000,
+          "minBillINR": 750,
+          "minBillPaise": 75000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_sri_motel_highway_flat",
+          "title": "₹100 off group bill of ₹1000+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 100,
+          "maxDiscountINR": 100,
+          "maxDiscountPaise": 10000,
+          "minBillINR": 1000,
+          "minBillPaise": 100000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "res_sri_motel_highway_treat",
+          "title": "Complimentary Sweet Lassi pair for party of 4+",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 750,
+          "minBillPaise": 75000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "item_sri_motel_highway_south_indian_meals",
+          "name": "South Indian Meals",
+          "priceINR": 220,
+          "pricePaise": 22000,
+          "isVeg": true
+        },
+        {
+          "itemId": "item_sri_motel_highway_jain_vegetable_pulao",
+          "name": "Jain Vegetable Pulao",
+          "priceINR": 220,
+          "pricePaise": 22000,
+          "isVeg": true
+        },
+        {
+          "itemId": "item_sri_motel_highway_ghee_roast_dosa",
+          "name": "Ghee Roast Dosa",
+          "priceINR": 160,
+          "pricePaise": 16000,
+          "isVeg": true
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "fc_tummy_temptation",
+      "name": "Tummy Temptation",
+      "address": "QUEENSLAND AMUSEMENT PARK, Palanjur, Tamil Nadu 600123",
+      "googleMapsPlaceId": "ChIJjRltFACLUjoRjSIQ4J8wYgs",
+      "clusterId": "cl_palanjur_queensland",
+      "diningType": "24x7 Fast Bites & Food Court",
+      "ambienceTags": [
+        "Open-24x7",
+        "Casual",
+        "Late-night"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon-Sun: Open 24 hours",
+      "seatingCapacity": 42,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 4,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 10% off weekend group bills (min ₹500, up to ₹150) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 800,
+      "avgBillForGroup4Paise": 80000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 21,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 16,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 16,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 14,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 16,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 14,
+            "note": "Weekend dinner"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "fc_tummy_temptation_pct",
+          "title": "10% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 10,
+          "flatOffINR": 0,
+          "maxDiscountINR": 150,
+          "maxDiscountPaise": 15000,
+          "minBillINR": 500,
+          "minBillPaise": 50000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "fc_tummy_temptation_flat",
+          "title": "₹75 off group bill of ₹700+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 75,
+          "maxDiscountINR": 75,
+          "maxDiscountPaise": 7500,
+          "minBillINR": 700,
+          "minBillPaise": 70000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "fc_tummy_temptation_treat",
+          "title": "Complimentary Masala Fries sharing tray on bills of ₹750+ (party of 4+)",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 500,
+          "minBillPaise": 50000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "fc_tummy_temptation_item_chicken_party_platter",
+          "name": "Chicken Party Platter",
+          "priceINR": 650,
+          "pricePaise": 65000,
+          "isVeg": false
+        },
+        {
+          "itemId": "fc_tummy_temptation_item_chicken_shawarma_roll",
+          "name": "Chicken Shawarma Roll",
+          "priceINR": 160,
+          "pricePaise": 16000,
+          "isVeg": false
+        },
+        {
+          "itemId": "fc_tummy_temptation_item_mixed_veg_snack_box",
+          "name": "Mixed Veg Snack Box",
+          "priceINR": 420,
+          "pricePaise": 42000,
+          "isVeg": true
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "fc_geant_cafe",
+      "name": "Geant cafe",
+      "address": "No 411 bengluru highway, Irulapalayam Rd, Chennai, Tamil Nadu 600123",
+      "googleMapsPlaceId": "ChIJb5nSO4qLUjoRmg0yyuNBNqA",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "diningType": "All-Day Highway Cafe",
+      "ambienceTags": [
+        "Early-morning",
+        "Quick-bites",
+        "Budget"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon, Thu, Sat-Sun: 04:30-23:00; Tue: 04:00-23:30; Wed, Fri: 04:30-23:30",
+      "seatingCapacity": 34,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 10% off weekend group bills (min ₹350, up to ₹100) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 500,
+      "avgBillForGroup4Paise": 50000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 18,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 14,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 14,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 12,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 14,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 12,
+            "note": "Weekend dinner"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "fc_geant_cafe_pct",
+          "title": "10% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 10,
+          "flatOffINR": 0,
+          "maxDiscountINR": 100,
+          "maxDiscountPaise": 10000,
+          "minBillINR": 350,
+          "minBillPaise": 35000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "fc_geant_cafe_flat",
+          "title": "₹50 off group bill of ₹450+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 50,
+          "maxDiscountINR": 50,
+          "maxDiscountPaise": 5000,
+          "minBillINR": 450,
+          "minBillPaise": 45000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "fc_geant_cafe_treat",
+          "title": "Complimentary Masala Tea round for party of 4+",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 350,
+          "minBillPaise": 35000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "fc_geant_cafe_item_veg_puff_party_box",
+          "name": "Veg Puff Party Box",
+          "priceINR": 360,
+          "pricePaise": 36000,
+          "isVeg": true
+        },
+        {
+          "itemId": "fc_geant_cafe_item_cheese_corn_sandwich",
+          "name": "Cheese Corn Sandwich",
+          "priceINR": 135,
+          "pricePaise": 13500,
+          "isVeg": true
+        },
+        {
+          "itemId": "fc_geant_cafe_item_filter_coffee",
+          "name": "Filter Coffee",
+          "priceINR": 45,
+          "pricePaise": 4500,
+          "isVeg": true
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "cf_ze_flavors",
+      "name": "Ze Flavors cafe",
+      "address": "13.031848, 80.029396, Palanjur, Tamil Nadu 600123",
+      "googleMapsPlaceId": "ChIJ6T6CPp-LUjoRiqEUXRPWZUE",
+      "clusterId": "cl_palanjur_queensland",
+      "diningType": "Resort-Campus Cafe",
+      "ambienceTags": [
+        "Airy",
+        "Garden-view",
+        "Hangout"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon-Sun: 07:00-22:00",
+      "seatingCapacity": 46,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 5,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 12% off weekend group bills (min ₹750, up to ₹220) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 1200,
+      "avgBillForGroup4Paise": 120000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 24,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 19,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 19,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 16,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 19,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 16,
+            "note": "Weekend dinner"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "cf_ze_flavors_pct",
+          "title": "12% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 12,
+          "flatOffINR": 0,
+          "maxDiscountINR": 220,
+          "maxDiscountPaise": 22000,
+          "minBillINR": 750,
+          "minBillPaise": 75000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "cf_ze_flavors_flat",
+          "title": "₹120 off group bill of ₹950+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 120,
+          "maxDiscountINR": 120,
+          "maxDiscountPaise": 12000,
+          "minBillINR": 950,
+          "minBillPaise": 95000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "cf_ze_flavors_treat",
+          "title": "Complimentary Cold Coffee pair on group bills of ₹1,000+ (party of 4+)",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 750,
+          "minBillPaise": 75000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "cf_ze_flavors_item_chicken_party_platter",
+          "name": "Chicken Party Platter",
+          "priceINR": 650,
+          "pricePaise": 65000,
+          "isVeg": false
+        },
+        {
+          "itemId": "cf_ze_flavors_item_paneer_pizza",
+          "name": "Paneer Pizza",
+          "priceINR": 280,
+          "pricePaise": 28000,
+          "isVeg": true
+        },
+        {
+          "itemId": "cf_ze_flavors_item_cold_coffee",
+          "name": "Cold Coffee",
+          "priceINR": 120,
+          "pricePaise": 12000,
+          "isVeg": true
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "cf_muscat_bakery",
+      "name": "Muscat bakery & Restaurants",
+      "address": "A16& A17, SIPCOT Industrial Park, highway, near Hyundai Company, Bangalore, Irungattukottai, Tamil Nadu 602105",
+      "googleMapsPlaceId": "ChIJ39KnW5eMUjoRkHYUO9SKTf8",
+      "clusterId": "cl_thandalam_corridor",
+      "diningType": "Highway Bakery & Casual Diner",
+      "ambienceTags": [
+        "Casual",
+        "Bakery-plus-meals",
+        "Highway"
+      ],
+      "coinsEligibleToEarnOnDelivery": true,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon-Sun: 07:00-22:00",
+      "seatingCapacity": 42,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 4,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 10% off weekend group bills (min ₹450, up to ₹150) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 700,
+      "avgBillForGroup4Paise": 70000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 22,
+            "note": "Lunch service"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 17,
+            "note": "Dinner service"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 17,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 15,
+            "note": "Weekend dinner"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 17,
+            "note": "Weekend lunch"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 15,
+            "note": "Weekend dinner"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "cf_muscat_bakery_pct",
+          "title": "10% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 10,
+          "flatOffINR": 0,
+          "maxDiscountINR": 150,
+          "maxDiscountPaise": 15000,
+          "minBillINR": 450,
+          "minBillPaise": 45000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "cf_muscat_bakery_flat",
+          "title": "₹70 off group bill of ₹650+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 70,
+          "maxDiscountINR": 70,
+          "maxDiscountPaise": 7000,
+          "minBillINR": 650,
+          "minBillPaise": 65000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "cf_muscat_bakery_treat",
+          "title": "Complimentary Tea round on group bills of ₹650+ (party of 4+)",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 450,
+          "minBillPaise": 45000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-20:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "cf_muscat_bakery_item_veg_puff_party_box",
+          "name": "Veg Puff Party Box",
+          "priceINR": 360,
+          "pricePaise": 36000,
+          "isVeg": true
+        },
+        {
+          "itemId": "cf_muscat_bakery_item_chicken_biryani",
+          "name": "Chicken Biryani",
+          "priceINR": 220,
+          "pricePaise": 22000,
+          "isVeg": false
+        },
+        {
+          "itemId": "cf_muscat_bakery_item_eggless_brownie_party_box",
+          "name": "Eggless Brownie Party Box",
+          "priceINR": 550,
+          "pricePaise": 55000,
+          "isVeg": true
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    },
+    {
+      "venueId": "cf_dessert_bee",
+      "name": "Dessert bee",
+      "address": "Ramanujar Nagar, Sriperumbudur, Tamil Nadu 602105",
+      "googleMapsPlaceId": "ChIJcWP0Z2HzUjoRMTcBfoZU7zs",
+      "clusterId": "cl_thandalam_corridor",
+      "diningType": "Boutique Dessert & Bakery Lounge",
+      "ambienceTags": [
+        "Dessert-bar",
+        "Birthday-hangout",
+        "Weekend-evening"
+      ],
+      "coinsEligibleToEarnOnDelivery": false,
+      "loopCoinsRedeemableOnWeekendDineout": true,
+      "openingHoursSummary": "Mon-Fri: 10:00-17:00; Sat-Sun: 10:00-22:00",
+      "seatingCapacity": 30,
+      "tableConfigs": [
+        {
+          "tableType": "2-Seater",
+          "count": 3,
+          "acAvailable": null
+        },
+        {
+          "tableType": "4-Seater",
+          "count": 1,
+          "acAvailable": null
+        },
+        {
+          "tableType": "6-Seater",
+          "count": 2,
+          "acAvailable": null
+        },
+        {
+          "tableType": "Group-8",
+          "count": 1,
+          "acAvailable": null
+        }
+      ],
+      "parkingAvailable": null,
+      "studentDiscountBanner": "Proposed: 10% off weekend group bills (min ₹500, up to ₹150) + redeem up to 100 Loop Coins.",
+      "avgBillForGroup4INR": 700,
+      "avgBillForGroup4Paise": 70000,
+      "slots": {
+        "weekday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 14,
+            "note": "Midday dessert slot"
+          },
+          {
+            "startTime": "14:30",
+            "endTime": "16:30",
+            "availableSeats": 14,
+            "note": "Afternoon slot — closes 17:00 Mon-Fri"
+          }
+        ],
+        "saturday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 16,
+            "note": "Weekend afternoon"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 16,
+            "note": "Weekend evening — open till 22:00"
+          }
+        ],
+        "sunday": [
+          {
+            "startTime": "12:00",
+            "endTime": "14:00",
+            "availableSeats": 16,
+            "note": "Weekend afternoon"
+          },
+          {
+            "startTime": "18:00",
+            "endTime": "20:00",
+            "availableSeats": 16,
+            "note": "Weekend evening — open till 22:00"
+          }
+        ]
+      },
+      "dineoutOffers": [
+        {
+          "offerId": "cf_dessert_bee_pct",
+          "title": "10% off weekend group dining",
+          "offerType": "PERCENT",
+          "flatOffPercent": 10,
+          "flatOffINR": 0,
+          "maxDiscountINR": 150,
+          "maxDiscountPaise": 15000,
+          "minBillINR": 500,
+          "minBillPaise": 50000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-21:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "cf_dessert_bee_flat",
+          "title": "₹75 off group bill of ₹700+",
+          "offerType": "FLAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 75,
+          "maxDiscountINR": 75,
+          "maxDiscountPaise": 7500,
+          "minBillINR": 700,
+          "minBillPaise": 70000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-21:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 2
+        },
+        {
+          "offerId": "cf_dessert_bee_treat",
+          "title": "Complimentary Eggless Chocolate Chip Cookie tray on Sat-Sun bills ₹700+ (party of 4+)",
+          "offerType": "COMPLIMENTARY_TREAT",
+          "flatOffPercent": 0,
+          "flatOffINR": 0,
+          "maxDiscountINR": 0,
+          "maxDiscountPaise": 0,
+          "minBillINR": 500,
+          "minBillPaise": 50000,
+          "validDays": [
+            "SAT",
+            "SUN"
+          ],
+          "validWindow": "Sat-Sun 12:00-21:00 Asia/Kolkata",
+          "maxCoinsRedeemable": 100,
+          "coinValueRule": "1 Loop Coin = ₹1",
+          "minimumPartySize": 4
+        }
+      ],
+      "signatureGroupDishes": [
+        {
+          "itemId": "cf_dessert_bee_item_eggless_brownie_party_box",
+          "name": "Eggless Brownie Party Box",
+          "priceINR": 550,
+          "pricePaise": 55000,
+          "isVeg": true
+        },
+        {
+          "itemId": "cf_dessert_bee_item_korean_cheese_bun",
+          "name": "Korean Cheese Bun",
+          "priceINR": 140,
+          "pricePaise": 14000,
+          "isVeg": true
+        },
+        {
+          "itemId": "cf_dessert_bee_item_eggless_chocolate_cake_jar",
+          "name": "Eggless Chocolate Cake Jar",
+          "priceINR": 160,
+          "pricePaise": 16000,
+          "isVeg": true
+        }
+      ],
+      "cancellationPolicy": "Free cancellation up to 60 minutes before slot start; no-shows release the table after 15 minutes.",
+      "bookingFeeINR": 0,
+      "bookingFeePaise": 0
+    }
+  ]
+}

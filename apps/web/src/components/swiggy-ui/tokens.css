@@ -1,0 +1,74 @@
+/* PocketLoop "campus food stall" tokens. Light orange only. */
+:root {
+  --swiggy-orange: #FF9D45;
+  --swiggy-orange-ink: #B4530A;
+  --swiggy-orange-hover: #FFB06B;
+  --swiggy-salt: #FFF0E0;
+  --swiggy-tint-soft: #FFF5EA;
+  --swiggy-tint-mid: #FFD3AC;
+  --swiggy-amber-accent: #FFC857;
+  --accent-grad: linear-gradient(115deg, #FFB06B, #FFC857 55%, #FFB06B);
+  --accent-shadow: 0 10px 26px -8px rgba(255,157,69,.75);
+
+  --bg-backdrop: #FFF9F3; --bg-canvas: #FFF9F3; --bg-surface: #FFFFFF;
+  --bg-subtle: #FFF3E6; --bg-elevated: #FFFFFF; --bg-surface-subtle: var(--bg-subtle);
+  --text-primary: #5B2C0B; --text-heading: #6B300A; --text-muted: #8A5A38;
+  --text-muted-strong: #7A4B2B; --text-subtle: rgba(91,44,11,.7);
+  --border-default: #FFE0C2; --border-hairline: rgba(180,83,10,.18); --border-subtle: var(--border-default);
+
+  /* Former blue (Essentials) and mint (Dineout) accents now sit in the orange family */
+  --instamart-blue: #B4530A; --instamart-blue-tint: #FFF0E0; --instamart-blue-mid: #FFC999; --instamart-blue-hover: #96450A;
+  --dineout-mint: #FFD9A8; --dineout-mint-bright: #FFE6C2; --dineout-deep: #B4530A;
+
+  --veg-green: #17804F; --veg-green-ink: #17804F; --nonveg-red: #C0392B;
+  --success: #17804F; --warning: #FFC857; --warning-ink: #8A5300; --amber-ink: #8A5300;
+  --danger: #D64533; --danger-ink: #B3362A; --danger-red: var(--danger-ink); --info: #B4530A;
+
+  --font-swiggy: var(--font-body), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  --radius-control: 14px; --radius-card: 22px; --radius-sheet: 28px; --radius-pill: 9999px;
+  --shadow-soft: 0 16px 40px -20px rgba(230,120,30,.35);
+  --ease-spring: cubic-bezier(.22,1,.36,1);
+  --sg-shadow-card: 0 10px 30px -16px rgba(230,120,30,.4);
+  --sg-shadow-hover: 0 22px 44px -18px rgba(230,120,30,.55);
+  --sg-border-hairline: 1px solid var(--border-default);
+  --sg-glass-bg: rgba(255,249,243,.85);
+  --sg-glass-blur: saturate(1.4) blur(14px);
+  --sg-ring-orange: 0 0 0 4px rgba(255,157,69,.3);
+  --sg-green-tint: #EFFAF3;
+
+  --fs-display: 2.5rem;    --lh-display: 1.05;   --ls-display: -0.02em;
+  --fs-h1: 1.75rem;        --lh-h1: 1.15;        --ls-h1: -0.015em;
+  --fs-h2: 1.375rem;       --lh-h2: 1.2;         --ls-h2: -0.01em;
+  --fs-h3: 1.0625rem;      --lh-h3: 1.3;         --ls-h3: 0;
+  --fs-body: .9375rem;     --lh-body: 1.5;       --ls-body: 0;
+  --fs-body-sm: .8125rem;  --lh-body-sm: 1.45;   --ls-body-sm: 0;
+  --fs-caption: .75rem;    --lh-caption: 1.4;    --ls-caption: 0;
+  --fs-micro: .6875rem;    --lh-micro: 1.3;      --ls-micro: .01em;
+
+  --header-h: 68px; --bottom-nav-h: 84px; --robot-fab-clearance: 120px; --tap-min: 44px;
+  --safe-top: env(safe-area-inset-top, 0px); --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px); --safe-left: env(safe-area-inset-left, 0px);
+
+  --focus-ring-food: 3px solid #B4530A; --focus-ring-pod: 3px solid #B4530A; --focus-ring-offset: 2px;
+
+  --z-base: 0; --z-raised: 10; --z-section-header: 20; --z-floating-bar: 30; --z-shell-nav: 40;
+  --z-robot: 45; --z-backdrop: 50; --z-sheet: 60; --z-modal: 70; --z-toast: 80; --z-skip-link: 90;
+}
+@media (min-width: 1024px) { :root { --header-h: 76px; --bottom-nav-h: 0px; } }
+
+.sg-root { font-family: var(--font-swiggy); font-size: 14px; line-height: 1.45; color: var(--text-primary); }
+.sg-heading { font-family: var(--font-display), sans-serif; font-weight: 800; color: var(--text-heading); }
+.sg-num, .numeric, .tabular-nums { font-variant-numeric: tabular-nums; }
+.sg-sticky-header { position: sticky; top: 0; border-bottom: var(--sg-border-hairline); background: var(--sg-glass-bg); backdrop-filter: blur(10px); }
+.sg-glass { background: var(--sg-glass-bg); -webkit-backdrop-filter: var(--sg-glass-blur); backdrop-filter: var(--sg-glass-blur); border-bottom: var(--sg-border-hairline); }
+.sg-card { background: #fff; border: var(--sg-border-hairline); border-radius: var(--radius-card); box-shadow: var(--sg-shadow-card); }
+
+.type-display { font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: var(--ls-display); font-weight: 800; }
+.type-h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); letter-spacing: var(--ls-h1); font-weight: 800; }
+.type-h2 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); font-weight: 700; }
+.type-h3 { font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 700; }
+.type-body { font-size: var(--fs-body); line-height: var(--lh-body); }
+.type-body-sm { font-size: var(--fs-body-sm); line-height: var(--lh-body-sm); }
+.type-caption { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 500; }
+.type-micro { font-size: var(--fs-micro); line-height: var(--lh-micro); font-weight: 600; }

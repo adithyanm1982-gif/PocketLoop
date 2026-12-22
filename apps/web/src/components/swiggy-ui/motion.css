@@ -1,0 +1,79 @@
+/* Phase 2 motion kit: transform/opacity only (GPU-composited). Names are sg-prefixed utilities; keyframes per spec. */
+/* Canonical durations for new work; existing timings are unchanged. */
+:root { --dur-fast: 150ms; --dur-base: 250ms; --dur-slow: 420ms; }
+
+@keyframes shimmerWave { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@keyframes badgePulse { 0% { transform: scale(.8); opacity: .55; } 80%, 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes sgPopIn { 0% { transform: scale(.85); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes slideUpSheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes rejectShake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@keyframes toastSpring { 0% { transform: translateY(24px) scale(.96); opacity: 0; } 60% { transform: translateY(-3px) scale(1.01); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes sheenSweep { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }
+@keyframes sgSpin { to { transform: rotate(360deg); } }
+
+.sg-anim-pop { animation: sgPopIn .32s var(--ease-spring) both; }
+.sg-anim-sheet { animation: slideUpSheet .38s var(--ease-spring) both; }
+.sg-anim-shake { animation: rejectShake .4s var(--ease-spring) both; }
+.sg-anim-toast { animation: toastSpring .45s var(--ease-spring) both; }
+.sg-spin { animation: sgSpin .7s linear infinite; }
+.sg-press { transition: transform 150ms var(--ease-spring), box-shadow 200ms; }
+.sg-press:active:not(:disabled) { transform: scale(.97); }
+.sg-lift { transition: transform 220ms var(--ease-spring), box-shadow 220ms, border-color 220ms; }
+.sg-lift:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); }
+.sg-zoom img, .sg-zoom .sg-zoom-target { transition: transform 400ms var(--ease-spring); }
+.sg-zoom:hover img, .sg-zoom:hover .sg-zoom-target { transform: scale(1.04); }
+.sg-sheen { position: relative; overflow: hidden; }
+.sg-sheen::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(-120%) skewX(-20deg); pointer-events: none; }
+.sg-sheen:hover:not(:disabled)::after { animation: sheenSweep .7s var(--ease-spring); }
+.sg-shimmer { position: relative; overflow: hidden; background: #ECECF0; border-radius: var(--radius-control); }
+.sg-shimmer::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation: shimmerWave 1.3s linear infinite; }
+.sg-pulse-ring { position: absolute; inset: 0; border-radius: 9999px; background: currentColor; animation: badgePulse 1.8s var(--ease-spring) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-anim-pop, .sg-anim-sheet, .sg-anim-shake, .sg-anim-toast, .sg-sheen:hover::after,
+  .sg-shimmer::after, .sg-pulse-ring { animation: none !important; }
+  .sg-press, .sg-lift, .sg-zoom img, .sg-zoom .sg-zoom-target { transition: none !important; }
+  .sg-lift:hover { transform: none; }
+  .sg-zoom:hover img, .sg-zoom:hover .sg-zoom-target { transform: none; }
+  .sg-spin { animation-duration: 2s; }
+}
+
+/* Phase 5: Essentials additions (transform/opacity only) */
+@keyframes sgFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sgTabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sgBarUp { from { transform: translateY(110%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.sg-anim-fade { animation: sgFadeIn .25s ease-out both; }
+.sg-anim-tab { animation: sgTabIn .32s var(--ease-spring) both; }
+.sg-anim-bar { animation: sgBarUp .42s var(--ease-spring) both; }
+.sg-chips { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; overscroll-behavior-x: contain; }
+.sg-chips::-webkit-scrollbar { display: none; }
+.sg-chips > * { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) { .sg-anim-fade, .sg-anim-tab, .sg-anim-bar { animation: none !important; } .sg-chips { scroll-behavior: auto; } }
+
+/* Phase 15A: reusable micro-interactions (transform/opacity only) */
+@keyframes sgStaggerIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sgPillPop { 0% { transform: scale(.94); } 55% { transform: scale(1.035); } 100% { transform: scale(1); } }
+.sg-card-hover { transition: transform 240ms var(--ease-spring), box-shadow 240ms var(--ease-spring); will-change: transform; }
+@media (hover: hover) { .sg-card-hover:hover { transform: translateY(-2px); box-shadow: var(--sg-shadow-hover); } }
+.sg-card-hover:active { transform: scale(.98); }
+/* a card holding its own controls (inputs, buttons, links) must not shrink while one of them is pressed */
+.sg-card-hover:has(:is(input, button, select, textarea, a, summary):active) { transform: none; }
+/* fill-mode is `backwards` (not `both`): once finished, the animation stops pinning transform, so .sg-card-hover lift and .sg-press scale work on the same element. */
+.sg-stagger-1, .sg-stagger-2, .sg-stagger-3, .sg-stagger-4, .sg-stagger-5, .sg-stagger-6 { animation: sgStaggerIn .46s var(--ease-spring) backwards; }
+.sg-stagger-1 { animation-delay: 0ms; } .sg-stagger-2 { animation-delay: 60ms; } .sg-stagger-3 { animation-delay: 120ms; }
+.sg-stagger-4 { animation-delay: 180ms; } .sg-stagger-5 { animation-delay: 240ms; } .sg-stagger-6 { animation-delay: 300ms; }
+.sg-pill-pop { animation: sgPillPop .3s var(--ease-spring) backwards; }
+.sg-tab-indicator { transition: transform 420ms var(--ease-spring), opacity 200ms; }
+@media (prefers-reduced-motion: reduce) {
+  .sg-stagger-1, .sg-stagger-2, .sg-stagger-3, .sg-stagger-4, .sg-stagger-5, .sg-stagger-6, .sg-pill-pop { animation: none !important; opacity: 1; transform: none; }
+  .sg-card-hover, .sg-tab-indicator { transition: none !important; }
+  .sg-card-hover:hover, .sg-card-hover:active, .sg-press:active:not(:disabled) { transform: none !important; }
+}
+
+/* Phase 26B: global reduced-motion safety net. State stays visible; only movement is removed. */
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0.01ms; --dur-base: 0.01ms; --dur-slow: 0.01ms; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+  .animate-pulse, .animate-bounce, .animate-ping, [class*="robot-"] * { animation: none !important; }
+  .animate-spin { animation-duration: 2s !important; } /* keep loading feedback */
+}

@@ -1,0 +1,1806 @@
+{
+  "schemaVersion": "2.0.0",
+  "generatedAt": "2026-12-21T19:57:00+05:30",
+  "product": "PocketLoop",
+  "currency": "INR",
+  "timezone": "Asia/Kolkata",
+  "datasetNotes": {
+    "status": "PROPOSED_PROTOTYPE_DATA",
+    "venueIds": "Canonical venueId matching all 4 sibling v2 datasets.",
+    "clusterIds": "Exact match to pooling_config_v2 (Nellai Nalabagam in cl_kuthambakkam_thirumazhisai).",
+    "mealTimeEnum": [
+      "BREAKFAST",
+      "LUNCH",
+      "SNACKS",
+      "DINNER",
+      "LATE_NIGHT"
+    ],
+    "bundlePricing": "Every combo references real menu itemIds; priceINR is strictly lower than sum of regular item prices."
+  },
+  "venueDirectory": [
+    {
+      "venueId": "res_lemon_tree_kitchen",
+      "name": "Lemon tree kitchen",
+      "clusterId": "cl_thandalam_corridor",
+      "category": "RESTAURANT_HOTEL_DINING",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_near",
+      "soloDeliveryFeeINR": 30
+    },
+    {
+      "venueId": "res_skj_multi_cuisine",
+      "name": "SKJ multi cuisine restaurant",
+      "clusterId": "cl_palanjur_queensland",
+      "category": "RESTAURANT_HOTEL_DINING",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_near",
+      "soloDeliveryFeeINR": 30
+    },
+    {
+      "venueId": "res_nivis_kitchen",
+      "name": "Nivi's kitchen",
+      "clusterId": "cl_palanjur_queensland",
+      "category": "RESTAURANT_HOTEL_DINING",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_near",
+      "soloDeliveryFeeINR": 30
+    },
+    {
+      "venueId": "res_nellai_raja_tiffin",
+      "name": "Nellai Raja tiffin center",
+      "clusterId": "cl_palanjur_queensland",
+      "category": "RESTAURANT_HOTEL_DINING",
+      "isPoolEligible": true,
+      "isDineoutEligible": false,
+      "coinsEligible": true,
+      "feeTierId": "tier_near",
+      "soloDeliveryFeeINR": 30
+    },
+    {
+      "venueId": "res_nellai_nalabagam",
+      "name": "Nellai Nalabagam Restaurant",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "category": "RESTAURANT_HOTEL_DINING",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_mid",
+      "soloDeliveryFeeINR": 40
+    },
+    {
+      "venueId": "res_ss_bucket_biryani",
+      "name": "SS Bucket Biryani Thandalam",
+      "clusterId": "cl_thandalam_corridor",
+      "category": "RESTAURANT_HOTEL_DINING",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_near",
+      "soloDeliveryFeeINR": 30
+    },
+    {
+      "venueId": "res_marakkesh_mandi",
+      "name": "Marakkesh Mandi",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "category": "RESTAURANT_HOTEL_DINING",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_mid",
+      "soloDeliveryFeeINR": 40
+    },
+    {
+      "venueId": "res_raza_kitchen",
+      "name": "RAZA KITCHEN",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "category": "RESTAURANT_HOTEL_DINING",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_mid",
+      "soloDeliveryFeeINR": 40
+    },
+    {
+      "venueId": "res_sangeetha_veg",
+      "name": "Sangeetha Veg Restaurant | Poonamallee",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "category": "RESTAURANT_HOTEL_DINING",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_far",
+      "soloDeliveryFeeINR": 50
+    },
+    {
+      "venueId": "res_sri_motel_highway",
+      "name": "Sri Motel Highway(Jain's)",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "category": "RESTAURANT_HOTEL_DINING",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_far",
+      "soloDeliveryFeeINR": 50
+    },
+    {
+      "venueId": "fc_tummy_temptation",
+      "name": "Tummy Temptation",
+      "clusterId": "cl_palanjur_queensland",
+      "category": "FOOD_COURT_QUICK_BITES",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_near",
+      "soloDeliveryFeeINR": 30
+    },
+    {
+      "venueId": "fc_geant_cafe",
+      "name": "Geant cafe",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "category": "FOOD_COURT_QUICK_BITES",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_mid",
+      "soloDeliveryFeeINR": 40
+    },
+    {
+      "venueId": "fc_ganesh_food_court",
+      "name": "Ganesh Food Court",
+      "clusterId": "cl_thandalam_corridor",
+      "category": "FOOD_COURT_QUICK_BITES",
+      "isPoolEligible": true,
+      "isDineoutEligible": false,
+      "coinsEligible": true,
+      "feeTierId": "tier_far",
+      "soloDeliveryFeeINR": 50
+    },
+    {
+      "venueId": "cf_ze_flavors",
+      "name": "Ze Flavors cafe",
+      "clusterId": "cl_palanjur_queensland",
+      "category": "CAFE_BAKERY",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_near",
+      "soloDeliveryFeeINR": 30
+    },
+    {
+      "venueId": "cf_london_cakes",
+      "name": "London Cakes",
+      "clusterId": "cl_thandalam_corridor",
+      "category": "CAFE_BAKERY",
+      "isPoolEligible": true,
+      "isDineoutEligible": false,
+      "coinsEligible": false,
+      "feeTierId": "tier_near",
+      "soloDeliveryFeeINR": 30
+    },
+    {
+      "venueId": "cf_muscat_bakery",
+      "name": "Muscat bakery & Restaurants",
+      "clusterId": "cl_thandalam_corridor",
+      "category": "CAFE_BAKERY",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": true,
+      "feeTierId": "tier_mid",
+      "soloDeliveryFeeINR": 40
+    },
+    {
+      "venueId": "cf_robins_pastry",
+      "name": "Robin's Pastry",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "category": "CAFE_BAKERY",
+      "isPoolEligible": true,
+      "isDineoutEligible": false,
+      "coinsEligible": false,
+      "feeTierId": "tier_far",
+      "soloDeliveryFeeINR": 50
+    },
+    {
+      "venueId": "cf_cakes_and_pies",
+      "name": "CAKES & PIES",
+      "clusterId": "cl_kuthambakkam_thirumazhisai",
+      "category": "CAFE_BAKERY",
+      "isPoolEligible": true,
+      "isDineoutEligible": false,
+      "coinsEligible": false,
+      "feeTierId": "tier_far",
+      "soloDeliveryFeeINR": 50
+    },
+    {
+      "venueId": "cf_dessert_bee",
+      "name": "Dessert bee",
+      "clusterId": "cl_thandalam_corridor",
+      "category": "CAFE_BAKERY",
+      "isPoolEligible": true,
+      "isDineoutEligible": true,
+      "coinsEligible": false,
+      "feeTierId": "tier_extended",
+      "soloDeliveryFeeINR": 70
+    }
+  ],
+  "coinsPolicy": {
+    "coinName": "Loop Coins",
+    "conversionRateINR": 1,
+    "conversionRatePaise": 100,
+    "valueDisplay": "1 Loop Coin = ₹1",
+    "expiryDays": 14,
+    "expiryMethod": "FIFO; each earned lot expires 14 days after credit and earliest-expiring coins redeem first.",
+    "weeklyEarnCap": 150,
+    "weeklyCapPeriod": "Monday 00:00 through Sunday 23:59, Asia/Kolkata; includes base earn, pooling bonus, and streak bonus.",
+    "earnRules": {
+      "eligibleSpendBasis": "Completed, paid Food or Pool order item subtotal from coinsEligible=true venues after promo discounts; excludes delivery, platform, packaging fees, taxes, and amounts paid using Loop Coins.",
+      "soloFoodOrderRatePercent": 5,
+      "soloFoodOrderCoinsPer100INR": 5,
+      "pooledGateDropRatePercent": 8,
+      "pooledGateDropCoinsPer100INR": 8,
+      "poolingBonusNote": "The 8% pooled rate equals 5% base + 3% pooling bonus (not stacked on top of solo 5%).",
+      "rounding": "floor to whole coins per completed order",
+      "weekdayToWeekendStreakBonus": {
+        "coins": 10,
+        "maxAwardsPerWeek": 1,
+        "condition": "Complete at least one coinsEligible food order Mon-Fri AND one Sat-Sun in the same Asia/Kolkata calendar week. Credited after weekend completion, subject to the 150-coin weekly cap."
+      },
+      "nonEarningCategories": [
+        "Bakery-only / cake / dessert-only venues (coinsEligible=false: London Cakes, Robin's Pastry, CAKES & PIES, Dessert bee)",
+        "Dineout table bookings and Dineout bill payments"
+      ],
+      "cancelledOrRefunded": "Reverse coins credited for cancelled/refunded orders; partial refunds recompute earn on retained eligible spend and reverse the difference. Reverse streak bonus if reversal breaks the streak. Negative balance offsets future earn if already spent."
+    },
+    "redeemRules": {
+      "eligibleDaysForDineout": [
+        "SAT",
+        "SUN"
+      ],
+      "minBillINR": 200,
+      "minBillPaise": 20000,
+      "minBillBasis": "Eligible subtotal after promo/offer discount, before taxes and fees.",
+      "maxCoinsPerDineoutBooking": 100,
+      "maxCoinsPerPartnerOrder": 100,
+      "redemptionLimit": "Whole coins only; cannot exceed payable bill after offer discount.",
+      "eligibleVenuesNote": "Loop Coins may be redeemed at all 14 Dineout-eligible venues on Saturday/Sunday — including Dessert bee (which redeems on Sat-Sun Dineout even though bakery-only delivery orders do not earn coins).",
+      "stackingRules": [
+        "Loop Coins may be combined with cluster pooled delivery savings.",
+        "At most one promo code or one Dineout offer may be applied per order/booking.",
+        "One eligible promo code or Dineout offer may be combined with Loop Coins (up to the 100-coin cap, applied after the offer discount)."
+      ],
+      "refundOfRedeemedCoins": "On cancellation/refund, restore redeemed coins with original expiry dates; already-expired coins are not restored. Partial refunds restore proportionally, floored to whole coins."
+    },
+    "status": "PROPOSED_PROGRAM_TERMS"
+  },
+  "coupons": [
+    {
+      "code": "MORNING10",
+      "title": "Morning Saver",
+      "description": "10% off weekday breakfast orders.",
+      "discountType": "PERCENT",
+      "discountValue": 10,
+      "minOrderINR": 100,
+      "minOrderPaise": 10000,
+      "maxDiscountINR": 25,
+      "maxDiscountPaise": 2500,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "res_nellai_raja_tiffin",
+        "res_sangeetha_veg",
+        "res_sri_motel_highway"
+      ],
+      "validMealTimes": [
+        "BREAKFAST"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "isPoolOnly": false,
+      "termsShort": "One promo code per order; applies to item subtotal before fees. May stack with Loop Coins."
+    },
+    {
+      "code": "TIFFIN15",
+      "title": "Tiffin Flat ₹15 Off",
+      "description": "Flat ₹15 off breakfast tiffin at Palanjur favorites.",
+      "discountType": "FLAT",
+      "discountValue": 15,
+      "minOrderINR": 120,
+      "minOrderPaise": 12000,
+      "maxDiscountINR": 15,
+      "maxDiscountPaise": 1500,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "res_nivis_kitchen",
+        "res_nellai_raja_tiffin"
+      ],
+      "validMealTimes": [
+        "BREAKFAST"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "isPoolOnly": false,
+      "termsShort": "One promo code per order; applies to item subtotal before fees."
+    },
+    {
+      "code": "LUNCH10",
+      "title": "Campus Lunch 10%",
+      "description": "10% off weekday lunch bowls and rice meals.",
+      "discountType": "PERCENT",
+      "discountValue": 10,
+      "minOrderINR": 150,
+      "minOrderPaise": 15000,
+      "maxDiscountINR": 30,
+      "maxDiscountPaise": 3000,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "res_lemon_tree_kitchen",
+        "res_nellai_nalabagam",
+        "fc_ganesh_food_court"
+      ],
+      "validMealTimes": [
+        "LUNCH"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "isPoolOnly": false,
+      "termsShort": "One promo code per order; applies to item subtotal before fees."
+    },
+    {
+      "code": "VEG20",
+      "title": "Pure Veg Flat ₹20",
+      "description": "₹20 off lunch or dinner at pure-veg landmarks.",
+      "discountType": "FLAT",
+      "discountValue": 20,
+      "minOrderINR": 180,
+      "minOrderPaise": 18000,
+      "maxDiscountINR": 20,
+      "maxDiscountPaise": 2000,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "res_sangeetha_veg",
+        "res_sri_motel_highway"
+      ],
+      "validMealTimes": [
+        "LUNCH",
+        "DINNER"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "isPoolOnly": false,
+      "termsShort": "One promo code per order; includes Jain menu orders."
+    },
+    {
+      "code": "BIRYANI12",
+      "title": "Biryani Cravings 12%",
+      "description": "12% off lunch & dinner biryani orders.",
+      "discountType": "PERCENT",
+      "discountValue": 12,
+      "minOrderINR": 200,
+      "minOrderPaise": 20000,
+      "maxDiscountINR": 45,
+      "maxDiscountPaise": 4500,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "res_ss_bucket_biryani",
+        "res_raza_kitchen"
+      ],
+      "validMealTimes": [
+        "LUNCH",
+        "DINNER"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "isPoolOnly": false,
+      "termsShort": "One promo code per order; applies to eligible item subtotal before fees."
+    },
+    {
+      "code": "MANDI40",
+      "title": "Mandi Pool ₹40 Off",
+      "description": "₹40 off pooled mandi platters for groups.",
+      "discountType": "FLAT",
+      "discountValue": 40,
+      "minOrderINR": 500,
+      "minOrderPaise": 50000,
+      "maxDiscountINR": 40,
+      "maxDiscountPaise": 4000,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "res_marakkesh_mandi"
+      ],
+      "validMealTimes": [
+        "LUNCH",
+        "DINNER"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "isPoolOnly": true,
+      "termsShort": "Requires qualifying 3-6 student Gate Drop pool."
+    },
+    {
+      "code": "GATEDROP25",
+      "title": "Gate Drop Flat ₹25",
+      "description": "₹25 off any qualifying pooled order across all clusters.",
+      "discountType": "FLAT",
+      "discountValue": 25,
+      "minOrderINR": 250,
+      "minOrderPaise": 25000,
+      "maxDiscountINR": 25,
+      "maxDiscountPaise": 2500,
+      "applicableClusterIds": [
+        "cl_thandalam_corridor",
+        "cl_palanjur_queensland",
+        "cl_kuthambakkam_thirumazhisai"
+      ],
+      "applicableVenueIds": [],
+      "validMealTimes": [
+        "BREAKFAST",
+        "LUNCH",
+        "SNACKS",
+        "DINNER",
+        "LATE_NIGHT"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "isPoolOnly": true,
+      "termsShort": "Applies across all 3 clusters when order joins a qualifying 3-6 student pool."
+    },
+    {
+      "code": "POOL15",
+      "title": "Cluster Pool 15%",
+      "description": "15% off pooled group meals (up to ₹60).",
+      "discountType": "PERCENT",
+      "discountValue": 15,
+      "minOrderINR": 300,
+      "minOrderPaise": 30000,
+      "maxDiscountINR": 60,
+      "maxDiscountPaise": 6000,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "res_skj_multi_cuisine",
+        "res_nellai_nalabagam",
+        "res_ss_bucket_biryani",
+        "res_marakkesh_mandi"
+      ],
+      "validMealTimes": [
+        "LUNCH",
+        "DINNER"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "isPoolOnly": true,
+      "termsShort": "Requires qualifying pool. Note: Nellai Nalabagam closes 15:30 on Sundays (LUNCH only on Sun)."
+    },
+    {
+      "code": "CAFE10",
+      "title": "Afternoon Cafe 10%",
+      "description": "10% off weekday cafe snacks & drinks.",
+      "discountType": "PERCENT",
+      "discountValue": 10,
+      "minOrderINR": 150,
+      "minOrderPaise": 15000,
+      "maxDiscountINR": 30,
+      "maxDiscountPaise": 3000,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "fc_geant_cafe",
+        "cf_ze_flavors"
+      ],
+      "validMealTimes": [
+        "SNACKS"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI"
+      ],
+      "isPoolOnly": false,
+      "termsShort": "One promo code per order; applies to item subtotal before fees."
+    },
+    {
+      "code": "BAKERY15",
+      "title": "Bakery Treat ₹15 Off",
+      "description": "₹15 off snack & pastry orders across local bakeries.",
+      "discountType": "FLAT",
+      "discountValue": 15,
+      "minOrderINR": 150,
+      "minOrderPaise": 15000,
+      "maxDiscountINR": 15,
+      "maxDiscountPaise": 1500,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "cf_london_cakes",
+        "cf_muscat_bakery",
+        "cf_robins_pastry",
+        "cf_cakes_and_pies"
+      ],
+      "validMealTimes": [
+        "SNACKS"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "isPoolOnly": false,
+      "termsShort": "Note: bakery-only venues (London Cakes, Robin's Pastry, CAKES & PIES) do not earn Loop Coins."
+    },
+    {
+      "code": "DESSERT10",
+      "title": "Sweet Tooth 10%",
+      "description": "10% off pastries, brownies & weekend dessert cravings.",
+      "discountType": "PERCENT",
+      "discountValue": 10,
+      "minOrderINR": 180,
+      "minOrderPaise": 18000,
+      "maxDiscountINR": 35,
+      "maxDiscountPaise": 3500,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "cf_robins_pastry",
+        "cf_cakes_and_pies",
+        "cf_dessert_bee"
+      ],
+      "validMealTimes": [
+        "SNACKS"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "isPoolOnly": false,
+      "termsShort": "Valid during venue hours (Dessert bee closes 17:00 Mon-Fri, 22:00 Sat-Sun; Robin's opens 18:00)."
+    },
+    {
+      "code": "WEEKEND30",
+      "title": "Weekend Flat ₹30",
+      "description": "₹30 off weekend lunch or dinner orders.",
+      "discountType": "FLAT",
+      "discountValue": 30,
+      "minOrderINR": 300,
+      "minOrderPaise": 30000,
+      "maxDiscountINR": 30,
+      "maxDiscountPaise": 3000,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "res_lemon_tree_kitchen",
+        "res_skj_multi_cuisine",
+        "res_raza_kitchen",
+        "fc_tummy_temptation"
+      ],
+      "validMealTimes": [
+        "LUNCH",
+        "DINNER"
+      ],
+      "validDays": [
+        "SAT",
+        "SUN"
+      ],
+      "isPoolOnly": false,
+      "termsShort": "Valid Saturday & Sunday only; one promo code per order."
+    },
+    {
+      "code": "FRIDAY15",
+      "title": "Friday Unwind ₹15",
+      "description": "₹15 off Friday evening snacks or dinner.",
+      "discountType": "FLAT",
+      "discountValue": 15,
+      "minOrderINR": 150,
+      "minOrderPaise": 15000,
+      "maxDiscountINR": 15,
+      "maxDiscountPaise": 1500,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "fc_tummy_temptation",
+        "fc_geant_cafe",
+        "cf_ze_flavors"
+      ],
+      "validMealTimes": [
+        "SNACKS",
+        "DINNER"
+      ],
+      "validDays": [
+        "FRI"
+      ],
+      "isPoolOnly": false,
+      "termsShort": "Valid Fridays only; helps complete the weekday leg of the Loop Coins streak."
+    },
+    {
+      "code": "SQUAD60",
+      "title": "Squad Feast ₹60 Off",
+      "description": "₹60 off pooled orders of ₹750+ for hostel squads.",
+      "discountType": "FLAT",
+      "discountValue": 60,
+      "minOrderINR": 750,
+      "minOrderPaise": 75000,
+      "maxDiscountINR": 60,
+      "maxDiscountPaise": 6000,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "res_nellai_nalabagam",
+        "res_ss_bucket_biryani",
+        "res_marakkesh_mandi"
+      ],
+      "validMealTimes": [
+        "LUNCH",
+        "DINNER"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "isPoolOnly": true,
+      "termsShort": "Requires qualifying 3-6 student pool. Nellai Nalabagam Sun valid for LUNCH only (closes 15:30)."
+    },
+    {
+      "code": "NIGHTBITE15",
+      "title": "Late-Night Study ₹15",
+      "description": "₹15 off late-night exam orders at open-late venues.",
+      "discountType": "FLAT",
+      "discountValue": 15,
+      "minOrderINR": 150,
+      "minOrderPaise": 15000,
+      "maxDiscountINR": 15,
+      "maxDiscountPaise": 1500,
+      "applicableClusterIds": [],
+      "applicableVenueIds": [
+        "res_nivis_kitchen",
+        "fc_tummy_temptation",
+        "res_raza_kitchen",
+        "fc_geant_cafe"
+      ],
+      "validMealTimes": [
+        "DINNER",
+        "LATE_NIGHT"
+      ],
+      "validDays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "isPoolOnly": false,
+      "termsShort": "Valid at venues open past 22:30 (Nivi's till 01:30, Tummy Temptation 24x7, Geant & RAZA till 23:00/23:30)."
+    }
+  ],
+  "studentBudgetCombos": [
+    {
+      "comboId": "C01",
+      "title": "Idli & Filter Coffee Saver",
+      "priceTier": "UNDER_120",
+      "mealTime": "BREAKFAST",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "res_nellai_raja_tiffin"
+      ],
+      "items": [
+        {
+          "venueId": "res_nellai_raja_tiffin",
+          "itemId": "item_nellai_raja_tiffin_idli_sambar",
+          "name": "Idli Sambar",
+          "quantity": 1,
+          "unitPriceINR": 50,
+          "unitPricePaise": 5000,
+          "lineTotalINR": 50,
+          "lineTotalPaise": 5000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "res_nellai_raja_tiffin",
+          "itemId": "item_nellai_raja_tiffin_filter_coffee",
+          "name": "Filter Coffee",
+          "quantity": 1,
+          "unitPriceINR": 35,
+          "unitPricePaise": 3500,
+          "lineTotalINR": 35,
+          "lineTotalPaise": 3500,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 85,
+      "regularTotalPaise": 8500,
+      "priceINR": 75,
+      "pricePaise": 7500,
+      "bundleSavingsINR": 10,
+      "bundleSavingsPaise": 1000,
+      "effectiveDiscountPercent": 11.8,
+      "pricePerStudentINR": 75.0,
+      "coinsEligibleSubtotalINR": 75,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C02",
+      "title": "Nivi's Pongal & Coffee",
+      "priceTier": "UNDER_120",
+      "mealTime": "BREAKFAST",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "res_nivis_kitchen"
+      ],
+      "items": [
+        {
+          "venueId": "res_nivis_kitchen",
+          "itemId": "item_nivis_kitchen_ven_pongal",
+          "name": "Ven Pongal",
+          "quantity": 1,
+          "unitPriceINR": 90,
+          "unitPricePaise": 9000,
+          "lineTotalINR": 90,
+          "lineTotalPaise": 9000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "res_nivis_kitchen",
+          "itemId": "item_nivis_kitchen_filter_coffee",
+          "name": "Filter Coffee",
+          "quantity": 1,
+          "unitPriceINR": 45,
+          "unitPricePaise": 4500,
+          "lineTotalINR": 45,
+          "lineTotalPaise": 4500,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 135,
+      "regularTotalPaise": 13500,
+      "priceINR": 115,
+      "pricePaise": 11500,
+      "bundleSavingsINR": 20,
+      "bundleSavingsPaise": 2000,
+      "effectiveDiscountPercent": 14.8,
+      "pricePerStudentINR": 115.0,
+      "coinsEligibleSubtotalINR": 115,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C03",
+      "title": "Sangeetha Plain Dosa & Coffee",
+      "priceTier": "121_TO_180",
+      "mealTime": "BREAKFAST",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "res_sangeetha_veg"
+      ],
+      "items": [
+        {
+          "venueId": "res_sangeetha_veg",
+          "itemId": "item_sangeetha_veg_plain_dosa",
+          "name": "Plain Dosa",
+          "quantity": 1,
+          "unitPriceINR": 120,
+          "unitPricePaise": 12000,
+          "lineTotalINR": 120,
+          "lineTotalPaise": 12000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "res_sangeetha_veg",
+          "itemId": "item_sangeetha_veg_filter_coffee",
+          "name": "Filter Coffee",
+          "quantity": 1,
+          "unitPriceINR": 65,
+          "unitPricePaise": 6500,
+          "lineTotalINR": 65,
+          "lineTotalPaise": 6500,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 185,
+      "regularTotalPaise": 18500,
+      "priceINR": 160,
+      "pricePaise": 16000,
+      "bundleSavingsINR": 25,
+      "bundleSavingsPaise": 2500,
+      "effectiveDiscountPercent": 13.5,
+      "pricePerStudentINR": 160.0,
+      "coinsEligibleSubtotalINR": 160,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C04",
+      "title": "Nalabagam Sambar Rice & Buttermilk",
+      "priceTier": "121_TO_180",
+      "mealTime": "LUNCH",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "res_nellai_nalabagam"
+      ],
+      "items": [
+        {
+          "venueId": "res_nellai_nalabagam",
+          "itemId": "item_nellai_nalabagam_sambar_rice",
+          "name": "Sambar Rice",
+          "quantity": 1,
+          "unitPriceINR": 120,
+          "unitPricePaise": 12000,
+          "lineTotalINR": 120,
+          "lineTotalPaise": 12000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "res_nellai_nalabagam",
+          "itemId": "item_nellai_nalabagam_spiced_buttermilk",
+          "name": "Spiced Buttermilk",
+          "quantity": 1,
+          "unitPriceINR": 45,
+          "unitPricePaise": 4500,
+          "lineTotalINR": 45,
+          "lineTotalPaise": 4500,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 165,
+      "regularTotalPaise": 16500,
+      "priceINR": 145,
+      "pricePaise": 14500,
+      "bundleSavingsINR": 20,
+      "bundleSavingsPaise": 2000,
+      "effectiveDiscountPercent": 12.1,
+      "pricePerStudentINR": 145.0,
+      "coinsEligibleSubtotalINR": 145,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C05",
+      "title": "Lemon Tree Egg Rice & Lime",
+      "priceTier": "121_TO_180",
+      "mealTime": "LUNCH",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "res_lemon_tree_kitchen"
+      ],
+      "items": [
+        {
+          "venueId": "res_lemon_tree_kitchen",
+          "itemId": "item_lemon_tree_kitchen_egg_fried_rice",
+          "name": "Egg Fried Rice",
+          "quantity": 1,
+          "unitPriceINR": 155,
+          "unitPricePaise": 15500,
+          "lineTotalINR": 155,
+          "lineTotalPaise": 15500,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "res_lemon_tree_kitchen",
+          "itemId": "item_lemon_tree_kitchen_lime_juice",
+          "name": "Lime Juice",
+          "quantity": 1,
+          "unitPriceINR": 50,
+          "unitPricePaise": 5000,
+          "lineTotalINR": 50,
+          "lineTotalPaise": 5000,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 205,
+      "regularTotalPaise": 20500,
+      "priceINR": 180,
+      "pricePaise": 18000,
+      "bundleSavingsINR": 25,
+      "bundleSavingsPaise": 2500,
+      "effectiveDiscountPercent": 12.2,
+      "pricePerStudentINR": 180.0,
+      "coinsEligibleSubtotalINR": 180,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C06",
+      "title": "Geant Veg Sandwich & Tea",
+      "priceTier": "UNDER_120",
+      "mealTime": "SNACKS",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "fc_geant_cafe"
+      ],
+      "items": [
+        {
+          "venueId": "fc_geant_cafe",
+          "itemId": "fc_geant_cafe_item_veg_grilled_sandwich",
+          "name": "Veg Grilled Sandwich",
+          "quantity": 1,
+          "unitPriceINR": 110,
+          "unitPricePaise": 11000,
+          "lineTotalINR": 110,
+          "lineTotalPaise": 11000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "fc_geant_cafe",
+          "itemId": "fc_geant_cafe_item_tea",
+          "name": "Tea",
+          "quantity": 1,
+          "unitPriceINR": 25,
+          "unitPricePaise": 2500,
+          "lineTotalINR": 25,
+          "lineTotalPaise": 2500,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 135,
+      "regularTotalPaise": 13500,
+      "priceINR": 115,
+      "pricePaise": 11500,
+      "bundleSavingsINR": 20,
+      "bundleSavingsPaise": 2000,
+      "effectiveDiscountPercent": 14.8,
+      "pricePerStudentINR": 115.0,
+      "coinsEligibleSubtotalINR": 115,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C07",
+      "title": "Muscat Veg Puff & Tea",
+      "priceTier": "UNDER_120",
+      "mealTime": "SNACKS",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "cf_muscat_bakery"
+      ],
+      "items": [
+        {
+          "venueId": "cf_muscat_bakery",
+          "itemId": "cf_muscat_bakery_item_veg_puff",
+          "name": "Veg Puff",
+          "quantity": 1,
+          "unitPriceINR": 40,
+          "unitPricePaise": 4000,
+          "lineTotalINR": 40,
+          "lineTotalPaise": 4000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "cf_muscat_bakery",
+          "itemId": "cf_muscat_bakery_item_tea",
+          "name": "Tea",
+          "quantity": 1,
+          "unitPriceINR": 25,
+          "unitPricePaise": 2500,
+          "lineTotalINR": 25,
+          "lineTotalPaise": 2500,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 65,
+      "regularTotalPaise": 6500,
+      "priceINR": 55,
+      "pricePaise": 5500,
+      "bundleSavingsINR": 10,
+      "bundleSavingsPaise": 1000,
+      "effectiveDiscountPercent": 15.4,
+      "pricePerStudentINR": 55.0,
+      "coinsEligibleSubtotalINR": 55,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C08",
+      "title": "Robin's Brownie & Cold Coffee",
+      "priceTier": "ABOVE_180",
+      "mealTime": "SNACKS",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "cf_robins_pastry"
+      ],
+      "items": [
+        {
+          "venueId": "cf_robins_pastry",
+          "itemId": "cf_robins_pastry_item_eggless_chocolate_brownie",
+          "name": "Eggless Chocolate Brownie",
+          "quantity": 1,
+          "unitPriceINR": 110,
+          "unitPricePaise": 11000,
+          "lineTotalINR": 110,
+          "lineTotalPaise": 11000,
+          "coinsEligible": false
+        },
+        {
+          "venueId": "cf_robins_pastry",
+          "itemId": "cf_robins_pastry_item_cold_coffee",
+          "name": "Cold Coffee",
+          "quantity": 1,
+          "unitPriceINR": 120,
+          "unitPricePaise": 12000,
+          "lineTotalINR": 120,
+          "lineTotalPaise": 12000,
+          "coinsEligible": false
+        }
+      ],
+      "regularTotalINR": 230,
+      "regularTotalPaise": 23000,
+      "priceINR": 200,
+      "pricePaise": 20000,
+      "bundleSavingsINR": 30,
+      "bundleSavingsPaise": 3000,
+      "effectiveDiscountPercent": 13.0,
+      "pricePerStudentINR": 200.0,
+      "coinsEligibleSubtotalINR": 0,
+      "coinsEligibleRule": "NONE",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C09",
+      "title": "Ganesh Meals & Cutlet",
+      "priceTier": "ABOVE_180",
+      "mealTime": "LUNCH",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "fc_ganesh_food_court"
+      ],
+      "items": [
+        {
+          "venueId": "fc_ganesh_food_court",
+          "itemId": "fc_ganesh_food_court_item_south_indian_meals",
+          "name": "South Indian Meals",
+          "quantity": 1,
+          "unitPriceINR": 160,
+          "unitPricePaise": 16000,
+          "lineTotalINR": 160,
+          "lineTotalPaise": 16000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "fc_ganesh_food_court",
+          "itemId": "fc_ganesh_food_court_item_veg_cutlet",
+          "name": "Veg Cutlet",
+          "quantity": 1,
+          "unitPriceINR": 55,
+          "unitPricePaise": 5500,
+          "lineTotalINR": 55,
+          "lineTotalPaise": 5500,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 215,
+      "regularTotalPaise": 21500,
+      "priceINR": 190,
+      "pricePaise": 19000,
+      "bundleSavingsINR": 25,
+      "bundleSavingsPaise": 2500,
+      "effectiveDiscountPercent": 11.6,
+      "pricePerStudentINR": 190.0,
+      "coinsEligibleSubtotalINR": 190,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C10",
+      "title": "SKJ Chicken Rice & Buttermilk",
+      "priceTier": "ABOVE_180",
+      "mealTime": "LUNCH",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "res_skj_multi_cuisine"
+      ],
+      "items": [
+        {
+          "venueId": "res_skj_multi_cuisine",
+          "itemId": "item_skj_multi_cuisine_chicken_fried_rice",
+          "name": "Chicken Fried Rice",
+          "quantity": 1,
+          "unitPriceINR": 185,
+          "unitPricePaise": 18500,
+          "lineTotalINR": 185,
+          "lineTotalPaise": 18500,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "res_skj_multi_cuisine",
+          "itemId": "item_skj_multi_cuisine_masala_buttermilk",
+          "name": "Masala Buttermilk",
+          "quantity": 1,
+          "unitPriceINR": 45,
+          "unitPricePaise": 4500,
+          "lineTotalINR": 45,
+          "lineTotalPaise": 4500,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 230,
+      "regularTotalPaise": 23000,
+      "priceINR": 200,
+      "pricePaise": 20000,
+      "bundleSavingsINR": 30,
+      "bundleSavingsPaise": 3000,
+      "effectiveDiscountPercent": 13.0,
+      "pricePerStudentINR": 200.0,
+      "coinsEligibleSubtotalINR": 200,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C11",
+      "title": "SS Egg Biryani & Lime Soda",
+      "priceTier": "ABOVE_180",
+      "mealTime": "LUNCH",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "res_ss_bucket_biryani"
+      ],
+      "items": [
+        {
+          "venueId": "res_ss_bucket_biryani",
+          "itemId": "item_ss_bucket_biryani_egg_biryani_single",
+          "name": "Egg Biryani Single",
+          "quantity": 1,
+          "unitPriceINR": 185,
+          "unitPricePaise": 18500,
+          "lineTotalINR": 185,
+          "lineTotalPaise": 18500,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "res_ss_bucket_biryani",
+          "itemId": "item_ss_bucket_biryani_lime_soda",
+          "name": "Lime Soda",
+          "quantity": 1,
+          "unitPriceINR": 60,
+          "unitPricePaise": 6000,
+          "lineTotalINR": 60,
+          "lineTotalPaise": 6000,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 245,
+      "regularTotalPaise": 24500,
+      "priceINR": 215,
+      "pricePaise": 21500,
+      "bundleSavingsINR": 30,
+      "bundleSavingsPaise": 3000,
+      "effectiveDiscountPercent": 12.2,
+      "pricePerStudentINR": 215.0,
+      "coinsEligibleSubtotalINR": 215,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C12",
+      "title": "RAZA Shawarma & Lime Juice",
+      "priceTier": "121_TO_180",
+      "mealTime": "DINNER",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "res_raza_kitchen"
+      ],
+      "items": [
+        {
+          "venueId": "res_raza_kitchen",
+          "itemId": "item_raza_kitchen_chicken_shawarma_roll",
+          "name": "Chicken Shawarma Roll",
+          "quantity": 1,
+          "unitPriceINR": 150,
+          "unitPricePaise": 15000,
+          "lineTotalINR": 150,
+          "lineTotalPaise": 15000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "res_raza_kitchen",
+          "itemId": "item_raza_kitchen_fresh_lime_juice",
+          "name": "Fresh Lime Juice",
+          "quantity": 1,
+          "unitPriceINR": 60,
+          "unitPricePaise": 6000,
+          "lineTotalINR": 60,
+          "lineTotalPaise": 6000,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 210,
+      "regularTotalPaise": 21000,
+      "priceINR": 180,
+      "pricePaise": 18000,
+      "bundleSavingsINR": 30,
+      "bundleSavingsPaise": 3000,
+      "effectiveDiscountPercent": 14.3,
+      "pricePerStudentINR": 180.0,
+      "coinsEligibleSubtotalINR": 180,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C13",
+      "title": "Sri Motel Jain Pulao & Lassi",
+      "priceTier": "ABOVE_180",
+      "mealTime": "DINNER",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "res_sri_motel_highway"
+      ],
+      "items": [
+        {
+          "venueId": "res_sri_motel_highway",
+          "itemId": "item_sri_motel_highway_jain_vegetable_pulao",
+          "name": "Jain Vegetable Pulao",
+          "quantity": 1,
+          "unitPriceINR": 220,
+          "unitPricePaise": 22000,
+          "lineTotalINR": 220,
+          "lineTotalPaise": 22000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "res_sri_motel_highway",
+          "itemId": "item_sri_motel_highway_sweet_lassi",
+          "name": "Sweet Lassi",
+          "quantity": 1,
+          "unitPriceINR": 100,
+          "unitPricePaise": 10000,
+          "lineTotalINR": 100,
+          "lineTotalPaise": 10000,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 320,
+      "regularTotalPaise": 32000,
+      "priceINR": 280,
+      "pricePaise": 28000,
+      "bundleSavingsINR": 40,
+      "bundleSavingsPaise": 4000,
+      "effectiveDiscountPercent": 12.5,
+      "pricePerStudentINR": 280.0,
+      "coinsEligibleSubtotalINR": 280,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C14",
+      "title": "Tummy Temptation Burger & Juice",
+      "priceTier": "121_TO_180",
+      "mealTime": "LATE_NIGHT",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "fc_tummy_temptation"
+      ],
+      "items": [
+        {
+          "venueId": "fc_tummy_temptation",
+          "itemId": "fc_tummy_temptation_item_veg_burger",
+          "name": "Veg Burger",
+          "quantity": 1,
+          "unitPriceINR": 110,
+          "unitPricePaise": 11000,
+          "lineTotalINR": 110,
+          "lineTotalPaise": 11000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "fc_tummy_temptation",
+          "itemId": "fc_tummy_temptation_item_lime_juice",
+          "name": "Lime Juice",
+          "quantity": 1,
+          "unitPriceINR": 50,
+          "unitPricePaise": 5000,
+          "lineTotalINR": 50,
+          "lineTotalPaise": 5000,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 160,
+      "regularTotalPaise": 16000,
+      "priceINR": 140,
+      "pricePaise": 14000,
+      "bundleSavingsINR": 20,
+      "bundleSavingsPaise": 2000,
+      "effectiveDiscountPercent": 12.5,
+      "pricePerStudentINR": 140.0,
+      "coinsEligibleSubtotalINR": 140,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C15",
+      "title": "Ze Flavors Sandwich & Cold Coffee",
+      "priceTier": "ABOVE_180",
+      "mealTime": "SNACKS",
+      "isPoolOnly": false,
+      "servesStudents": 1,
+      "applicableVenueIds": [
+        "cf_ze_flavors"
+      ],
+      "items": [
+        {
+          "venueId": "cf_ze_flavors",
+          "itemId": "cf_ze_flavors_item_veg_grilled_sandwich",
+          "name": "Veg Grilled Sandwich",
+          "quantity": 1,
+          "unitPriceINR": 110,
+          "unitPricePaise": 11000,
+          "lineTotalINR": 110,
+          "lineTotalPaise": 11000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "cf_ze_flavors",
+          "itemId": "cf_ze_flavors_item_cold_coffee",
+          "name": "Cold Coffee",
+          "quantity": 1,
+          "unitPriceINR": 120,
+          "unitPricePaise": 12000,
+          "lineTotalINR": 120,
+          "lineTotalPaise": 12000,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 230,
+      "regularTotalPaise": 23000,
+      "priceINR": 200,
+      "pricePaise": 20000,
+      "bundleSavingsINR": 30,
+      "bundleSavingsPaise": 3000,
+      "effectiveDiscountPercent": 13.0,
+      "pricePerStudentINR": 200.0,
+      "coinsEligibleSubtotalINR": 200,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C16",
+      "title": "Biryani Bucket & Birthday Cake Pool",
+      "priceTier": "ABOVE_180",
+      "mealTime": "DINNER",
+      "isPoolOnly": true,
+      "servesStudents": 4,
+      "applicableVenueIds": [
+        "res_ss_bucket_biryani",
+        "cf_london_cakes"
+      ],
+      "items": [
+        {
+          "venueId": "res_ss_bucket_biryani",
+          "itemId": "item_ss_bucket_biryani_chicken_biryani_bucket_for_4",
+          "name": "Chicken Biryani Bucket for 4",
+          "quantity": 1,
+          "unitPriceINR": 920,
+          "unitPricePaise": 92000,
+          "lineTotalINR": 920,
+          "lineTotalPaise": 92000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "cf_london_cakes",
+          "itemId": "cf_london_cakes_item_eggless_black_forest_cake",
+          "name": "Eggless Black Forest Cake",
+          "quantity": 1,
+          "unitPriceINR": 650,
+          "unitPricePaise": 65000,
+          "lineTotalINR": 650,
+          "lineTotalPaise": 65000,
+          "coinsEligible": false
+        }
+      ],
+      "regularTotalINR": 1570,
+      "regularTotalPaise": 157000,
+      "priceINR": 1380,
+      "pricePaise": 138000,
+      "bundleSavingsINR": 190,
+      "bundleSavingsPaise": 19000,
+      "effectiveDiscountPercent": 12.1,
+      "pricePerStudentINR": 345.0,
+      "coinsEligibleSubtotalINR": 809,
+      "coinsEligibleRule": "FOOD_VENUE_ITEMS_ONLY",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C17",
+      "title": "Mandi Squad Full Platter",
+      "priceTier": "ABOVE_180",
+      "mealTime": "DINNER",
+      "isPoolOnly": true,
+      "servesStudents": 5,
+      "applicableVenueIds": [
+        "res_marakkesh_mandi"
+      ],
+      "items": [
+        {
+          "venueId": "res_marakkesh_mandi",
+          "itemId": "item_marakkesh_mandi_chicken_mandi_full",
+          "name": "Chicken Mandi Full",
+          "quantity": 1,
+          "unitPriceINR": 1250,
+          "unitPricePaise": 125000,
+          "lineTotalINR": 1250,
+          "lineTotalPaise": 125000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "res_marakkesh_mandi",
+          "itemId": "item_marakkesh_mandi_mint_lime_cooler",
+          "name": "Mint Lime Cooler",
+          "quantity": 5,
+          "unitPriceINR": 90,
+          "unitPricePaise": 9000,
+          "lineTotalINR": 450,
+          "lineTotalPaise": 45000,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 1700,
+      "regularTotalPaise": 170000,
+      "priceINR": 1495,
+      "pricePaise": 149500,
+      "bundleSavingsINR": 205,
+      "bundleSavingsPaise": 20500,
+      "effectiveDiscountPercent": 12.1,
+      "pricePerStudentINR": 299.0,
+      "coinsEligibleSubtotalINR": 1495,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C18",
+      "title": "Nalabagam Tirunelveli Group Feast",
+      "priceTier": "ABOVE_180",
+      "mealTime": "LUNCH",
+      "isPoolOnly": true,
+      "servesStudents": 4,
+      "applicableVenueIds": [
+        "res_nellai_nalabagam"
+      ],
+      "items": [
+        {
+          "venueId": "res_nellai_nalabagam",
+          "itemId": "item_nellai_nalabagam_tirunelveli_meals",
+          "name": "Tirunelveli Meals",
+          "quantity": 4,
+          "unitPriceINR": 180,
+          "unitPricePaise": 18000,
+          "lineTotalINR": 720,
+          "lineTotalPaise": 72000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "res_nellai_nalabagam",
+          "itemId": "item_nellai_nalabagam_spiced_buttermilk",
+          "name": "Spiced Buttermilk",
+          "quantity": 4,
+          "unitPriceINR": 45,
+          "unitPricePaise": 4500,
+          "lineTotalINR": 180,
+          "lineTotalPaise": 18000,
+          "coinsEligible": true
+        }
+      ],
+      "regularTotalINR": 900,
+      "regularTotalPaise": 90000,
+      "priceINR": 790,
+      "pricePaise": 79000,
+      "bundleSavingsINR": 110,
+      "bundleSavingsPaise": 11000,
+      "effectiveDiscountPercent": 12.2,
+      "pricePerStudentINR": 197.5,
+      "coinsEligibleSubtotalINR": 790,
+      "coinsEligibleRule": "ALL_ITEMS",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C19",
+      "title": "Palanjur Snack & Brownie Pool",
+      "priceTier": "ABOVE_180",
+      "mealTime": "SNACKS",
+      "isPoolOnly": true,
+      "servesStudents": 4,
+      "applicableVenueIds": [
+        "fc_tummy_temptation",
+        "cf_dessert_bee"
+      ],
+      "items": [
+        {
+          "venueId": "fc_tummy_temptation",
+          "itemId": "fc_tummy_temptation_item_mixed_veg_snack_box",
+          "name": "Mixed Veg Snack Box",
+          "quantity": 1,
+          "unitPriceINR": 420,
+          "unitPricePaise": 42000,
+          "lineTotalINR": 420,
+          "lineTotalPaise": 42000,
+          "coinsEligible": true
+        },
+        {
+          "venueId": "cf_dessert_bee",
+          "itemId": "cf_dessert_bee_item_eggless_brownie_party_box",
+          "name": "Eggless Brownie Party Box",
+          "quantity": 1,
+          "unitPriceINR": 550,
+          "unitPricePaise": 55000,
+          "lineTotalINR": 550,
+          "lineTotalPaise": 55000,
+          "coinsEligible": false
+        }
+      ],
+      "regularTotalINR": 970,
+      "regularTotalPaise": 97000,
+      "priceINR": 850,
+      "pricePaise": 85000,
+      "bundleSavingsINR": 120,
+      "bundleSavingsPaise": 12000,
+      "effectiveDiscountPercent": 12.4,
+      "pricePerStudentINR": 212.5,
+      "coinsEligibleSubtotalINR": 368,
+      "coinsEligibleRule": "FOOD_VENUE_ITEMS_ONLY",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    },
+    {
+      "comboId": "C20",
+      "title": "Celebration Cake & Snack Box",
+      "priceTier": "ABOVE_180",
+      "mealTime": "SNACKS",
+      "isPoolOnly": true,
+      "servesStudents": 4,
+      "applicableVenueIds": [
+        "cf_cakes_and_pies"
+      ],
+      "items": [
+        {
+          "venueId": "cf_cakes_and_pies",
+          "itemId": "cf_cakes_and_pies_item_eggless_vanilla_celebration_cake",
+          "name": "Eggless Vanilla Celebration Cake",
+          "quantity": 1,
+          "unitPriceINR": 550,
+          "unitPricePaise": 55000,
+          "lineTotalINR": 550,
+          "lineTotalPaise": 55000,
+          "coinsEligible": false
+        },
+        {
+          "venueId": "cf_cakes_and_pies",
+          "itemId": "cf_cakes_and_pies_item_mixed_veg_snack_box",
+          "name": "Mixed Veg Snack Box",
+          "quantity": 1,
+          "unitPriceINR": 420,
+          "unitPricePaise": 42000,
+          "lineTotalINR": 420,
+          "lineTotalPaise": 42000,
+          "coinsEligible": false
+        }
+      ],
+      "regularTotalINR": 970,
+      "regularTotalPaise": 97000,
+      "priceINR": 850,
+      "pricePaise": 85000,
+      "bundleSavingsINR": 120,
+      "bundleSavingsPaise": 12000,
+      "effectiveDiscountPercent": 12.4,
+      "pricePerStudentINR": 212.5,
+      "coinsEligibleSubtotalINR": 0,
+      "coinsEligibleRule": "NONE",
+      "termsShort": "Proposed bundle built from current menu items; requires merchant confirmation."
+    }
+  ],
+  "weeklyBudgetTemplates": [
+    {
+      "name": "Saver",
+      "weeklyBudgetINR": 700,
+      "weeklyBudgetPaise": 70000,
+      "allocation": {
+        "foodOrdersINR": 500,
+        "bakeryAndDessertOnlyINR": 200
+      },
+      "dineoutWithinFoodOrdersINR": 0,
+      "projectedOrders": [
+        {
+          "description": "Food: pooled orders (coinsEligible)",
+          "numberOfOrders": 2,
+          "subtotalPerOrderINR": 150,
+          "pooledGateDrop": true,
+          "eligibleForOrderCoins": true,
+          "projectedOrderCoins": 24
+        },
+        {
+          "description": "Food: solo orders (coinsEligible)",
+          "numberOfOrders": 2,
+          "subtotalPerOrderINR": 100,
+          "pooledGateDrop": false,
+          "eligibleForOrderCoins": true,
+          "projectedOrderCoins": 10
+        },
+        {
+          "description": "Bakery-only: pooled orders (no earn)",
+          "numberOfOrders": 2,
+          "subtotalPerOrderINR": 100,
+          "pooledGateDrop": true,
+          "eligibleForOrderCoins": false,
+          "projectedOrderCoins": 0
+        }
+      ],
+      "projectedOrderCoinsBeforeCap": 34,
+      "projectedStreakBonusCoins": 10,
+      "projectedLoopCoinsEarned": 44,
+      "weeklyCapApplied": false,
+      "projectedPooledGateDropOrders": 4,
+      "assumedDeliverySavingsPerPooledOrderINR": 24,
+      "projectedWeeklyDeliverySavingsINR": 96,
+      "projectionNotes": "Assumes weekday+weekend coinsEligible order streak (+10 coins) and tier_mid 4-student pool savings (₹24/order vs solo ₹40). Capped at 150 Loop Coins/week."
+    },
+    {
+      "name": "Balanced",
+      "weeklyBudgetINR": 1100,
+      "weeklyBudgetPaise": 110000,
+      "allocation": {
+        "foodOrdersINR": 850,
+        "bakeryAndDessertOnlyINR": 250
+      },
+      "dineoutWithinFoodOrdersINR": 0,
+      "projectedOrders": [
+        {
+          "description": "Food: pooled orders (coinsEligible)",
+          "numberOfOrders": 3,
+          "subtotalPerOrderINR": 180,
+          "pooledGateDrop": true,
+          "eligibleForOrderCoins": true,
+          "projectedOrderCoins": 42
+        },
+        {
+          "description": "Food: solo orders (coinsEligible)",
+          "numberOfOrders": 2,
+          "subtotalPerOrderINR": 155,
+          "pooledGateDrop": false,
+          "eligibleForOrderCoins": true,
+          "projectedOrderCoins": 14
+        },
+        {
+          "description": "Bakery-only: pooled order (no earn)",
+          "numberOfOrders": 1,
+          "subtotalPerOrderINR": 250,
+          "pooledGateDrop": true,
+          "eligibleForOrderCoins": false,
+          "projectedOrderCoins": 0
+        }
+      ],
+      "projectedOrderCoinsBeforeCap": 56,
+      "projectedStreakBonusCoins": 10,
+      "projectedLoopCoinsEarned": 66,
+      "weeklyCapApplied": false,
+      "projectedPooledGateDropOrders": 4,
+      "assumedDeliverySavingsPerPooledOrderINR": 24,
+      "projectedWeeklyDeliverySavingsINR": 96,
+      "projectionNotes": "Assumes weekday+weekend coinsEligible order streak (+10 coins) and tier_mid 4-student pool savings (₹24/order vs solo ₹40). Capped at 150 Loop Coins/week."
+    },
+    {
+      "name": "Social Weekend",
+      "weeklyBudgetINR": 1800,
+      "weeklyBudgetPaise": 180000,
+      "allocation": {
+        "foodOrdersINR": 1450,
+        "bakeryAndDessertOnlyINR": 350
+      },
+      "dineoutWithinFoodOrdersINR": 500,
+      "projectedOrders": [
+        {
+          "description": "Food: pooled orders (coinsEligible)",
+          "numberOfOrders": 3,
+          "subtotalPerOrderINR": 250,
+          "pooledGateDrop": true,
+          "eligibleForOrderCoins": true,
+          "projectedOrderCoins": 60
+        },
+        {
+          "description": "Food: solo order (coinsEligible)",
+          "numberOfOrders": 1,
+          "subtotalPerOrderINR": 200,
+          "pooledGateDrop": false,
+          "eligibleForOrderCoins": true,
+          "projectedOrderCoins": 10
+        },
+        {
+          "description": "Dineout weekend share (no order earn; eligible for Loop Coins redeem)",
+          "numberOfOrders": 1,
+          "subtotalPerOrderINR": 500,
+          "pooledGateDrop": false,
+          "eligibleForOrderCoins": false,
+          "projectedOrderCoins": 0
+        },
+        {
+          "description": "Bakery-only: pooled celebration share (no earn)",
+          "numberOfOrders": 1,
+          "subtotalPerOrderINR": 350,
+          "pooledGateDrop": true,
+          "eligibleForOrderCoins": false,
+          "projectedOrderCoins": 0
+        }
+      ],
+      "projectedOrderCoinsBeforeCap": 70,
+      "projectedStreakBonusCoins": 10,
+      "projectedLoopCoinsEarned": 80,
+      "weeklyCapApplied": false,
+      "projectedPooledGateDropOrders": 4,
+      "assumedDeliverySavingsPerPooledOrderINR": 24,
+      "projectedWeeklyDeliverySavingsINR": 96,
+      "projectionNotes": "Assumes weekday+weekend coinsEligible order streak (+10 coins) and tier_mid 4-student pool savings (₹24/order vs solo ₹40). Capped at 150 Loop Coins/week."
+    }
+  ]
+}

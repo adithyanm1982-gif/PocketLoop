@@ -1,0 +1,35 @@
+{
+  "name": "@pocketloop/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "verify:mcp": "tsx src/mcp/selftest.ts",
+    "verify:auth": "tsx src/auth/selftest.ts",
+    "verify:agent": "tsx src/agent/selftest.ts",
+    "verify:pools": "tsx src/pools/selftest.ts",
+    "verify:coins": "tsx src/coins/selftest.ts",
+    "verify:dineout": "tsx src/dineout/selftest.ts",
+    "test": "tsx --test src/tests/*.test.ts",
+    "seed:demo": "tsx src/db/seed-demo.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "@pocketloop/shared": "*",
+    "better-sqlite3": "12.11.1",
+    "dotenv": "^16.4.5",
+    "fastify": "^5.1.0",
+    "pg": "^8.13.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.11",
+    "@types/node": "^22.9.0",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

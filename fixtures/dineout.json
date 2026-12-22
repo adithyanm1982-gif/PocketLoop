@@ -1,0 +1,578 @@
+{
+  "_meta": {
+    "description": "Hand-crafted mock data for the Swiggy Dineout MCP. No personal data. Slot dates are fixed so tests stay deterministic; unknown dates return an empty slot list.",
+    "fixtureVersion": 1,
+    "emptySlotsExamples": [
+      "dn_lakeview_grill (any date)",
+      "any restaurant on 2026-12-25"
+    ]
+  },
+  "search_restaurants_dineout": {
+    "restaurants": [
+      {
+        "restaurantId": "dn_terrace_kitchen",
+        "name": "The Terrace Kitchen",
+        "cuisines": [
+          "Continental",
+          "Cafe"
+        ],
+        "latitude": 13.0052,
+        "longitude": 80.2045,
+        "distanceKm": 0.9,
+        "priceForTwoPaise": 120000,
+        "rating": 4.4,
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "restaurantId": "dn_spice_route",
+        "name": "Spice Route Dine",
+        "cuisines": [
+          "North Indian",
+          "Mughlai"
+        ],
+        "latitude": 13.0089,
+        "longitude": 80.2101,
+        "distanceKm": 1.8,
+        "priceForTwoPaise": 140000,
+        "rating": 4.2,
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "restaurantId": "dn_cafe_quietude",
+        "name": "Cafe Quietude",
+        "cuisines": [
+          "Cafe",
+          "Desserts"
+        ],
+        "latitude": 12.9988,
+        "longitude": 80.1956,
+        "distanceKm": 0.6,
+        "priceForTwoPaise": 90000,
+        "rating": 4.5,
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "restaurantId": "dn_brew_bites",
+        "name": "Brew & Bites",
+        "cuisines": [
+          "Pizza",
+          "Italian"
+        ],
+        "latitude": 13.012,
+        "longitude": 80.202,
+        "distanceKm": 2.2,
+        "priceForTwoPaise": 110000,
+        "rating": 4.0,
+        "availabilityStatus": "OPEN"
+      },
+      {
+        "restaurantId": "dn_lakeview_grill",
+        "name": "Lakeview Grill",
+        "cuisines": [
+          "Grill",
+          "BBQ"
+        ],
+        "latitude": 13.015,
+        "longitude": 80.215,
+        "distanceKm": 3.1,
+        "priceForTwoPaise": 160000,
+        "rating": 4.3,
+        "availabilityStatus": "OPEN"
+      }
+    ]
+  },
+  "get_restaurant_details": {
+    "details": {
+      "dn_terrace_kitchen": {
+        "restaurantId": "dn_terrace_kitchen",
+        "name": "The Terrace Kitchen",
+        "cuisines": [
+          "Continental",
+          "Cafe"
+        ],
+        "latitude": 13.0052,
+        "longitude": 80.2045,
+        "addressLine": "The Terrace Kitchen, Demo Institute Campus Area",
+        "openingHours": {
+          "weekday": "12:00-23:00",
+          "weekend": "11:00-23:30"
+        },
+        "priceForTwoPaise": 120000,
+        "minBillPaise": 100000,
+        "cancellationPolicy": "Free cancellation up to 2 hours before the slot.",
+        "highlights": [
+          "Quiet corners on weekday evenings",
+          "Group tables up to 8"
+        ]
+      },
+      "dn_spice_route": {
+        "restaurantId": "dn_spice_route",
+        "name": "Spice Route Dine",
+        "cuisines": [
+          "North Indian",
+          "Mughlai"
+        ],
+        "latitude": 13.0089,
+        "longitude": 80.2101,
+        "addressLine": "Spice Route Dine, Demo Institute Campus Area",
+        "openingHours": {
+          "weekday": "12:00-23:00",
+          "weekend": "11:00-23:30"
+        },
+        "priceForTwoPaise": 140000,
+        "minBillPaise": 100000,
+        "cancellationPolicy": "Free cancellation up to 2 hours before the slot.",
+        "highlights": [
+          "Quiet corners on weekday evenings",
+          "Group tables up to 8"
+        ]
+      },
+      "dn_cafe_quietude": {
+        "restaurantId": "dn_cafe_quietude",
+        "name": "Cafe Quietude",
+        "cuisines": [
+          "Cafe",
+          "Desserts"
+        ],
+        "latitude": 12.9988,
+        "longitude": 80.1956,
+        "addressLine": "Cafe Quietude, Demo Institute Campus Area",
+        "openingHours": {
+          "weekday": "12:00-23:00",
+          "weekend": "11:00-23:30"
+        },
+        "priceForTwoPaise": 90000,
+        "minBillPaise": 100000,
+        "cancellationPolicy": "Free cancellation up to 2 hours before the slot.",
+        "highlights": [
+          "Quiet corners on weekday evenings",
+          "Group tables up to 8"
+        ]
+      },
+      "dn_brew_bites": {
+        "restaurantId": "dn_brew_bites",
+        "name": "Brew & Bites",
+        "cuisines": [
+          "Pizza",
+          "Italian"
+        ],
+        "latitude": 13.012,
+        "longitude": 80.202,
+        "addressLine": "Brew & Bites, Demo Institute Campus Area",
+        "openingHours": {
+          "weekday": "12:00-23:00",
+          "weekend": "11:00-23:30"
+        },
+        "priceForTwoPaise": 110000,
+        "minBillPaise": 100000,
+        "cancellationPolicy": "Free cancellation up to 2 hours before the slot.",
+        "highlights": [
+          "Quiet corners on weekday evenings",
+          "Group tables up to 8"
+        ]
+      },
+      "dn_lakeview_grill": {
+        "restaurantId": "dn_lakeview_grill",
+        "name": "Lakeview Grill",
+        "cuisines": [
+          "Grill",
+          "BBQ"
+        ],
+        "latitude": 13.015,
+        "longitude": 80.215,
+        "addressLine": "Lakeview Grill, Demo Institute Campus Area",
+        "openingHours": {
+          "weekday": "12:00-23:00",
+          "weekend": "11:00-23:30"
+        },
+        "priceForTwoPaise": 160000,
+        "minBillPaise": 100000,
+        "cancellationPolicy": "Free cancellation up to 2 hours before the slot.",
+        "highlights": [
+          "Quiet corners on weekday evenings",
+          "Group tables up to 8"
+        ]
+      }
+    },
+    "notFound": {
+      "code": "RESTAURANT_NOT_FOUND",
+      "message": "No such restaurant."
+    }
+  },
+  "get_available_slots": {
+    "slotsByRestaurant": {
+      "dn_terrace_kitchen": {
+        "2026-12-18": [
+          {
+            "slot_id": "slot_1830",
+            "time": "18:30",
+            "seatsLeft": 6,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1900",
+            "time": "19:00",
+            "seatsLeft": 8,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_2000",
+            "time": "20:00",
+            "seatsLeft": 4,
+            "quietHour": true
+          },
+          {
+            "slot_id": "slot_2100",
+            "time": "21:00",
+            "seatsLeft": 10,
+            "quietHour": true
+          }
+        ],
+        "2026-12-19": [
+          {
+            "slot_id": "slot_1230",
+            "time": "12:30",
+            "seatsLeft": 12,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1330",
+            "time": "13:30",
+            "seatsLeft": 9,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1600",
+            "time": "16:00",
+            "seatsLeft": 14,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1700",
+            "time": "17:00",
+            "seatsLeft": 14,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1930",
+            "time": "19:30",
+            "seatsLeft": 6,
+            "quietHour": false
+          }
+        ],
+        "2026-12-20": [
+          {
+            "slot_id": "slot_1130",
+            "time": "11:30",
+            "seatsLeft": 10,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1530",
+            "time": "15:30",
+            "seatsLeft": 12,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1630",
+            "time": "16:30",
+            "seatsLeft": 12,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1800",
+            "time": "18:00",
+            "seatsLeft": 8,
+            "quietHour": false
+          }
+        ],
+        "2026-12-25": []
+      },
+      "dn_spice_route": {
+        "2026-12-18": [
+          {
+            "slot_id": "slot_1830",
+            "time": "18:30",
+            "seatsLeft": 6,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1900",
+            "time": "19:00",
+            "seatsLeft": 8,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_2000",
+            "time": "20:00",
+            "seatsLeft": 4,
+            "quietHour": true
+          },
+          {
+            "slot_id": "slot_2100",
+            "time": "21:00",
+            "seatsLeft": 10,
+            "quietHour": true
+          }
+        ],
+        "2026-12-19": [
+          {
+            "slot_id": "slot_1230",
+            "time": "12:30",
+            "seatsLeft": 12,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1330",
+            "time": "13:30",
+            "seatsLeft": 9,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1600",
+            "time": "16:00",
+            "seatsLeft": 14,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1700",
+            "time": "17:00",
+            "seatsLeft": 14,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1930",
+            "time": "19:30",
+            "seatsLeft": 6,
+            "quietHour": false
+          }
+        ],
+        "2026-12-20": [
+          {
+            "slot_id": "slot_1130",
+            "time": "11:30",
+            "seatsLeft": 10,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1530",
+            "time": "15:30",
+            "seatsLeft": 12,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1630",
+            "time": "16:30",
+            "seatsLeft": 12,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1800",
+            "time": "18:00",
+            "seatsLeft": 8,
+            "quietHour": false
+          }
+        ],
+        "2026-12-25": []
+      },
+      "dn_cafe_quietude": {
+        "2026-12-17": [
+          {
+            "slot_id": "slot_1830",
+            "time": "18:30",
+            "seatsLeft": 6,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1900",
+            "time": "19:00",
+            "seatsLeft": 8,
+            "quietHour": true
+          },
+          {
+            "slot_id": "slot_2000",
+            "time": "20:00",
+            "seatsLeft": 4,
+            "quietHour": true
+          },
+          {
+            "slot_id": "slot_2100",
+            "time": "21:00",
+            "seatsLeft": 10,
+            "quietHour": true
+          }
+        ],
+        "2026-12-18": [
+          {
+            "slot_id": "slot_1830",
+            "time": "18:30",
+            "seatsLeft": 6,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1900",
+            "time": "19:00",
+            "seatsLeft": 8,
+            "quietHour": true
+          },
+          {
+            "slot_id": "slot_2000",
+            "time": "20:00",
+            "seatsLeft": 4,
+            "quietHour": true
+          },
+          {
+            "slot_id": "slot_2100",
+            "time": "21:00",
+            "seatsLeft": 10,
+            "quietHour": true
+          }
+        ],
+        "2026-12-19": [
+          {
+            "slot_id": "slot_1230",
+            "time": "12:30",
+            "seatsLeft": 12,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1330",
+            "time": "13:30",
+            "seatsLeft": 9,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1600",
+            "time": "16:00",
+            "seatsLeft": 14,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1700",
+            "time": "17:00",
+            "seatsLeft": 14,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1930",
+            "time": "19:30",
+            "seatsLeft": 6,
+            "quietHour": false
+          }
+        ],
+        "2026-12-20": [
+          {
+            "slot_id": "slot_1130",
+            "time": "11:30",
+            "seatsLeft": 10,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1530",
+            "time": "15:30",
+            "seatsLeft": 12,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1630",
+            "time": "16:30",
+            "seatsLeft": 12,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1800",
+            "time": "18:00",
+            "seatsLeft": 8,
+            "quietHour": false
+          }
+        ],
+        "2026-12-25": []
+      },
+      "dn_brew_bites": {
+        "2026-12-18": [
+          {
+            "slot_id": "slot_1830",
+            "time": "18:30",
+            "seatsLeft": 6,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1900",
+            "time": "19:00",
+            "seatsLeft": 8,
+            "quietHour": false
+          }
+        ],
+        "2026-12-19": [
+          {
+            "slot_id": "slot_1230",
+            "time": "12:30",
+            "seatsLeft": 12,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1330",
+            "time": "13:30",
+            "seatsLeft": 9,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1600",
+            "time": "16:00",
+            "seatsLeft": 14,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1700",
+            "time": "17:00",
+            "seatsLeft": 14,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1930",
+            "time": "19:30",
+            "seatsLeft": 6,
+            "quietHour": false
+          }
+        ],
+        "2026-12-20": [
+          {
+            "slot_id": "slot_1130",
+            "time": "11:30",
+            "seatsLeft": 10,
+            "quietHour": false
+          },
+          {
+            "slot_id": "slot_1530",
+            "time": "15:30",
+            "seatsLeft": 12,
+            "quietHour": false
+          }
+        ],
+        "2026-12-25": []
+      },
+      "dn_lakeview_grill": {
+        "2026-12-18": [],
+        "2026-12-19": [],
+        "2026-12-20": [],
+        "2026-12-25": []
+      }
+    }
+  },
+  "book_table": {
+    "gated_by": "ALLOW_REAL_BOOKINGS",
+    "gatedMessage": "book_table is disabled. Set ALLOW_REAL_BOOKINGS=true to enable (simulated in mock mode).",
+    "simulatedSuccess": {
+      "booking_id_prefix": "SIM-BK-",
+      "status": "CONFIRMED_SIMULATED",
+      "simulated": true
+    }
+  },
+  "get_booking_status": {
+    "gated_by": "ALLOW_REAL_BOOKINGS",
+    "unknown": {
+      "code": "BOOKING_NOT_FOUND",
+      "message": "No such booking."
+    }
+  }
+}

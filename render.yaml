@@ -1,0 +1,61 @@
+# PocketLoop Render Blueprint: Postgres + Fastify API + Next.js web.
+# Deploy: Render dashboard > New > Blueprint > pick this repo. Then fill the two `sync: false` URLs (see RENDER_DEPLOY.md).
+# Both services build from the repo root (npm workspaces). `--include=dev` is required: tsx (API runtime) and tailwind/typescript (web build) are devDependencies.
+databases:
+  - name: pocketloop-db
+    plan: free
+    databaseName: pocketloop
+    user: pocketloop
+
+services:
+  - type: web
+    name: pocketloop-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev --no-audit --no-fund
+    startCommand: npm run start -w @pocketloop/api   # tsx src/index.ts (no compile step in this repo); binds 0.0.0.0:$PORT
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase: { name: pocketloop-db, property: connectionString }
+      - key: SWIGGY_MODE
+        value: mock                  # demo path: campus pod catalog, simulated Swiggy. staging|live need real OAuth + TOKEN_ENCRYPTION_KEY
+      - key: ALLOW_REAL_ORDERS
+        value: "false"
+      - key: ALLOW_REAL_BOOKINGS
+        value: "false"
+      - key: TOKEN_ENCRYPTION_KEY
+        generateValue: true          # Render makes a random string; staging/live need 64 hex chars, so set your own (openssl rand -hex 32) before leaving mock
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: WEB_URL
+        sync: false                  # e.g. https://pocketloop-web.onrender.com  (exact origin, used for CORS + post-login redirect)
+      - key: SWIGGY_REDIRECT_URI
+        sync: false                  # API callback, e.g. https://pocketloop-api.onrender.com/callback (cookie must be set by the API origin)
+      - key: COOKIE_SAMESITE
+        value: none                  # web and api are different sites: SameSite=None; Secure. Drop it if both sit under one custom parent domain.
+      - key: SWIGGY_INSTAMART_URL
+        sync: false                  # optional, read-only probe; leave EMPTY in demo. Ignored while SWIGGY_MODE=mock
+      - key: GEMINI_API_KEY
+        sync: false                  # optional; leave empty for the deterministic rule-based assistant
+      - key: SHOP_STAFF_TOKEN
+        sync: false                  # optional; shop staff send it as x-shop-staff-token. Unset = /shop stays 403 in production
+      # Demo admin: requireAdminDemo returns 403 whenever NODE_ENV=production, and ALLOW_DEMO_ADMIN is ignored there.
+      # So the pod admin panel is intentionally OFF on this deploy. Do not set NODE_ENV=staging to get it: in mock mode admin is then open to every signed-in user.
+
+  - type: web
+    name: pocketloop-web
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev --no-audit --no-fund && npm run build -w @pocketloop/web
+    startCommand: cd apps/web && npx next start -H 0.0.0.0 -p $PORT
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_PUBLIC_API_URL
+        sync: false                  # e.g. https://pocketloop-api.onrender.com  (inlined at BUILD time: change it => redeploy web)

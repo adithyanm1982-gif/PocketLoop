@@ -1,0 +1,118 @@
+@import '../components/swiggy-ui/tokens.css';
+@import '../components/swiggy-ui/motion.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { background: var(--bg-canvas); color: var(--text-primary); overflow-x: clip; @apply antialiased; }
+  h1, h2, h3 { font-family: var(--font-display), sans-serif; color: var(--text-heading); }
+  :focus-visible { outline: var(--focus-ring-food); outline-offset: var(--focus-ring-offset); }
+  ::selection { background: #FFD3AC; }
+}
+
+@layer components {
+  .skip-link { position: fixed; top: 8px; left: 8px; padding: 12px 16px; border-radius: 14px; background: #fff; font-weight: 700; transform: translateY(-300%); }
+  .skip-link:focus-visible { transform: none; }
+  .sw-card { @apply rounded-3xl border border-peach-200 bg-white shadow-card; }
+  .sw-pill { @apply inline-flex items-center gap-1 rounded-full border border-peach-200 bg-white px-2.5 py-1 text-xs font-bold text-cocoa; }
+  .sw-btn { @apply inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold text-cocoa disabled:opacity-50; }
+  .sw-btn-ghost { @apply inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border-2 border-peach-300 bg-white px-5 text-sm font-extrabold text-accent transition hover:bg-peach-100 disabled:opacity-50; }
+}
+
+/* ---------- Page background ---------- */
+.app-frame {
+  background:
+    radial-gradient(600px 420px at 8% 12%, #FFE6C9, transparent 70%),
+    radial-gradient(700px 500px at 100% 45%, #FFEFD0, transparent 70%),
+    radial-gradient(#FFE4CA 1.4px, transparent 1.6px) 0 0 / 22px 22px,
+    #FFF9F3;
+}
+
+/* ---------- Awning ---------- */
+.pl-awning {
+  height: 18px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, #FFB06B 0 28px, #FFE0C2 28px 56px);
+  -webkit-mask: radial-gradient(14px at 14px 4px, #000 98%, transparent) 0 0 / 28px 100%;
+          mask: radial-gradient(14px at 14px 4px, #000 98%, transparent) 0 0 / 28px 100%;
+}
+
+/* ---------- Buttons ---------- */
+.app-frame :is(.sw-btn, .bg-swiggy-orange, .bg-swiggy-orange-ink, .bg-swiggy-orange-dark, .bg-\[var\(--swiggy-orange-ink\)\]) {
+  position: relative; overflow: hidden; color: #5B2C0B !important;
+  background: linear-gradient(115deg, #FFB06B, #FFC857, #FFB06B) 0 0 / 200% 100% !important;
+  box-shadow: var(--accent-shadow);
+  transition: background-position .5s, translate .2s, scale .15s, box-shadow .2s;
+}
+.app-frame :is(.bg-swiggy-orange, .bg-swiggy-orange-ink, .bg-\[var\(--swiggy-orange-ink\)\]) * { color: #5B2C0B !important; }
+.app-frame :is(.sw-btn, .bg-swiggy-orange, .bg-swiggy-orange-ink):hover:not(:disabled) { background-position: 100% 0 !important; translate: 0 -2px; }
+.app-frame button:not(:disabled):active { scale: .95; }
+.app-frame :is(.bg-swiggy-charcoal, .bg-dineout-plum, .bg-\[\#1B0D0B\], .bg-\[\#282C3F\]) { background: #FFE6CC !important; color: #5B2C0B !important; }
+.app-frame .bg-dineout-plum * { color: #5B2C0B !important; }
+
+/* Demo Sim trigger (development only): tuck into the bottom-left corner */
+.app-frame button.bg-swiggy-charcoal { position: fixed; left: 14px; bottom: calc(var(--bottom-nav-h) + 14px); border: 2px dashed #FFB06B; }
+
+/* ---------- Chips and cards ---------- */
+.pl-chip { display: inline-flex; min-height: 44px; flex-shrink: 0; align-items: center; gap: 6px; border-radius: 999px; border: 2px solid #FFE0C2; background: #fff; padding: 0 18px; font-size: 13px; font-weight: 800; transition: translate .2s, border-color .2s, box-shadow .2s; }
+.pl-chip:hover { translate: 0 -3px; border-color: #FFB06B; box-shadow: var(--accent-shadow); }
+.pl-chip[aria-pressed='true'] { border-color: transparent; background: var(--accent-grad); box-shadow: var(--accent-shadow); }
+.pl-badge { position: absolute; border-radius: 999px; background: #fff; padding: 4px 10px; font-size: 11px; font-weight: 800; color: #5B2C0B; box-shadow: 0 4px 12px rgba(180,83,10,.2); }
+.pl-card { display: block; overflow: hidden; border-radius: 26px; border: 1px solid #FFE0C2; background: #fff; box-shadow: var(--sg-shadow-card); }
+
+/* 3D tilt. --rx and --ry are set from the pointer position. */
+.pl-tilt { transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .18s ease-out, box-shadow .25s, translate .25s; }
+.pl-tilt:hover { translate: 0 -8px; box-shadow: var(--sg-shadow-hover); }
+.pl-zoom img { transition: transform .7s var(--ease-spring); }
+.pl-zoom:hover img { transform: scale(1.12) rotate(1.5deg); }
+.pl-shine { position: relative; }
+.pl-shine::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-18deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); pointer-events: none; }
+.pl-shine:hover::after { left: 130%; transition: left .8s; }
+
+/* Coupon ticket with side notches */
+.pl-ticket { -webkit-mask: radial-gradient(12px at 0 66%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(12px at 100% 66%, transparent 98%, #000) right / 51% 100% no-repeat;
+                     mask: radial-gradient(12px at 0 66%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(12px at 100% 66%, transparent 98%, #000) right / 51% 100% no-repeat; }
+
+/* Form fields everywhere */
+.app-frame main :is(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) { border-radius: 18px; }
+.app-frame main :is(input, select, textarea):focus { border-color: #FF9D45; box-shadow: var(--sg-ring-orange); outline: none; }
+.app-frame [data-assistant] textarea:focus { box-shadow: none; }
+
+/* ---------- Motion ---------- */
+.pl-float { animation: plFloat 5s ease-in-out infinite; }
+.pl-spin-slow { animation: plSpin 36s linear infinite; }
+.pl-pop { animation: plPop .45s var(--ease-spring) both; }
+.pl-wiggle:hover svg { animation: plWiggle .5s ease-in-out; }
+@keyframes plFloat { 50% { translate: 0 -10px; } }
+@keyframes plSpin { to { rotate: 360deg; } }
+@keyframes plPop { from { opacity: 0; scale: .6; } }
+@keyframes plWiggle { 25% { rotate: -14deg; } 75% { rotate: 14deg; } }
+
+@keyframes sheetUp { from { transform: translateY(100%); } }
+@keyframes popIn { from { transform: scale(.85); opacity: 0; } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes pulseRing { 0% { transform: scale(.8); opacity: .7; } 80%, 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(10px); } }
+.sw-sheet-in, .animate-sheet-up { animation: sheetUp .38s var(--ease-spring) both; }
+.animate-pop-in { animation: popIn .32s var(--ease-spring) both; }
+.animate-shimmer { background: linear-gradient(90deg, #FFF0E0 25%, #FFF9F3 50%, #FFF0E0 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.animate-pulse-ring { animation: pulseRing 1.8s var(--ease-spring) infinite; }
+.animate-fade-slide { animation: fadeSlide .35s var(--ease-spring) both; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.robot-eyes, .robot-mouth, .robot-antenna { transform-box: fill-box; transform-origin: center; }
+.robot-idle .robot-eyes { animation: robot-blink 4s infinite; }
+.robot-listening .robot-antenna { animation: robot-bob .9s ease-in-out infinite; }
+.robot-thinking .robot-eyes { animation: robot-look .8s ease-in-out infinite alternate; }
+.robot-responding .robot-mouth { animation: robot-talk .35s ease-in-out infinite alternate; }
+@keyframes robot-blink { 0%, 92%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes robot-bob { 50% { transform: translateY(-2px); } }
+@keyframes robot-look { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+@keyframes robot-talk { to { transform: scaleX(.4); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-frame * { animation: none !important; transition: none !important; }
+  .pl-tilt { transform: none; }
+}
