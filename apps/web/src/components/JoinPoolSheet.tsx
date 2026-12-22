@@ -123,9 +123,14 @@ export function JoinPoolSheet({ option, needsConsent, onClose }: { option: Agent
             </div>
           </dl>
 
-          <p className="text-xs text-swiggy-muted">
-            A drop stays open for {WINDOW_MIN} minutes, then locks. It needs at least {MIN_ORDERS} orders. Choose now what happens if it falls short.
-          </p>
+          <div role="status" className="flex items-center gap-3 rounded-2xl border border-[#FF5200]/25 bg-[#FFF3ED] p-3">
+            <span aria-hidden="true" className="text-xl">⏱</span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-extrabold text-swiggy-orange-dark">{WINDOW_MIN}-minute joining window</p>
+              <p className="text-xs text-swiggy-muted">The timer starts when you join. Students can join until it closes; at least {MIN_ORDERS} orders are needed.</p>
+            </div>
+            <span className="sg-num shrink-0 text-lg font-extrabold text-swiggy-orange-dark">{String(WINDOW_MIN).padStart(2, '0')}:00</span>
+          </div>
 
           {/* Fallback preference cards */}
           <fieldset className="space-y-2">

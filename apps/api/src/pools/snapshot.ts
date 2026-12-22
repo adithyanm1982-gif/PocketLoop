@@ -81,3 +81,14 @@ export async function activeMembership(db: Queryable, userId: string): Promise<{
   );
   return rows[0] ?? null;
 }
+
+/** Most recent non-cancelled pool membership, including a completed delivery. */
+export async function latestMembership(db: Queryable, userId: string): Promise<{ pool_id: string } | null> {
+  const rows = await db.query<{ pool_id: string }>(
+    `SELECT m.pool_id FROM members m JOIN pools p ON p.id = m.pool_id
+     WHERE m.user_id = ? AND m.state <> 'CANCELLED'
+     ORDER BY p.opened_at DESC LIMIT 1`,
+    [userId],
+  );
+  return rows[0] ?? null;
+}

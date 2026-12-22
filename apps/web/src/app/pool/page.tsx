@@ -312,6 +312,8 @@ function PoolView({ snap, receivedAt, label, refresh, onDone, onUnorderable }: V
     return (
       <Notice tone="green" title="Drop complete 🎉">
         {header}
+        <p className="text-sm">{snap.memberCount} {snap.memberCount === 1 ? 'student joined' : 'students joined'} this pool.</p>
+        <PodGrid count={snap.memberCount} />
         <Link href="/wallet" onClick={onDone} className={primary}>See my coins</Link>
         <Link href="/ask" onClick={onDone} className={secondary}>Order again</Link>
       </Notice>
@@ -544,7 +546,9 @@ export default function PoolPage() {
     setLoading(true);
     setError(null);
     try {
-      const { pool } = await apiFetch<{ pool: PoolSnapshot | null }>('/pools/active');
+      const { pool: active } = await apiFetch<{ pool: PoolSnapshot | null }>('/pools/active');
+      const { pool: latest } = active ? { pool: null } : await apiFetch<{ pool: PoolSnapshot | null }>('/pools/latest');
+      const pool = active ?? latest;
       const remembered = recallPool();
       const id = pool?.poolId ?? remembered?.poolId ?? null;
       const known = remembered && remembered.poolId === id ? remembered : null;

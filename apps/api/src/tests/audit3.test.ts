@@ -131,6 +131,28 @@ test("Pool page simulator adds mock seats only to the caller's open pool and sto
   }
 });
 
+test('GET /pools/latest keeps a completed pool available after it is no longer active', async () => {
+  const w = await world(2);
+  try {
+    const joined = await join(w, w.gw, 'u1');
+    await w.db.run("UPDATE pools SET state = 'CLOSED' WHERE id = ?", [joined.poolId]);
+    await w.db.run("UPDATE members SET state = 'DELIVERED' WHERE id = ?", [joined.memberId]);
+
+    const active = await w.http('GET', '/pools/active', 'u1');
+    assert.equal(active.body.pool, null);
+    const latest = await w.http('GET', '/pools/latest', 'u1');
+    assert.equal(latest.status, 200);
+    assert.equal(latest.body.pool.poolId, joined.poolId);
+    assert.equal(latest.body.pool.state, 'CLOSED');
+    assert.equal(latest.body.pool.myMemberState, 'DELIVERED');
+
+    const otherStudent = await w.http('GET', '/pools/latest', 'u2');
+    assert.equal(otherStudent.body.pool, null);
+  } finally {
+    await w.close();
+  }
+});
+
 test('HH:MM closing times are read on the right day around midnight', async () => {
   const gw = (closesAt: string): LlmGateway => ({
     async callAsLlm(_u, _s, tool) {

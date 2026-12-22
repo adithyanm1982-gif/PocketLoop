@@ -10,7 +10,7 @@ import { PoolError } from './errors';
 import { podOfferForUser } from '../pod/assistant';
 import { confirmSolo, payMember } from './payment';
 import { declineSolo, joinPool, leavePool } from './service';
-import { activeMembership, poolSnapshot } from './snapshot';
+import { activeMembership, latestMembership, poolSnapshot } from './snapshot';
 import { closeAllStreams, streamPool } from './sse';
 
 const CollectBody = z.object({ poolId: z.string().min(1).max(64), code: z.string().min(4).max(16) });
@@ -45,6 +45,11 @@ export function registerPoolRoutes(app: FastifyInstance, gateway: LlmGateway): v
 
   app.get('/pools/active', { preHandler: requireAuth }, async (req) => {
     const m = await activeMembership(app.db, req.userId!);
+    return { pool: m ? await poolSnapshot(app.db, m.pool_id, req.userId!) : null };
+  });
+
+  app.get('/pools/latest', { preHandler: requireAuth }, async (req) => {
+    const m = await latestMembership(app.db, req.userId!);
     return { pool: m ? await poolSnapshot(app.db, m.pool_id, req.userId!) : null };
   });
 
